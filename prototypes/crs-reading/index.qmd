@@ -4,7 +4,7 @@ subtitle: "Session 4 · Where is this data, really? · full-screen test"
 # PROTOTYPE: the regular CRS lecture page plus the landscape full-screen
 # script (../shared/fullscreen-landscape.html). On an Android phone: turn
 # sideways, tap once -> full screen; turn back -> exits.
-include-after-body: ../shared/fullscreen-landscape.html
+# (The full-screen script now comes from the sitewide setting in _quarto.yml.)
 search: false
 include-in-header:
   text: '<meta name="robots" content="noindex">'

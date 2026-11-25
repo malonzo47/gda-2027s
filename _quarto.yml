@@ -23,6 +23,9 @@ format:
   html:
     theme: cosmo
     css: styles.css
+    # Phones: turn to landscape, tap once -> full screen; turn back -> exits.
+    # Browsers need a tap to enter full screen, so it can't be automatic.
+    include-after-body: fullscreen-landscape.html
     toc: true
     code-copy: true
 
