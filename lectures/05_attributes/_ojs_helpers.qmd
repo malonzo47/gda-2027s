@@ -1,0 +1,99 @@
+<!-- Shared by index.qmd (the reading) and slides.qmd (the in-class deck),
+     which pull this file in with an include shortcode. Edit here, then
+     re-render both. -->
+
+```{ojs}
+//| echo: false
+// ---- Shared data and helpers for every widget on this page ----
+// The six counties come from R (the hidden ojs_define() chunk in
+// _nc6_define.qmd), so widget values always match the real nc data.
+
+// Colors used across widgets (same ink/red/blue/orange/green as Session 4)
+col = ({
+  ink: "#33414d", line: "#c9d1d8", head: "#eef1f4", fill: "#bcd3e6",
+  muted: "#9aa5ad", red: "#d1495b", blue: "#1f5f8b", orange: "#e08a1e",
+  green: "#5b8c5a", keyHead: "#fde9c8"
+})
+
+// ojs_define() may hand a single string over as a length-1 array
+nc6 = {
+  const raw = Array.isArray(nc6json) ? nc6json[0] : nc6json;
+  return JSON.parse(raw).features.map(f => ({...f.properties, shape: f}));
+}
+county = Object.fromEntries(nc6.map(d => [d.NAME, d]))
+
+// CSS transitions (not d3 transitions): they run without a JavaScript
+// animation loop and show up in headless screenshots (Session 4 norm 3.6)
+fade = "opacity 0.6s ease"
+glide = "transform 0.9s ease, opacity 0.6s ease"
+
+// Draw one county outline inside a cell. geoIdentity is planar, so the
+// ring direction of the polygon doesn't matter (spherical d3 projections
+// would fill the whole globe for a counter-clockwise ring).
+drawShape = (g, feature, x, y, w, h) => {
+  const proj = d3.geoIdentity().reflectY(true)
+    .fitExtent([[x + 5, y + 3], [x + w - 5, y + h - 3]], feature);
+  g.append("path").attr("d", d3.geoPath(proj)(feature))
+    .attr("fill", col.fill).attr("stroke", col.blue).attr("stroke-width", 0.8);
+}
+
+// Draw a table into an SVG parent.
+//   cols: [{key, label, w}]; rows: array of objects.
+//   A "geometry" column draws the county shape (or EMPTY if none);
+//   null/undefined values print as a red NA, like R does.
+// Each cell group gets the class col-<key>, so a whole column can be faded.
+// Rows are positioned with a CSS transform, so they can glide to new slots.
+drawTable = (parent, {x, y, cols, rows, rowH = 26, title = null, keyCol = null}) => {
+  const g = parent.append("g").attr("transform", `translate(${x},${y})`);
+  // Left edge of each column (plus the table's right edge at the end)
+  const xs = Array.from(d3.cumsum([0, ...cols.map(c => c.w)]));
+  if (title) {
+    g.append("text").attr("x", 0).attr("y", -8).attr("font-size", 13)
+      .attr("font-weight", 600).attr("fill", col.ink).text(title);
+  }
+  // Header row (the key column gets an orange header)
+  const head = g.append("g").attr("class", "head");
+  cols.forEach((c, j) => {
+    const cell = head.append("g").attr("class", `col-${c.key}`).style("transition", fade);
+    cell.append("rect").attr("x", xs[j]).attr("width", c.w).attr("height", rowH)
+      .attr("fill", c.key === keyCol ? col.keyHead : col.head).attr("stroke", col.line);
+    cell.append("text").attr("x", xs[j] + 6).attr("y", rowH / 2 + 4.5)
+      .attr("font-size", 12.5).attr("font-family", "monospace").attr("font-weight", 600)
+      .attr("fill", col.ink).text(c.label ?? c.key);
+  });
+  // Body rows
+  const rowGs = rows.map((r, i) => {
+    const rg = g.append("g").attr("class", "row")
+      .style("transform", `translate(0px, ${(i + 1) * rowH}px)`).style("transition", glide);
+    cols.forEach((c, j) => {
+      const cell = rg.append("g").attr("class", `col-${c.key}`).style("transition", fade);
+      cell.append("rect").attr("x", xs[j]).attr("width", c.w).attr("height", rowH)
+        .attr("fill", "#fff").attr("stroke", col.line);
+      const v = r[c.key];
+      const txt = cell.append("text").attr("x", xs[j] + 6).attr("y", rowH / 2 + 4.5)
+        .attr("font-size", 12.5).attr("font-family", "monospace");
+      if (c.key === "geometry") {
+        if (v) { txt.remove(); drawShape(cell, v, xs[j], 0, c.w, rowH); }
+        else txt.attr("fill", col.muted).attr("font-style", "italic").text("EMPTY");
+      } else if (v === null || v === undefined) {
+        txt.attr("fill", col.red).attr("font-weight", 700).text("NA");
+      } else {
+        txt.attr("fill", col.ink).text(v);
+      }
+    });
+    return rg;
+  });
+  return {g, rowGs, xs, rowH, width: xs[cols.length]};
+}
+
+// A curved connector between a left-table row and a right-table row
+// ("tentacle"). It starts undrawn: pathLength = 1 makes one dash cover the
+// whole curve, so moving stroke-dashoffset from 1 to 0 draws it on.
+connector = (parent, x1, y1, x2, y2, color) => parent.append("path")
+  .attr("class", "tentacle")
+  .attr("d", `M${x1},${y1} C${(x1 + x2) / 2},${y1} ${(x1 + x2) / 2},${y2} ${x2},${y2}`)
+  .attr("pathLength", 1)
+  .attr("fill", "none").attr("stroke", color).attr("stroke-width", 2)
+  .style("stroke-dasharray", "1").style("stroke-dashoffset", "1")
+  .style("transition", "stroke-dashoffset 0.9s ease")
+```

@@ -68,8 +68,8 @@ div.cell-output pre {
   font-variant-numeric: tabular-nums;
 }
 
-/* Code/result box under a table widget (Session 5): shows the base R and
-   dplyr code for the current step and what it returns. */
+/* Code/result box with a table widget (Session 5): shows the dplyr code
+   for the current step and what it returns. */
 .op-box {
   font-size: 0.95rem;
   margin-top: 0.4rem;

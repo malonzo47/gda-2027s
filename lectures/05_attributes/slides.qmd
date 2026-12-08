@@ -1,0 +1,353 @@
+---
+title: "Attribute Data"
+subtitle: "Session 5 · in class"
+# SHORT IN-CLASS DECK for the Session 5 lecture. index.qmd in this folder is
+# the READING; this deck keeps the core concepts, the widgets and the
+# think-pair-shares (Mike's cut list, 2026-12-08). Not linked from the site
+# (the Lectures listing reads only index.qmd files).
+#
+# The widgets are NOT copies: both files pull the same code from the _*.qmd
+# include files in this folder, so the reading and the deck can't drift.
+# Every widget works inside its own slide (radio buttons and a button), so
+# nothing depends on stepping through slides.
+#
+# Presenting: arrow keys / space. S = speaker view, F = fullscreen.
+format:
+  revealjs:
+    theme: [simple, ../../deck.scss]
+    css: ../../styles.css
+    width: 1280
+    height: 760
+    margin: 0.05
+    slide-number: true
+    hash: true
+    transition: fade
+    transition-speed: fast
+    controls-layout: bottom-right
+    code-line-numbers: false
+    echo: true
+search: false
+# Draft: keep search engines from indexing it
+include-in-header:
+  text: '<meta name="robots" content="noindex">'
+knitr:
+  opts_chunk:
+    comment: ""
+---
+
+```{r}
+#| label: setup
+#| include: false
+# Hidden setup: the same objects the reading builds, ready for the slides.
+library(sf)
+library(dplyr)
+options(width = 80)
+
+nc    <- st_read(system.file("shape/nc.shp", package = "sf"), quiet = TRUE)
+nc_df <- st_drop_geometry(nc)
+
+# Join inputs (as in the reading's section 3)
+births79  <- nc_df |> filter(BIR79 > 5000) |> select(FIPS, BIR79)
+counties  <- select(nc, NAME, FIPS)
+sids_long <- bind_rows(
+  nc_df |> select(FIPS, SIDS = SID74) |> mutate(year = 1974),
+  nc_df |> select(FIPS, SIDS = SID79) |> mutate(year = 1979)
+)
+```
+
+## Today
+
+- How an **sf object** differs from a **data frame**, and why its geometry
+  is **sticky**
+- Organize an sf table: **`filter()`, `select()`, `rename()`, `mutate()`**
+- **Joins**: keys, inner vs. left, and **cardinality**
+
+::: {.reading-note}
+The full lecture is the reading.
+:::
+
+<!-- Hidden data and widget helpers. They sit inside this slide on purpose:
+     placed before the first slide heading, they made an empty slide. -->
+{{< include _nc6_define.qmd >}}
+
+{{< include _ojs_helpers.qmd >}}
+
+## A data frame with a map attached {.predict-slide}
+
+What will the sf version show that the data frame doesn't?
+
+{{< include _w_dfsf.qmd >}}
+
+## Organizing an sf table
+
+- The core `dplyr` verbs all work on sf. What's new is the **geometry**:
+
+::: {.verb-table}
+| Verb | Does | Geometry |
+|---|---|---|
+| `filter()` | keeps **rows** by condition | comes along |
+| `select()` | keeps **columns** by name | comes along **unasked** (sticky), even with `-geometry` |
+| `rename(new = old)` | renames a column | untouched |
+| `mutate()` | adds a column, row by row | stays; the new column lands **after** it |
+| `pull()` | takes **one column out** as a vector | **gone**: not a table |
+| `st_drop_geometry()` | removes the geometry **on purpose** | **gone**: a plain data frame |
+:::
+
+## What comes out? {.predict-slide}
+
+{{< include _w_subset.qmd >}}
+
+## Think-pair-share 1 of 2 {.predict-slide}
+
+::: {.tps-input}
+Input: `nc` is an **sf object**, **100 rows × 15 columns** (14 attributes +
+geometry). For each: **class**, **rows**, **columns**.
+:::
+
+Six counties had more than 10,000 births in 1974.
+
+```r
+filter(nc, BIR74 > 10000)
+```
+
+::: {.fragment .answer}
+**sf, 6 rows × 15 columns**: `filter()` keeps every column, geometry included
+
+```{r}
+big <- filter(nc, BIR74 > 10000)
+class(big)
+dim(big)
+```
+:::
+
+## Think-pair-share 2 of 2 {.predict-slide}
+
+::: {.tps-input}
+Input: `nc` is an **sf object**, **100 rows × 15 columns**. For each:
+**class**, **rows**, **columns**.
+:::
+
+Nine counties had no SIDS deaths in 1979.
+
+```r
+nc |>
+  st_drop_geometry() |>
+  filter(SID79 == 0) |>
+  select(NAME)
+```
+
+::: {.fragment .answer}
+**data.frame, 9 rows × 1 column**: the geometry was dropped first, so
+`select()` keeps only what you named
+
+```{r}
+no_sids <- nc |> st_drop_geometry() |> filter(SID79 == 0) |> select(NAME)
+class(no_sids)
+dim(no_sids)
+```
+:::
+
+## Joins: combining tables by a key
+
+- **Join**: add the columns of one table to another by **matching rows**
+- **Key** (linking field): the column whose values must match in both
+  tables, e.g. `FIPS`
+  - Rows match by **value**, not by **position**
+- **`inner_join()`**: only rows whose key is in **both** tables
+- **`left_join()`**: **every row of the left** table; **NA** where the right
+  had no match
+- `right_join()`, `full_join()`: also keep unmatched **right** rows, which
+  have **no polygon** (EMPTY)
+- With sf: **sf object on the left**, then **left** or **inner**
+
+## Which join keeps which county? {.predict-slide}
+
+Alleghany has no row in `births79`; Northampton has no polygon in `counties`.
+
+{{< include _w_join.qmd >}}
+
+## The left table decides
+
+- **sf first**: the result is still an sf object
+- **Table first**: the geometry comes along as a column, but the result is a
+  **plain data frame**
+
+```{r}
+#| echo: false
+# Hidden: three counties that are in births79, joined both ways, for the
+# drawing below. geom_txt is how print() shows the geometry column (WKT
+# text, cut to the width R uses), so the drawing matches the console.
+lf3 <- counties |>
+  filter(FIPS %in% c("37157", "37067", "37081")) |>
+  left_join(births79, by = "FIPS")
+lf3$geom_txt <- format(st_geometry(lf3), width = 30)
+lf_file <- tempfile(fileext = ".geojson")
+st_write(lf3, lf_file, quiet = TRUE)
+ojs_define(lf3json = paste(readLines(lf_file), collapse = ""))
+```
+
+```{ojs}
+//| echo: false
+// ---- sf first vs. table first: the same three joined rows, drawn the way
+// each result prints. Left: sf header + polygons. Right: no header, and the
+// geometry is just a column of coordinate text. ----
+{
+  const raw = Array.isArray(lf3json) ? lf3json[0] : lf3json;
+  const rows = JSON.parse(raw).features.map(f => ({...f.properties, geometry: f}));
+  const W = 960, H = 250;
+  const svg = d3.create("svg").attr("viewBox", [0, 0, W, H]);
+  const mono = g => g.attr("font-family", "monospace").attr("font-size", 12);
+
+  // Left: sf object, with the header print() shows
+  const L = {x: 10, y: 92};
+  svg.append("text").attr("x", L.x).attr("y", 16).attr("font-size", 14).attr("font-weight", 700)
+    .attr("fill", col.ink).text("left_join(counties, births79)  →  sf");
+  const hdr = mono(svg.append("g")).attr("fill", col.blue);
+  hdr.append("text").attr("x", L.x).attr("y", 38).text("Simple feature collection with 3 features and 3 fields");
+  hdr.append("text").attr("x", L.x).attr("y", 54).text("Geometry type: MULTIPOLYGON");
+  hdr.append("text").attr("x", L.x).attr("y", 70).text("Geodetic CRS:  NAD27");
+  drawTable(svg, {x: L.x, y: L.y, keyCol: "FIPS", rows,
+    cols: [{key: "NAME", w: 100}, {key: "FIPS", w: 62}, {key: "BIR79", w: 62}, {key: "geometry", w: 80}]});
+
+  // Right: plain data frame. No header; the geometry column prints as text
+  const R = {x: 390, y: 92};
+  svg.append("text").attr("x", R.x).attr("y", 16).attr("font-size", 14).attr("font-weight", 700)
+    .attr("fill", col.ink).text("left_join(births79, counties)  →  data.frame");
+  mono(svg.append("text")).attr("x", R.x).attr("y", 54).attr("fill", col.muted)
+    .attr("font-style", "italic").text("(no header: prints as a plain table)");
+  drawTable(svg, {x: R.x, y: R.y, keyCol: "FIPS", rows,
+    cols: [{key: "FIPS", w: 62}, {key: "BIR79", w: 62}, {key: "NAME", w: 100},
+           {key: "geom_txt", label: "geometry", w: 336}]});
+
+  // Captions under each table
+  const cap = (x, t1, t2) => {
+    svg.append("text").attr("x", x).attr("y", 222).attr("font-size", 13).attr("fill", col.ink).text(t1);
+    svg.append("text").attr("x", x).attr("y", 240).attr("font-size", 13).attr("fill", col.ink).text(t2);
+  };
+  cap(L.x, "Still a map: shapes, a CRS, st_*() and plot() work", "");
+  // Checked in R: st_crs(flipped) is NA and st_buffer(flipped, 100) errors,
+  // though st_crs(flipped$geometry) is still NAD27; st_as_sf() restores it
+  cap(R.x, "Same coordinates, just a column now: st_crs() of the table is NA",
+      "and st_buffer() errors. st_as_sf() turns it back into a map.");
+  return html`<div class="widget lf-fig">${svg.node()}</div>`;
+}
+```
+
+## Cardinality: how many matches per key?
+
+- **One-to-one**: each key once on each side → rows out = rows in
+- **One-to-many**: a key repeats in the right table → **rows multiply**, and
+  each polygon **repeats**
+- **Many-to-one**: many left rows share one right row (tracts + a county
+  table, by county code) → rows out = rows in; this one is **normal**
+- **Many-to-many**: keys repeat on **both** sides → rows multiply
+- `dplyr` **warns only for many-to-many**; one-to-many is **silent**
+
+## How many rows come out? {.predict-slide}
+
+Three counties; `sids_long` has **two rows per county**.
+
+{{< include _w_card.qmd >}}
+
+## Think-pair-share: how many rows? 1 of 3 {.predict-slide}
+
+::: {.tps-input}
+`counties`: sf, 100 rows (one per county) · `births79`: data frame, 25 rows
+(counties with > 5,000 births) · `sids_long`: data frame, 200 rows (two per
+county)
+:::
+
+Left vs. inner. Rows from each? How many `NA`s in the column `BIR79` after
+the left join?
+
+```r
+left_join(counties, births79, by = "FIPS")
+inner_join(counties, births79, by = "FIPS")
+```
+
+::: {.fragment .answer}
+**left: 100 rows**, **75 `NA`s**: every county stays · **inner: 25 rows**
+
+```{r}
+nrow(left_join(counties, births79, by = "FIPS"))
+sum(is.na(left_join(counties, births79, by = "FIPS")$BIR79))
+nrow(inner_join(counties, births79, by = "FIPS"))
+```
+:::
+
+## Think-pair-share: how many rows? 2 of 3 {.predict-slide}
+
+::: {.tps-input}
+`counties`: sf, 100 rows (one per county) · `births79`: data frame, 25 rows
+(counties with > 5,000 births) · `sids_long`: data frame, 200 rows (two per
+county)
+:::
+
+Two rows per county. How many rows? Any warning?
+
+```r
+left_join(counties, sids_long, by = "FIPS")
+```
+
+::: {.fragment .answer}
+**200 rows**, **no warning**: one-to-many, so every county polygon appears
+**twice**. A map draws each county twice; a sum over counties counts each one
+twice.
+
+```{r}
+nrow(left_join(counties, sids_long, by = "FIPS"))
+```
+:::
+
+## Think-pair-share: how many rows? 3 of 3 {.predict-slide}
+
+::: {.tps-input}
+`counties`: sf, 100 rows (one per county) · `births79`: data frame, 25 rows
+(counties with > 5,000 births) · `sids_long`: data frame, 200 rows (two per
+county)
+:::
+
+Table first. How many rows? What class?
+
+```r
+left_join(births79, counties, by = "FIPS")
+```
+
+::: {.fragment .answer}
+**25 rows**, and a **plain data frame**: the geometry is a column, but there's
+no header, `st_crs()` of the table is `NA`, and `st_*()` functions won't treat it as a map
+
+```{r}
+flipped <- left_join(births79, counties, by = "FIPS")
+nrow(flipped)
+class(flipped)
+```
+:::
+
+## Wrap-up
+
+- A join that runs is **not** a join that worked
+- Most problems **don't error**: they show up as **NAs** or **extra rows**,
+  so check `nrow()` before and after
+
+::: {.reading-note}
+The reading (with the "In your code" checklist and linking-field rules):
+<https://malonzo47.github.io/gda-2027s/lectures/05_attributes/>
+:::
+
+```{=html}
+<script>
+// After a click on a widget control, give the keyboard back to reveal.js.
+// Otherwise a focused radio button eats the arrow keys (they change the
+// selection instead of the slide), and a focused button re-fires on space.
+document.addEventListener("click", e => {
+  const t = e.target.closest("input[type=radio], input[type=checkbox], button, label");
+  if (!t || !t.closest(".reveal .slides")) return;
+  setTimeout(() => {
+    if (document.activeElement && document.activeElement !== document.body) {
+      document.activeElement.blur();
+    }
+  }, 0);
+});
+</script>
+```

@@ -1,0 +1,16 @@
+<!-- Shared by index.qmd (the reading) and slides.qmd (the in-class deck),
+     which pull this file in with an include shortcode. Edit here, then
+     re-render both. -->
+
+```{r}
+#| echo: false
+# Instructor-only: hand the first six counties (attributes + outlines) to
+# the OJS widgets as GeoJSON text, so the widgets show real nc values.
+# Needs `nc` (and sf, dplyr) loaded by an earlier chunk in the including file.
+nc6_js <- nc |>
+  slice(1:6) |>
+  select(NAME, FIPS, BIR74, SID74, BIR79, SID79)
+gj_file <- tempfile(fileext = ".geojson")
+st_write(nc6_js, gj_file, quiet = TRUE)
+ojs_define(nc6json = paste(readLines(gj_file), collapse = ""))
+```

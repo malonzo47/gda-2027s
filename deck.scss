@@ -1,0 +1,91 @@
+/*-- scss:defaults --*/
+// Shared theme for the short in-class decks (lectures/NN_*/slides.qmd).
+// Started from prototypes/crs-deck/slides.scss (2026-11-25), minus its
+// CRS-only rules. In-class slides: plain, high-contrast, one blue accent. Base size is a
+// little smaller than reveal.js's default because these slides carry live
+// widgets and R output.
+$body-bg: #ffffff;
+$body-color: #1d2733;
+$link-color: #1f5f8b;
+$presentation-heading-color: #12202e;
+$presentation-font-size-root: 30px;
+$presentation-heading-font-weight: 700;
+$presentation-h2-font-size: 1.45em;
+$presentation-h1-font-size: 2.1em;
+$code-block-font-size: 0.78em;   // readable from the back of the room
+
+/*-- scss:rules --*/
+.reveal h2 { letter-spacing: -0.01em; margin-bottom: .5rem; }
+
+// Section divider slides (# headings): big number + title, left-aligned
+.reveal .slides section.title-slide h1,
+.reveal section > h1 { text-align: left; }
+
+// Predict / Discuss / Choose slides: green edge like the lecture's callouts
+.predict-slide h2 { color: #3d6b3c; border-left: 10px solid #5b8c5a; padding-left: .8rem; }
+.predict-box { border-left: 8px solid #5b8c5a; background: #f1f7f1; padding: .5rem .9rem; margin-top: 1rem; }
+
+// Widgets: the lecture's .widget box, a bit tighter on a slide
+.reveal .widget { margin: .4rem 0 0; padding: .5rem .8rem; font-size: .7em; }
+.reveal .widget .readout { font-size: 1.5em; }
+.reveal .proj-card { font-size: .95em; }
+// Observable inputs (sliders, selects, checkboxes) at a readable size
+.reveal form[class^="oi-"] { font-size: .62em; }
+
+// R output smaller than prose; tables compact
+// The lecture stylesheet (lecture.css) sets code blocks to 0.9rem, which on
+// a slide is tiny; size them relative to the slide text instead.
+.reveal pre.sourceCode,
+.reveal div.cell-output pre { font-size: .62em; line-height: 1.4; }
+.reveal pre code { font-size: 1em; max-height: none; }
+.reveal table { font-size: .6em; }
+.reveal .smaller table { font-size: .9em; }
+
+// Callouts on slides
+.reveal .callout { font-size: .8em; }
+
+// ---- Short deck additions ----
+// Clickable Predict choices (four in one row, to leave room for the answer)
+.choices p { display: grid; grid-template-columns: repeat(4, 1fr); gap: .5rem; margin: .6rem 0; }
+.choice {
+  display: block; border: 2px solid #c8d1da; border-radius: 10px; padding: .35rem .6rem;
+  cursor: pointer; font-weight: 600; font-size: .85em; text-align: center;
+}
+.choice:hover { border-color: #1f5f8b; }
+.choice.picked { background: #1f5f8b; border-color: #1f5f8b; color: #fff; }
+// "You've read the full lecture" note
+.reading-note { margin-top: 1.4rem; font-size: .75em; color: #5f6b75; border-top: 1px solid #e3e8ec; padding-top: .6rem; }
+// Predict line above a widget: keep it compact
+.predict-slide > p { margin: .2rem 0 .4rem; }
+
+
+// ---- Session 5 additions (2026-12-08) ----
+// Phone-only hint under wide figures: never needed on a projector
+.reveal .swipe-hint { display: none !important; }
+// Widgets on a slide: size each figure by HEIGHT so it fits under the title
+// and controls (the reading sizes them by width, for phones). !important
+// beats the inline width/min-width the shared widget code sets.
+.reveal .widget svg { width: auto !important; max-width: 100% !important; min-width: 0 !important; display: block; }
+.reveal .widget:has(.df-code) svg    { height: 390px !important; }   // data frame vs. sf
+.reveal .widget:has(.op-box-top) svg { height: 365px !important; }   // subsetting game
+.reveal .widget:has(.join-code) svg  { height: 440px !important; }   // join types
+.reveal .widget:has(.card-out) svg   { height: 445px !important; }   // cardinality
+.reveal .widget.lf-fig svg           { width: 100% !important; height: auto !important; }  // sf first vs. table first
+// Bootstrap button classes don't exist in reveal.js: give the widget
+// buttons ("Show result") a visible style
+.reveal .widget .btn, .reveal div > .btn {
+  font: inherit; font-size: .6em; font-weight: 600; color: #1f5f8b; background: #fff;
+  border: 2px solid #1f5f8b; border-radius: 8px; padding: .15rem .8rem; cursor: pointer;
+}
+.reveal .btn:hover { background: #1f5f8b; color: #fff; }
+// The verb summary table: larger than ordinary slide tables
+.reveal .verb-table table { font-size: .74em; }
+// Radio buttons in one wrapped row, readable from the back
+.reveal form[class*="-radio"] { font-size: .62em; }
+.reveal form[class*="-radio"] > div { display: flex; flex-wrap: wrap; gap: .1rem 1rem; }
+// Code/result box above or below a table widget
+.reveal .op-box { font-size: 1.05em; line-height: 1.55; }
+// "Input" line repeated on each think-pair-share slide
+.tps-input { font-size: .62em; color: #5f6b75; margin-bottom: .3rem; }
+// Answer revealed as a fragment
+.answer { border-left: 8px solid #1f5f8b; background: #f2f6fa; padding: .3rem .9rem; margin-top: .6rem; font-size: .85em; }

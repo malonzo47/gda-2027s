@@ -1,0 +1,48 @@
+<!-- Shared by index.qmd (the reading) and slides.qmd (the in-class deck),
+     which pull this file in with an include shortcode. Edit here, then
+     re-render both. -->
+
+```{ojs}
+//| echo: false
+viewof dfView = Inputs.radio(["data frame", "sf object"], {value: "data frame", label: "Show as"})
+```
+
+```{ojs}
+//| echo: false
+// ---- Data frame vs. sf: one table, built once; the cell below fades the
+// sf header and the geometry column in and out ----
+dfSvg = {
+  const W = 470, H = 250;
+  const svg = d3.create("svg").attr("viewBox", [0, 0, W, H]).style("width", "100%").style("max-width", "560px");
+  const cols = [
+    {key: "NAME", w: 110}, {key: "FIPS", w: 66}, {key: "BIR74", w: 66},
+    {key: "SID74", w: 60}, {key: "geometry", w: 80}
+  ];
+  const rows = nc6.map(d => ({...d, geometry: d.shape}));
+  // The sf header that print() shows above the table
+  const hdr = svg.append("g").attr("class", "sfhdr").style("transition", fade).attr("font-family", "monospace")
+    .attr("font-size", 12).attr("fill", col.blue);
+  hdr.append("text").attr("x", 10).attr("y", 16).text("Simple feature collection with 6 features and 4 fields");
+  hdr.append("text").attr("x", 10).attr("y", 32).text("Geometry type: MULTIPOLYGON");
+  hdr.append("text").attr("x", 10).attr("y", 48).text("Geodetic CRS:  NAD27");
+  drawTable(svg, {x: 10, y: 62, cols, rows});
+  return html`<div class="widget">${svg.node()}
+    <div class="op-box"><code class="df-code"></code><div class="op-out df-out"></div></div></div>`;
+}
+```
+
+```{ojs}
+//| echo: false
+// ---- React to the toggle ----
+{
+  const isSf = dfView === "sf object";
+  const svg = d3.select(dfSvg);
+  svg.select(".sfhdr").style("opacity", isSf ? 1 : 0);
+  svg.selectAll(".col-geometry").style("opacity", isSf ? 1 : 0);
+  svg.select(".df-code").text(isSf ? "nc6" : "st_drop_geometry(nc6)");
+  svg.select(".df-out").text(isSf
+    ? 'class: "sf" "data.frame" · 6 rows × 5 columns (4 fields + geometry)'
+    : 'class: "data.frame" · 6 rows × 4 columns');
+  return html`<span></span>`;
+}
+```

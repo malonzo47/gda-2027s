@@ -1,0 +1,122 @@
+<!-- Shared by index.qmd (the reading) and slides.qmd (the in-class deck),
+     which pull this file in with an include shortcode. Edit here, then
+     re-render both. -->
+
+```{ojs}
+//| echo: false
+joinTypes = ["not joined", "inner_join", "left_join", "right_join", "full_join"]
+viewof joinType = Inputs.radio(joinTypes, {value: "not joined", label: "Join"})
+```
+
+```{ojs}
+//| echo: false
+// ---- Join types figure, built once. Left: 4 counties (sf). Right: births
+// for 4 counties, in a different order, one of them not in the left table.
+// Result: every row any join could produce; the cell below picks which
+// ones show and slides them into place. Starts "not joined": no lines,
+// no result. ----
+joinGeom = {
+  const leftNames = ["Ashe", "Alleghany", "Surry", "Currituck"];
+  const rightNames = ["Surry", "Northampton", "Ashe", "Currituck"];
+  // Result rows, in the order dplyr returns them: left rows first, then
+  // right-only rows at the end
+  const resultRows = [
+    ...leftNames.map(n => ({NAME: n, FIPS: county[n].FIPS,
+      BIR79: rightNames.includes(n) ? county[n].BIR79 : null, geometry: county[n].shape,
+      inLeft: true, inRight: rightNames.includes(n)})),
+    {NAME: null, FIPS: county.Northampton.FIPS, BIR79: county.Northampton.BIR79, geometry: null,
+     inLeft: false, inRight: true}
+  ];
+  return {leftNames, rightNames, resultRows};
+}
+
+joinSvg = {
+  const {leftNames, rightNames, resultRows} = joinGeom;
+  const W = 600, H = 410, rowH = 26;
+  const svg = d3.create("svg").attr("viewBox", [0, 0, W, H]).style("width", "100%").style("max-width", "700px")
+    .style("min-width", Math.round(W * 0.8) + "px");   // keep table text legible on phones
+  const L = {x: 10, y: 34}, R = {x: 440, y: 34};
+  const left = drawTable(svg, {x: L.x, y: L.y, keyCol: "FIPS", title: "counties (sf)",
+    cols: [{key: "NAME", w: 100}, {key: "FIPS", w: 66}, {key: "geometry", w: 70}],
+    rows: leftNames.map(n => ({NAME: n, FIPS: county[n].FIPS, geometry: county[n].shape}))});
+  const right = drawTable(svg, {x: R.x, y: R.y, keyCol: "FIPS", title: "births79 (data frame)",
+    cols: [{key: "FIPS", w: 66}, {key: "BIR79", w: 66}],
+    rows: rightNames.map(n => ({FIPS: county[n].FIPS, BIR79: county[n].BIR79}))});
+  left.rowGs.forEach((g, i) => g.attr("data-name", leftNames[i]).attr("class", "row lrow"));
+  right.rowGs.forEach((g, i) => g.attr("data-name", rightNames[i]).attr("class", "row rrow"));
+  // Tentacles between matching keys (drawn on when a join is chosen), and
+  // "no match" labels for the rows with nothing to reach
+  const lx = L.x + left.width, rx = R.x;
+  leftNames.forEach((n, i) => {
+    const j = rightNames.indexOf(n);
+    const y1 = L.y + (i + 1.5) * rowH;
+    if (j >= 0) connector(svg, lx, y1, rx, R.y + (j + 1.5) * rowH, col.green);
+    else svg.append("text").attr("class", "nomatch").attr("x", lx + 8).attr("y", y1 + 4).attr("font-size", 12)
+      .attr("fill", col.orange).attr("font-weight", 600).style("opacity", 0).style("transition", fade).text("no match");
+  });
+  rightNames.forEach((n, j) => {
+    if (!leftNames.includes(n)) svg.append("text").attr("class", "nomatch").attr("x", rx - 8).attr("y", R.y + (j + 1.5) * rowH + 4)
+      .attr("text-anchor", "end").attr("font-size", 12).attr("fill", col.orange).attr("font-weight", 600)
+      .style("opacity", 0).style("transition", fade).text("no match");
+  });
+  // Result table: all five candidate rows; the update cell positions them.
+  // The whole result (title, header, rows) is hidden until a join is chosen.
+  const res = drawTable(svg, {x: L.x, y: 220, keyCol: "FIPS", title: "result",
+    cols: [{key: "NAME", w: 100}, {key: "FIPS", w: 66}, {key: "BIR79", w: 66}, {key: "geometry", w: 70}],
+    rows: resultRows});
+  res.g.attr("class", "result").style("opacity", 0).style("transition", fade);
+  res.rowGs.forEach(g => g.attr("class", "row resrow"));
+  return html`<div class="widget"><div class="swipe-hint">Swipe the figure sideways to see all the tables →</div>${svg.node()}
+    <div class="op-box"><code class="join-code"></code><div class="op-out join-out"></div></div></div>`;
+}
+```
+
+```{ojs}
+//| echo: false
+// ---- React to the join type: draw the tentacles, then show which rows
+// survive and slide them into place ----
+{
+  const {resultRows} = joinGeom;
+  const rowH = 26;
+  const joined = joinType !== "not joined";
+  const svg = d3.select(joinSvg);
+  // When coming from "not joined", wait for the tentacles before showing
+  // the result; when switching between join types, update at once
+  const wasJoined = joinSvg.__joined ?? false;
+  joinSvg.__joined = joined;
+  const delay = joined && !wasJoined ? "0.9s" : "0s";
+
+  svg.selectAll(".tentacle").style("stroke-dashoffset", joined ? "0" : "1");
+  svg.selectAll(".nomatch").style("transition-delay", delay).style("opacity", joined ? 1 : 0);
+  svg.select(".result").style("transition-delay", delay).style("opacity", joined ? 1 : 0);
+
+  // Which result rows each join keeps
+  const keep = r => joinType === "inner_join" ? r.inLeft && r.inRight
+    : joinType === "left_join" ? r.inLeft
+    : joinType === "right_join" ? r.inRight
+    : joinType === "full_join";
+  // Slide kept rows into consecutive slots; hide the rest where they are
+  let slot = 0;
+  svg.selectAll(".resrow").each(function(_, i) {
+    const k = keep(resultRows[i]);
+    const g = d3.select(this).style("opacity", k ? 1 : 0);
+    if (k) g.style("transform", `translate(0px, ${++slot * rowH}px)`);
+  });
+  // Dim source rows that don't make it into the result
+  const leftKept = joinType === "inner_join" || joinType === "right_join" ? n => n !== "Alleghany" : () => true;
+  const rightKept = joinType === "inner_join" || joinType === "left_join" ? n => n !== "Northampton" : () => true;
+  svg.selectAll(".lrow").each(function() { d3.select(this).style("opacity", leftKept(this.dataset.name) ? 1 : 0.25); });
+  svg.selectAll(".rrow").each(function() { d3.select(this).style("opacity", rightKept(this.dataset.name) ? 1 : 0.25); });
+
+  const notes = {
+    "not joined": "Two separate tables. Pick a join",
+    inner_join: "only keys found in both tables · 3 rows",
+    left_join: "every row of counties; NA where births79 had no match · 4 rows",
+    right_join: "every row of births79; Northampton has no polygon (EMPTY) · 4 rows",
+    full_join: "every row of both tables; one EMPTY polygon · 5 rows"
+  };
+  svg.select(".join-code").text(joined ? `${joinType}(counties, births79, by = "FIPS")` : "counties   births79");
+  svg.select(".join-out").text("→ " + notes[joinType]);
+  return html`<span></span>`;
+}
+```

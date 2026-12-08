@@ -1,0 +1,175 @@
+<!-- Shared by index.qmd (the reading) and slides.qmd (the in-class deck),
+     which pull this file in with an include shortcode. Edit here, then
+     re-render both. -->
+
+```{ojs}
+//| echo: false
+// The operations shown in the "what comes out?" game. dplyr only (no base R
+// equivalents, by design: Mike, 2026-12-08). Each operation is one of the
+// core table verbs (filter, select, rename, mutate), plus the two ways a
+// result stops being an sf object (pull, st_drop_geometry).
+//   code:   the dplyr call
+//   crit:   the criterion in words, shown BEFORE the result
+//   hlCols: what the criterion refers to (headers highlighted in orange)
+//   rows:   which rows the operation keeps; cols: which columns it returns
+//   hdr:    is the result still an sf object (does the header survive)?
+//   rename: [old, new] header text swap, for rename()
+subsetOps = {
+  const all = ["NAME", "FIPS", "BIR74", "SID74", "geometry"];
+  const allRows = () => true;
+  return [
+    {name: "Start: the whole table", code: "nc6",
+     crit: "No criteria: the whole table", hlCols: [],
+     rows: allRows, cols: all, hdr: true,
+     out: "sf · 6 rows × 5 columns (4 fields + geometry)"},
+    {name: "filter: rows", code: "filter(nc6, BIR74 > 1400)",
+     crit: "Keep rows where BIR74 > 1400 · keep every column", hlCols: ["BIR74"],
+     rows: d => d.BIR74 > 1400, cols: all, hdr: true,
+     out: "sf · 3 rows × 5 columns"},
+    {name: "select: columns", code: "select(nc6, NAME, BIR74)",
+     crit: "Keep every row · keep columns NAME and BIR74", hlCols: ["NAME", "BIR74"],
+     rows: allRows, cols: ["NAME", "BIR74", "geometry"], hdr: true,
+     out: "sf · 6 rows × 3 columns: geometry came along without being asked"},
+    {name: "rename: a column", code: "rename(nc6, births = BIR74)",
+     crit: "New name = old name · keep every row and column", hlCols: ["BIR74"],
+     rows: allRows, cols: all, hdr: true, rename: ["BIR74", "births"],
+     out: "sf · 6 rows × 5 columns: same values, new name; geometry untouched"},
+    {name: "mutate: a new column", code: "mutate(nc6, sids_rate = round(1000 * SID74 / BIR74, 1))",
+     crit: "Compute SIDS deaths per 1,000 births, row by row", hlCols: ["SID74", "BIR74"],
+     rows: allRows, cols: [...all, "sids_rate"], hdr: true,
+     out: "sf · 6 rows × 6 columns: the new column lands after geometry, which still sticks"},
+    {name: "filter, then select", code: "nc6 |> filter(SID74 == 0) |> select(NAME)",
+     crit: "Keep rows where SID74 == 0 · keep column NAME", hlCols: ["SID74", "NAME"],
+     rows: d => d.SID74 === 0, cols: ["NAME", "geometry"], hdr: true,
+     out: "sf · 1 row × 2 columns"},
+    {name: "pull: one column out", code: "pull(nc6, NAME)",
+     crit: "Take column NAME out of the table", hlCols: ["NAME"],
+     rows: allRows, cols: ["NAME"], hdr: false,
+     out: 'character vector, length 6: "Ashe" "Alleghany" "Surry" … (no table, no geometry)'},
+    {name: "Drop the geometry", code: "st_drop_geometry(nc6)",
+     crit: "Remove the geometry column, on purpose", hlCols: ["geometry"],
+     rows: allRows, cols: ["NAME", "FIPS", "BIR74", "SID74"], hdr: false,
+     out: "data.frame · 6 rows × 4 columns: a plain table"}
+  ];
+}
+viewof subsetOp = Inputs.radio(subsetOps.map(d => d.name), {value: subsetOps[0].name, label: "Operation"})
+```
+
+```{ojs}
+//| echo: false
+// "Show result" button. Referencing subsetOp makes this cell re-run when
+// the operation changes, which creates a fresh button (count back to 0),
+// so every new operation starts at its criterion, not its result.
+// Built by hand rather than with Inputs.button(), which rendered as a blank
+// dark block under the site theme. The wrapper's value counts clicks.
+viewof subsetReveal = {
+  subsetOp;
+  const wrap = document.createElement("div");
+  const b = document.createElement("button");
+  b.className = "btn btn-outline-primary btn-sm";
+  b.textContent = "Show result →";
+  wrap.appendChild(b);
+  wrap.value = 0;
+  b.addEventListener("click", () => {
+    wrap.value += 1;
+    wrap.dispatchEvent(new Event("input", {bubbles: true}));
+  });
+  return wrap;
+}
+```
+
+```{ojs}
+//| echo: false
+// ---- Subsetting figure, built once ----
+// The table carries one extra column, sids_rate, AFTER geometry (where
+// mutate() really puts it on an sf object). It stays invisible except when
+// the mutate step's result is shown.
+subsetSvg = {
+  const W = 560, H = 250, T = {x: 34, y: 62}, rowH = 26;
+  // min-width keeps the table text legible on phones (the figure then
+  // scrolls sideways, as the join figures do); the deck overrides it
+  const svg = d3.create("svg").attr("viewBox", [0, 0, W, H]).style("width", "100%").style("max-width", "640px")
+    .style("min-width", Math.round(W * 0.8) + "px");
+  const cols = [
+    {key: "NAME", w: 110}, {key: "FIPS", w: 66}, {key: "BIR74", w: 66},
+    {key: "SID74", w: 60}, {key: "geometry", w: 80}, {key: "sids_rate", w: 84}
+  ];
+  // SIDS deaths per 1,000 births, rounded like the R call (checked in R:
+  // 0.9 0 1.6 2 6.3 4.8)
+  const rows = nc6.map(d => ({...d, geometry: d.shape,
+    sids_rate: Math.round(10000 * d.SID74 / d.BIR74) / 10}));
+  const hdr = svg.append("g").attr("class", "sfhdr").style("transition", fade).attr("font-family", "monospace")
+    .attr("font-size", 12).attr("fill", col.blue);
+  hdr.append("text").attr("class", "hdr1").attr("x", 10).attr("y", 16);
+  hdr.append("text").attr("x", 10).attr("y", 32).text("Geometry type: MULTIPOLYGON");
+  hdr.append("text").attr("x", 10).attr("y", 48).text("Geodetic CRS:  NAD27");
+  // Row numbers, as R prints them
+  rows.forEach((_, i) => svg.append("text").attr("class", "rownum")
+    .attr("x", T.x - 8).attr("y", T.y + (i + 1.5) * rowH + 4.5).attr("text-anchor", "end")
+    .attr("font-size", 12).attr("font-family", "monospace").attr("fill", col.muted)
+    .style("transition", "opacity 0.6s ease").text(i + 1));
+  drawTable(svg, {x: T.x, y: T.y, cols, rows});
+  // Header cells change color when the criterion refers to them
+  svg.selectAll(".head rect").style("transition", "fill 0.4s ease");
+  // "sticky" tag that appears above the geometry column when it survives a
+  // column subset nobody asked it to survive
+  svg.append("text").attr("class", "sticky").attr("x", T.x + 302 + 40).attr("y", 58)
+    .attr("text-anchor", "middle").attr("font-size", 12).attr("font-weight", 700)
+    .attr("fill", col.orange).style("transition", fade).style("opacity", 0).text("sticky ↓");
+  // Code, criteria and result go ABOVE the table, so the eye reads the
+  // operation first and then looks down at what it does
+  return html`<div class="widget">
+    <div class="op-box op-box-top">
+      <div><span class="op-tag">code</span><code class="op-code"></code></div>
+      <div><span class="op-tag">criteria</span><span class="op-crit"></span></div>
+      <div class="op-out"></div>
+    </div><div class="swipe-hint">Swipe the table sideways to see every column →</div>${svg.node()}</div>`;
+}
+```
+
+```{ojs}
+//| echo: false
+// ---- React to the operation and the button ----
+// Before the click: show the criterion (code, words, orange highlights) on
+// the full table. After the click: fade what's dropped and give the result.
+{
+  const op = subsetOps.find(d => d.name === subsetOp);
+  const shown = subsetReveal > 0;
+  const svg = d3.select(subsetSvg);
+  const keepRow = nc6.map((d, i) => op.rows(d, i));
+  const nKeep = shown ? keepRow.filter(Boolean).length : 6;
+  const allCols = ["NAME", "FIPS", "BIR74", "SID74", "geometry", "sids_rate"];
+  const startCols = allCols.slice(0, 5);          // sids_rate exists only after mutate
+  const keptCols = shown ? op.cols : startCols;
+
+  // Criterion highlights on the column headers
+  allCols.forEach(k => svg.selectAll(`.head .col-${k} rect`)
+    .style("fill", op.hlCols.includes(k) ? col.keyHead : col.head));
+
+  // rename(): swap the header text once the result is shown
+  svg.select(".head .col-BIR74 text").text(shown && op.rename ? op.rename[1] : "BIR74");
+
+  // Rows: dim the dropped ones (kept in place, so you can see what went)
+  svg.selectAll(".row").each(function(_, i) {
+    d3.select(this).style("opacity", !shown || keepRow[i] ? 1 : 0.12);
+  });
+  svg.selectAll(".rownum").each(function(_, i) {
+    d3.select(this).style("opacity", !shown || keepRow[i] ? 1 : 0.12);
+  });
+  // Columns: dim the dropped ones; the not-yet-made sids_rate is hidden
+  allCols.forEach(k => svg.selectAll(`.col-${k}`).style("opacity",
+    keptCols.includes(k) ? 1 : k === "sids_rate" ? 0 : 0.12));
+
+  // The sf header only exists while the result is still an sf object
+  const nFields = keptCols.filter(k => k !== "geometry").length;
+  svg.select(".hdr1").text(`Simple feature collection with ${nKeep} feature${nKeep === 1 ? "" : "s"} and ${nFields} field${nFields === 1 ? "" : "s"}`);
+  svg.select(".sfhdr").style("opacity", !shown || op.hdr ? 1 : 0.12);
+  // Flag sticky geometry when columns were chosen and geometry wasn't one of them
+  svg.select(".sticky").style("opacity", shown && op.hdr && op.cols.length < 5 ? 1 : 0);
+
+  svg.select(".op-code").text(op.code);
+  svg.select(".op-crit").text(op.crit);
+  svg.select(".op-out").text(shown ? "→ " + op.out : "What comes out? Predict, then click Show result");
+  return html`<span></span>`;
+}
+```
