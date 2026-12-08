@@ -18,10 +18,10 @@
         <div class="lecture-title"><%= item.title %></div>
         <% if (item.subtitle) { %><div class="lecture-subtitle"><%= item.subtitle %></div><% } %>
       </td>
-      <td><a class="lecture-link reading" href="<%- item.path %>">📖 Reading<span class="lecture-note">full page, phone-friendly</span></a></td>
+      <td><a class="lecture-link reading" href="<%- item.path %>">📖 Reading<br><span class="lecture-note">full page, phone-friendly</span></a></td>
       <td>
       <% if (item.slides) { %>
-        <a class="lecture-link slides" href="<%- item.slides %>">🖥 Slides<span class="lecture-note">short deck, in class</span></a>
+        <a class="lecture-link slides" href="<%- item.slides %>">🖥 Slides<br><span class="lecture-note">short deck, in class</span></a>
       <% } else { %>
         <span class="lecture-none">—</span>
       <% } %>
