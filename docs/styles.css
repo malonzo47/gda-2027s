@@ -169,3 +169,35 @@ div.cell-output pre {
     padding: 0.25rem 0.5rem 0.25rem 0;
   }
 }
+
+/* Lectures page (lectures.ejs): one row per lecture, reading vs. slides
+   links styled differently so the two formats are easy to tell apart. */
+.lecture-list td { vertical-align: middle; }
+.lecture-title { font-weight: 600; }
+.lecture-subtitle { font-size: 0.9rem; color: #5f6b75; }
+.lecture-link {
+  display: inline-block;
+  padding: 0.3rem 0.7rem;
+  border-radius: 6px;
+  text-decoration: none;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.lecture-link.reading { background: #eaf2f8; color: #1f5f8b; border: 1px solid #b9d3e6; }
+.lecture-link.slides  { background: #f1f7f1; color: #3d6b3c; border: 1px solid #c3dcc2; }
+.lecture-link:hover { filter: brightness(0.95); }
+.lecture-note {
+  display: block;
+  font-size: 0.75rem;
+  font-weight: 400;
+  opacity: 0.85;
+}
+.lecture-none { color: #9aa5ad; }
+/* Phones: stack the two links under the title instead of three columns */
+@media (max-width: 575.98px) {
+  .lecture-list thead { display: none; }
+  .lecture-list, .lecture-list tbody, .lecture-list tr, .lecture-list td { display: block; width: 100%; }
+  .lecture-list tr { border-bottom: 1px solid #dee2e6; padding: 0.6rem 0; }
+  .lecture-list td { border: 0; padding: 0.2rem 0; }
+  .lecture-list td:has(> .lecture-none), .lecture-list .lecture-none { display: none; }
+}

@@ -3,8 +3,8 @@ title: "Attribute Data"
 subtitle: "Session 5 · in class"
 # SHORT IN-CLASS DECK for the Session 5 lecture. index.qmd in this folder is
 # the READING; this deck keeps the core concepts, the widgets and the
-# think-pair-shares (Mike's cut list, 2026-12-08). Not linked from the site
-# (the Lectures listing reads only index.qmd files).
+# think-pair-shares (cut list set 2026-12-08). Listed on the Lectures page
+# through the `slides:` field in index.qmd's front matter.
 #
 # The widgets are NOT copies: both files pull the same code from the _*.qmd
 # include files in this folder, so the reading and the deck can't drift.
@@ -26,10 +26,6 @@ format:
     controls-layout: bottom-right
     code-line-numbers: false
     echo: true
-search: false
-# Draft: keep search engines from indexing it
-include-in-header:
-  text: '<meta name="robots" content="noindex">'
 knitr:
   opts_chunk:
     comment: ""

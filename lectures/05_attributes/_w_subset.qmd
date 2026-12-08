@@ -5,7 +5,7 @@
 ```{ojs}
 //| echo: false
 // The operations shown in the "what comes out?" game. dplyr only (no base R
-// equivalents, by design: Mike, 2026-12-08). Each operation is one of the
+// equivalents, by design, 2026-12-08). Each operation is one of the
 // core table verbs (filter, select, rename, mutate), plus the two ways a
 // result stops being an sf object (pull, st_drop_geometry).
 //   code:   the dplyr call

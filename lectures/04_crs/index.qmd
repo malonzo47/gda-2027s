@@ -2,6 +2,9 @@
 title: "Coordinate Reference Systems"
 subtitle: "Session 4 · Where is this data, really?"
 order: 4
+# In-class deck for this lecture, listed on the Lectures page (path from the
+# site root). The CRS deck still lives with the format prototypes.
+slides: prototypes/crs-deck/index.html
 resources:
   - countries-110m.json
 format:

@@ -2,9 +2,18 @@
 title: "Lectures"
 toc: false
 listing:
-  # Builds the list from each lecture's front matter (title, subtitle, order).
+  # Builds the list from each lecture's front matter (title, subtitle, order,
+  # and the optional `slides:` path). The row layout is in lectures.ejs.
   contents: lectures/*/index.qmd
-  type: table
+  template: lectures.ejs
   sort: "order"
-  fields: [title, subtitle]
+  fields: [title, subtitle, slides]
 ---
+
+Each lecture has two versions:
+
+- **Reading**: the full lecture page, with all the code, figures and
+  self-checks. It works on phones; read it before class and come back to it
+  as a reference.
+- **Slides**: the short deck used in class: core ideas, Predict questions
+  and the interactive figures.

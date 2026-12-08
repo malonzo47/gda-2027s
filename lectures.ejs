@@ -1,0 +1,32 @@
+<%
+// Custom listing for the Lectures page: one row per lecture, with two
+// clearly different links: the reading (the full scrolling page, which
+// works on phones) and the short in-class slides, when the lecture has
+// them. A lecture opts in to the slides link with a `slides:` field in its
+// index.qmd front matter (a path from the site root, e.g.
+// lectures/05_attributes/slides.html). This page sits at the site root, so
+// that path works as a relative link.
+%>
+<table class="table lecture-list">
+  <thead>
+    <tr><th>Lecture</th><th>Reading</th><th>Slides</th></tr>
+  </thead>
+  <tbody>
+  <% for (const item of items) { %>
+    <tr <%= metadataAttrs(item) %>>
+      <td>
+        <div class="lecture-title"><%= item.title %></div>
+        <% if (item.subtitle) { %><div class="lecture-subtitle"><%= item.subtitle %></div><% } %>
+      </td>
+      <td><a class="lecture-link reading" href="<%- item.path %>">📖 Reading<span class="lecture-note">full page, phone-friendly</span></a></td>
+      <td>
+      <% if (item.slides) { %>
+        <a class="lecture-link slides" href="<%- item.slides %>">🖥 Slides<span class="lecture-note">short deck, in class</span></a>
+      <% } else { %>
+        <span class="lecture-none">—</span>
+      <% } %>
+      </td>
+    </tr>
+  <% } %>
+  </tbody>
+</table>

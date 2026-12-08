@@ -85,9 +85,9 @@ ul.task-list li input[type="checkbox"] {
     }
 
     const options = {
-      valueNames: ['listing-title','listing-subtitle',{ data: ['index'] },{ data: ['categories'] },{ data: ['listing-date-sort'] },{ data: ['listing-title-sort'] }],
+      valueNames: ['listing-title','listing-subtitle','listing-slides',{ data: ['index'] },{ data: ['categories'] },{ data: ['listing-file-modified-sort'] },{ data: ['listing-reading-time-sort'] },{ data: ['listing-word-count-sort'] }],
       
-      searchColumns: ["listing-title","listing-author"],
+      searchColumns: ["listing-project","listing-website","listing-format","listing-execute","listing-engines","listing-language","listing-title","listing-subtitle","listing-order","listing-slides","listing-resources","listing-knitr","listing-path","listing-outputHref","listing-author","listing-description","listing-filename","listing-file-modified","listing-reading-time","listing-word-count"],
     };
 
     window['quarto-listings'] = window['quarto-listings'] || {};
@@ -197,73 +197,79 @@ window.Quarto = {
 </header>
 
 
+<p>Each lecture has two versions:</p>
+<ul>
+<li><strong>Reading</strong>: the full lecture page, with all the code, figures and self-checks. It works on phones; read it before class and come back to it as a reference.</li>
+<li><strong>Slides</strong>: the short deck used in class: core ideas, Predict questions and the interactive figures.</li>
+</ul>
 
 
 
 
-<div class="quarto-listing quarto-listing-container-table" id="listing-listing">
-<div class="listing-actions-group">
-   <div class="input-group input-group-sm quarto-listing-sort">
-    <span class="input-group-text"><i class="bi bi-sort-down"></i></span>
-    <select id="listing-listing-sort" class="form-select" aria-label="Order By" onchange="window['quarto-listings']['listing-listing'].sort(this.options[this.selectedIndex].value, { order: this.options[this.selectedIndex].getAttribute('data-direction')})">
-      <option value="" disabled="" selected="" hidden="">Order By</option>
-      <option value="index" data-direction="asc">Default</option>
-      <option value="listing-title-sort" data-direction="asc">
-        Title
-      </option>
-    </select>
-  </div>
-    <div class="input-group input-group-sm quarto-listing-filter">
-      <span class="input-group-text"><i class="bi bi-search"></i></span>
-      <input type="text" class="search form-control" placeholder="Filter">
-    </div>
-</div>
-<table class="quarto-listing-table table">
+<div class="quarto-listing quarto-listing-container-custom" id="listing-listing">
+<table class="table lecture-list">
 <thead>
 <tr>
-
 <th>
-<a class="sort" data-sort="listing-title-sort" onclick="if (this.classList.contains('sort-asc')) { this.classList.add('sort-desc'); this.classList.remove('sort-asc') } else { this.classList.add('sort-asc'); this.classList.remove('sort-desc')} return false;">Title</a>
+Lecture
 </th>
-
 <th>
-Subtitle
+Reading
 </th>
-
+<th>
+Slides
+</th>
 </tr>
 </thead>
-<tbody class="list">
-
-<tr data-index="0" data-listing-file-modified-sort="1795629409372" data-listing-reading-time-sort="40" data-listing-word-count-sort="7832" data-listing-title-sort="Coordinate Reference Systems" data-listing-filename-sort="index.qmd">
+<tbody>
+<tr data-index="0" data-listing-file-modified-sort="1796763634652" data-listing-reading-time-sort="40" data-listing-word-count-sort="7832">
 <td>
-<a href="./lectures/04_crs/index.html" class="title listing-title">Coordinate Reference Systems</a>
+<div class="lecture-title">
+Coordinate Reference Systems
+</div>
+<div class="lecture-subtitle">
+Session 4 · Where is this data, really?
+</div>
 </td>
 <td>
-<span class="listing-subtitle">Session 4 · Where is this data, really?</span>
+<a class="lecture-link reading" href="./lectures/04_crs/index.html">📖 Reading<span class="lecture-note">full page, phone-friendly</span></a>
 </td>
-
+<td>
+<p><a class="lecture-link slides" href="prototypes/crs-deck/index.html">🖥 Slides<span class="lecture-note">short deck, in class</span></a></p>
+</td>
 </tr>
-
-<tr data-index="1" data-listing-file-modified-sort="1796762476522" data-listing-reading-time-sort="9" data-listing-word-count-sort="1729" data-listing-title-sort="Attribute Data" data-listing-filename-sort="index.qmd">
+<tr data-index="1" data-listing-file-modified-sort="1796763634652" data-listing-reading-time-sort="9" data-listing-word-count-sort="1729">
 <td>
-<a href="./lectures/05_attributes/index.html" class="title listing-title">Attribute Data</a>
+<div class="lecture-title">
+Attribute Data
+</div>
+<div class="lecture-subtitle">
+Session 5 · Tables with geometry: subset and join
+</div>
 </td>
 <td>
-<span class="listing-subtitle">Session 5 · Tables with geometry: subset and join</span>
+<a class="lecture-link reading" href="./lectures/05_attributes/index.html">📖 Reading<span class="lecture-note">full page, phone-friendly</span></a>
 </td>
-
+<td>
+<p><a class="lecture-link slides" href="lectures/05_attributes/slides.html">🖥 Slides<span class="lecture-note">short deck, in class</span></a></p>
+</td>
 </tr>
-
-<tr data-index="2" data-listing-file-modified-sort="1795629409426" data-listing-reading-time-sort="32" data-listing-word-count-sort="6232" data-listing-title-sort="Autocorrelation and Overconfident Estimates" data-listing-filename-sort="index.qmd">
+<tr data-index="2" data-listing-file-modified-sort="1795629409426" data-listing-reading-time-sort="32" data-listing-word-count-sort="6232">
 <td>
-<a href="./lectures/autocorrelation/index.html" class="title listing-title">Autocorrelation and Overconfident Estimates</a>
+<div class="lecture-title">
+Autocorrelation and Overconfident Estimates
+</div>
+<div class="lecture-subtitle">
+Concept lecture · Why 30 nearby points aren’t worth 30 points
+</div>
 </td>
 <td>
-<span class="listing-subtitle">Concept lecture · Why 30 nearby points aren’t worth 30 points</span>
+<a class="lecture-link reading" href="./lectures/autocorrelation/index.html">📖 Reading<span class="lecture-note">full page, phone-friendly</span></a>
 </td>
-
+<td>
+<p><span class="lecture-none">—</span></p>
+</td>
 </tr>
-
 </tbody>
 </table>
 <div class="listing-no-matching d-none">No matching items</div>
