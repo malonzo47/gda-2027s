@@ -1,0 +1,49 @@
+/* motifs.css: shared by all three drafts.
+   Maps the class names used inside the motif SVGs (see
+   _motifs/build_motifs.py) to CSS custom properties. Each draft's SCSS sets
+   the properties (--m-ink, --m-fill-1 ...), so one SVG set recolors with the
+   theme. Fallback values make the SVGs readable even without a draft theme. */
+
+.motif svg, .hero-figure svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.motif-svg .m-grid  { fill: none; stroke: var(--m-faint, #ccc); stroke-width: 1; }
+.motif-svg .m-line  { fill: none; stroke: var(--m-ink, #333); stroke-width: 1.6; }
+.motif-svg .m-thin  { fill: none; stroke: var(--m-line, #888); stroke-width: 0.9; }
+.motif-svg .m-index { stroke-width: 1.8; }
+.motif-svg .m-f1    { fill: var(--m-fill-1, #ddd); stroke: var(--m-ink, #333); stroke-width: 0.8; }
+.motif-svg .m-f2    { fill: var(--m-fill-2, #eee); stroke: var(--m-ink, #333); stroke-width: 0.8; }
+.motif-svg .m-f3    { fill: var(--m-fill-3, #f6f6f6); stroke: var(--m-faint, #ccc); stroke-width: 0.8; }
+.motif-svg .m-cell  { stroke: var(--m-paper, #fff); stroke-width: 0.6; }
+.motif-svg .m-line-fill { stroke: var(--m-ink, #333); stroke-width: 1.6; }
+.motif-svg .m-acc   { fill: none; stroke: var(--m-accent, #c33); stroke-width: 2.4; }
+.motif-svg .m-dash  { stroke-dasharray: 6 5; }
+.motif-svg .m-dot   { fill: var(--m-ink, #333); }
+.motif-svg .m-dot-acc { fill: var(--m-accent, #c33); stroke: var(--m-paper, #fff); stroke-width: 1.5; }
+.motif-svg .m-paper-fill { fill: var(--m-paper, #fff); }
+.motif-svg .m-road  { stroke-width: 3; stroke: var(--m-road, var(--m-ink, #333)); }
+.motif-svg .m-buffer {
+  fill: none; stroke: var(--m-buffer, rgba(200, 60, 60, .18));
+  stroke-width: 44; stroke-linecap: round; stroke-linejoin: round;
+}
+.motif-svg .m-tract { fill: var(--m-tract-fill, none); stroke: var(--m-faint, #ccc); stroke-width: 1; }
+.motif-svg .m-ramp-0 { fill: var(--m-ramp-0, #eee); }
+.motif-svg .m-ramp-1 { fill: var(--m-ramp-1, #ccc); }
+.motif-svg .m-ramp-2 { fill: var(--m-ramp-2, #999); }
+.motif-svg .m-ramp-3 { fill: var(--m-ramp-3, #666); }
+
+/* Text inside table motifs (decorative; the SVGs are aria-hidden) */
+.motif-svg .m-text  { fill: var(--m-ink, #333); font-family: var(--m-font, monospace); font-size: 13px; }
+.motif-svg .m-strong { font-weight: 700; }
+.motif-svg .m-small { font-size: 10px; fill: var(--m-line, #888); }
+.motif-svg .m-mono  { font-family: var(--m-mono, monospace); font-size: 12px; }
+.motif-svg .m-accent-text { fill: var(--m-accent, #c33); font-weight: 700; }
+
+/* Hero layers: every draft decides which to show (see its SCSS) */
+.motif-hero .layer-graticule, .motif-hero .layer-contours,
+.motif-hero .layer-raster, .motif-hero .layer-vector,
+.motif-hero .layer-orbit { display: var(--show, inline); }

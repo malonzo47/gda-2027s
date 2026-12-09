@@ -1,0 +1,317 @@
+---
+title: "Session 5 practice: attribute data"
+subtitle: "Subset, organize, join"
+format:
+  html:
+    toc: true
+    toc-depth: 2
+    embed-resources: true
+# Keep rendering even when a chunk errors. Problem 8 errors on purpose,
+# and a half-finished problem shouldn't stop the whole document.
+execute:
+  error: true
+  warning: false
+  message: false
+---
+
+Ten problems in two levels:
+
+- **Level 1** (Problems 1–5): one step, one table at a time.
+- **Level 2** (Problems 6–10): several steps, and joins that can go wrong
+  without an error.
+
+Start on whichever level you like. If you finish Level 1, keep going!
+
+**How to work**
+
+1. Run the **Setup** chunk once (the green ▶ at its top right).
+2. For each problem, write your code in its chunk and run it
+   (▶, or Ctrl+Shift+Enter with the cursor inside the chunk).
+3. Check your result: `class()`, `nrow()`, `ncol()`, `names()` and `head()`
+   are your friends.
+4. Write what the **Deliverable** asks for after **Answer:**.
+   We'll go over the answers together.
+
+No AI use here. We're in class, talk to humans!
+
+# Setup
+
+Run this chunk once. Nothing to write here.
+
+The data are the North Carolina counties (100 polygons) that come with sf.
+Four columns are raw **counts** (numbers of people, not rates) for two
+periods:
+
+| Column | What it counts | Period |
+|---|---|---|
+| `BIR74` | live births | 1974–78 |
+| `SID74` | SIDS deaths | 1974–78 |
+| `BIR79` | live births | 1979–84 |
+| `SID79` | SIDS deaths | 1979–84 |
+
+The problems call these periods "1974" and "1979" for short.
+
+```{r setup}
+library(sf)
+library(dplyr)
+
+# North Carolina counties
+nc <- st_read(system.file("shape/nc.shp", package = "sf"), quiet = TRUE)
+
+# Add a region code to each county from the longitude of its center:
+# W = mountains (west of 81 W), P = Piedmont (81-79 W), C = coastal plain.
+# (Setup only; the practice problems don't ask you to do this.)
+center_lon <- suppressWarnings(
+  st_coordinates(st_centroid(st_geometry(nc)))[, "X"]
+)
+nc <- nc |>
+  mutate(region_id = case_when(center_lon < -81 ~ "W",
+                               center_lon < -79 ~ "P",
+                               TRUE             ~ "C"))
+
+# A smaller sf object to join things to: one row per county
+counties <- nc |>
+  select(NAME, FIPS, region_id)
+
+# Toy table 1, births79: 1979 births, only for the 25 counties with more
+# than 5,000 births. A plain data frame, one row per county.
+births79 <- nc |>
+  st_drop_geometry() |>
+  filter(BIR79 > 5000) |>
+  select(FIPS, BIR79)
+
+# Toy table 2, regions: one row per REGION (3 rows), with a full name and
+# the office that serves it. Many counties share each region.
+regions <- data.frame(
+  region_id   = c("W", "P", "C"),
+  region_name = c("Mountains", "Piedmont", "Coastal Plain"),
+  office      = c("Asheville", "Raleigh", "Greenville")
+)
+
+# Toy table 3, sids_long: SIDS deaths per county PER YEAR (1974, 1979), so
+# two rows per county (200 rows).
+sids_long <- bind_rows(
+  nc |> st_drop_geometry() |> select(FIPS, SIDS = SID74) |> mutate(year = 1974),
+  nc |> st_drop_geometry() |> select(FIPS, SIDS = SID79) |> mutate(year = 1979)
+)
+
+# Toy table 4, births_num: 1979 births for every county, keyed by FIPSNO,
+# which is a NUMBER (37009), not text like FIPS ("37009").
+births_num <- nc |>
+  st_drop_geometry() |>
+  select(FIPSNO, BIR79)
+```
+
+# Level 1 (easier)
+
+One step each. Use only the objects listed under **Data**.
+
+## Problem 1: Big counties
+
+**Task:** Keep only the counties with more than 10,000 births in 1979.
+
+**Data:** `nc`. `BIR79` is the raw count of births in 1979.
+
+**Deliverable:** the class and number of rows of your result.
+
+```{r p1}
+# Your code:
+
+```
+
+**Answer:**
+
+## Problem 2: Just two columns
+
+**Task:** Keep only the columns `NAME` and `BIR74`.
+
+**Data:** `nc`
+
+**Deliverable:** the class and number of columns of your result.
+
+```{r p2}
+# Your code:
+
+```
+
+**Answer:**
+
+## Problem 3: A rate column
+
+**Task:**
+
+- Add a column named `sids_rate74` (SIDS deaths per 1,000 births in 1974),
+  rounded to 2 decimals.
+- Rename the column `BIR74` to `births_1974`.
+
+**Data:** `nc`. `SID74` and `BIR74` are raw counts of deaths and births.
+
+**Deliverable:** `sids_rate74` in the first row.
+
+```{r p3}
+# Your code:
+
+```
+
+**Answer:**
+
+## Problem 4: Add the 1979 births
+
+**Task:** Add the column `BIR79` from `births79` to `counties`, matching on
+`FIPS`. Keep **every** county.
+
+**Data:** `counties`, `births79`
+
+**Deliverable:** the number of rows of your result, and how many rows have
+`NA` in `BIR79`.
+
+```{r p4}
+# Your code:
+
+```
+
+**Answer:**
+
+## Problem 5: Which region?
+
+**Task:** Add the columns `region_name` and `office` from `regions` to
+`counties`, matching on `region_id`.
+
+**Data:** `counties`, `regions`
+
+**Deliverable:** the number of rows and columns of your result.
+
+```{r p5}
+# Your code:
+
+```
+
+**Answer:**
+
+# Level 2 (harder)
+
+Several steps each, and some joins that go wrong without an error.
+
+## Problem 6: A plain table of high rates
+
+**Task:**
+
+- Make a plain table (no geometry) of the counties whose 1979 SIDS rate
+  was above 4 deaths per 1,000 births.
+- Keep only two columns: `NAME`, and a new column `sids_rate79`
+  (SIDS deaths per 1,000 births in 1979).
+
+**Data:** `nc`. `SID79` and `BIR79` are raw counts of deaths and births.
+
+**Deliverable:** the class and number of rows of your result.
+
+```{r p6}
+# Your code:
+
+```
+
+**Answer:**
+
+## Problem 7: The total that's too big
+
+**Task:**
+
+a. A classmate joined `sids_long` to `counties` with the code below. Run it
+   and count the rows in `joined_long`.
+b. Make a table from `sids_long` with **one** row per `FIPS` and a column
+   `SIDS_total` (that county's SIDS deaths summed over both years). Join it
+   to `counties` on `FIPS`. Look up `group_by()` and `summarise()`.
+
+**Data:** `counties`, `sids_long`. `sids_long` has one row per county
+**per year** (1974 and 1979).
+
+The classmate's code:
+
+```{r p7-given}
+joined_long <- left_join(counties, sids_long, by = "FIPS")
+```
+
+**Deliverable:** (a) the number of rows in `joined_long`; (b) the number of
+rows of your result, and the sum of `SIDS_total` over all counties.
+
+```{r p7}
+# Your code:
+
+```
+
+**Answer:**
+
+## Problem 8: The join that won't run
+
+**Task:**
+
+- Add the column `BIR79` from `births_num` to `counties`, keeping every
+  county.
+- First run the chunk below and read the error message.
+- Then fix the **key** so the join works.
+
+**Data:** `counties`, `births_num`. `births_num`'s key is `FIPSNO`;
+`counties`' key is `FIPS`.
+
+```{r p8-given}
+left_join(counties, births_num, by = c("FIPS" = "FIPSNO"))
+```
+
+**Deliverable:** the number of NAs in `BIR79` after your fix.
+
+```{r p8}
+# Your code:
+
+```
+
+**Answer:**
+
+## Problem 9: Not a map anymore
+
+**Task:** Someone made a "map" of the 25 counties with more than 5,000
+births in 1979 with the code below. Then `st_buffer(big_map, 1000)` failed.
+
+a. Find the class of `big_map`.
+b. Make an sf object with just those 25 counties and their `BIR79`.
+
+**Data:** `births79`, `counties`
+
+The code that made `big_map`:
+
+```{r p9-given}
+big_map <- left_join(births79, counties, by = "FIPS")
+```
+
+**Deliverable:** (a) the class of `big_map`; (b) the class and number of
+rows of your result.
+
+```{r p9}
+# Your code:
+
+```
+
+**Answer:**
+
+## Problem 10: Births by region
+
+**Task:** Make a table with one row per region and four columns:
+
+- `region_name`
+- `births79`: the region's total 1979 births (sum of `BIR79`)
+- `sids79`: the region's total 1979 SIDS deaths (sum of `SID79`)
+- `rate79`: SIDS deaths per 1,000 births, rounded to 2 decimals
+
+Look up `group_by()` and `summarise()`. Drop the geometry first.
+
+**Data:** `nc`, `regions`. `nc` has `region_id`; `BIR79` and `SID79` are
+raw counts.
+
+**Deliverable:** the region with the highest `rate79`, and its `rate79`.
+
+```{r p10}
+# Your code:
+
+```
+
+**Answer:**
+

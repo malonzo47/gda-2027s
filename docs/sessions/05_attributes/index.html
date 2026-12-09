@@ -1,0 +1,705 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.10.18">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>Attribute Data – Geospatial Data Analysis</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+</style>
+
+
+<script src="../../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../../site_libs/quarto-nav/headroom.min.js"></script>
+<script src="../../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../../">
+<script src="../../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../../site_libs/quarto-html/popper.min.js"></script>
+<script src="../../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-7cad1bf811a5bbb5926d3ac695355fe6.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="../../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../../site_libs/bootstrap/bootstrap-3c1530fa6a08127f26688815cf4eda57.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "navbar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "end",
+  "type": "overlay",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Crimson+Pro:ital,wght@0,400;0,600;1,400;1,600&amp;family=Barlow+Semi+Condensed:wght@500;600&amp;family=IBM+Plex+Mono:wght@400;500&amp;display=swap">
+
+
+<link rel="stylesheet" href="../../styles.css">
+<link rel="stylesheet" href="../../motifs.css">
+<link rel="stylesheet" href="../../landing.css">
+</head>
+
+<body class="floating nav-fixed quarto-light">
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+    <nav class="navbar navbar-expand-lg " data-bs-theme="dark">
+      <div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a class="navbar-brand" href="../../index.html">
+    <span class="navbar-title">Geospatial Data Analysis</span>
+    </a>
+  </div>
+            <div id="quarto-search" class="" title="Search"></div>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" role="menu" aria-expanded="false" aria-label="Toggle navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+  <span class="navbar-toggler-icon"></span>
+</button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav navbar-nav-scroll me-auto">
+  <li class="nav-item">
+    <a class="nav-link" href="../../index.html"> 
+<span class="menu-text">Sessions</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../lectures.html"> 
+<span class="menu-text">All lectures</span></a>
+  </li>  
+</ul>
+          </div> <!-- /navcollapse -->
+            <div class="quarto-navbar-tools">
+</div>
+      </div> <!-- /container-fluid -->
+    </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-full page-navbar">
+<!-- sidebar -->
+  
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    
+<!-- main -->
+<main class="content column-page" id="quarto-document-content">
+
+<!--
+  Title block for the design drafts (replaces Quarto's default partial).
+  Adds three things, all driven by front matter so lecture content is untouched:
+    - a collar line ("Sheet 5 of 28") when the page has `session:`
+    - the session motif SVG (inlined by _filters/motif.lua) when present
+    - a metadata rail (week, reading) on session landing pages
+  The wording of the collar comes from `collar-label`, set per draft profile.
+-->
+<header id="title-block-header" class="quarto-title-block default has-session has-motif motif-dataframe is-landing">
+<div class="collar">
+  <span class="collar-course">Geospatial Data Analysis, Spring 2027</span>
+  <span class="collar-sheet">Sheet 5 of 28</span>
+</div>
+<div class="title-grid">
+<div class="quarto-title">
+<h1 class="title">Attribute Data</h1>
+<p class="subtitle lead">Tables with geometry: subset and join</p>
+</div>
+<div class="motif" aria-hidden="true">
+<svg xmlns="http://www.w3.org/2000/svg" viewbox="0 0 480 300" class="motif-svg motif-dataframe" aria-hidden="true" focusable="false"><rect class="m-f3" x="294" y="18" width="150" height="224"></rect><text class="m-text m-strong" x="44" y="36" text-anchor="start">NAME</text><text class="m-text m-small" x="44" y="49" text-anchor="start">&lt;chr&gt;</text><text class="m-text m-strong" x="162" y="36" text-anchor="start">BIR74</text><text class="m-text m-small" x="162" y="49" text-anchor="start">&lt;dbl&gt;</text><text class="m-text m-strong" x="236" y="36" text-anchor="start">SID74</text><text class="m-text m-small" x="236" y="49" text-anchor="start">&lt;dbl&gt;</text><text class="m-text m-strong" x="302" y="36" text-anchor="start">geometry</text><text class="m-text m-small" x="302" y="49" text-anchor="start">&lt;MULTIPOLYGON&gt;</text><path class="m-line" d="M36 56 H444"></path><text class="m-text" x="44" y="80" text-anchor="start">Ashe</text><text class="m-text" x="218" y="80" text-anchor="end">1091</text><text class="m-text" x="284" y="80" text-anchor="end">1</text><path class="m-f1" d="M362.9 75 L355.9 80.9 L334 86.4 L319.5 82.9 L302.8 75 L316.7 69 L334 65.7 L353.3 68 Z"></path><path class="m-grid" d="M36 94 H444"></path><text class="m-text" x="44" y="118" text-anchor="start">Alleghany</text><text class="m-text" x="218" y="118" text-anchor="end">487</text><text class="m-text" x="284" y="118" text-anchor="end">0</text><path class="m-f1" d="M367.9 113 L354.4 121.4 L334 121 L313.7 118.2 L313.1 113 L315.1 104.8 L334 103.3 L353.2 107.1 Z"></path><path class="m-grid" d="M36 132 H444"></path><text class="m-text" x="44" y="156" text-anchor="start">Surry</text><text class="m-text" x="218" y="156" text-anchor="end">3188</text><text class="m-text" x="284" y="156" text-anchor="end">5</text><path class="m-f1" d="M354.6 151 L355.1 156.8 L334 158.2 L311.6 156.6 L310 151 L314.7 143 L334 140.2 L349.3 144.1 Z"></path><path class="m-grid" d="M36 170 H444"></path><text class="m-text" x="44" y="194" text-anchor="start">Currituck</text><text class="m-text" x="218" y="194" text-anchor="end">508</text><text class="m-text" x="284" y="194" text-anchor="end">1</text><path class="m-f1" d="M361.3 189 L351.9 196.1 L334 198.1 L316.5 194.6 L302.5 189 L310.2 181.9 L334 178.7 L354.9 183.4 Z"></path><path class="m-grid" d="M36 208 H444"></path><text class="m-text" x="44" y="232" text-anchor="start">Northampton</text><text class="m-text" x="218" y="232" text-anchor="end">1421</text><text class="m-text" x="284" y="232" text-anchor="end">9</text><path class="m-f1" d="M360.4 227 L352.3 232.4 L334 235.2 L313.1 233.1 L301.7 227 L318.3 219 L334 215.5 L353.9 221.4 Z"></path><rect class="m-acc" x="294" y="18" width="150" height="228"></rect></svg>
+</div>
+</div>
+<dl class="title-rail">
+  <div><dt>Week</dt><dd>3</dd></div>
+  <div><dt>Read first</dt><dd>Geocomputation with R, ch.&nbsp;3</dd></div>
+  
+</dl>
+
+
+
+<div class="quarto-title-meta column-page">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<section id="summary" class="level2">
+<h2 class="anchored" data-anchor-id="summary">Summary</h2>
+<p>Most spatial data is a table with a map attached. This session treats sf objects as data frames: how they differ from plain tables (the geometry is <em>sticky</em>), how to organize them with <code>filter()</code>, <code>select()</code>, <code>rename()</code> and <code>mutate()</code>, and how to combine tables with joins. Most join mistakes don’t throw an error, so the focus is on checking that a join actually worked.</p>
+</section>
+<section id="learning-objectives" class="level2">
+<h2 class="anchored" data-anchor-id="learning-objectives">Learning objectives</h2>
+<p>By the end of this session you can:</p>
+<ul>
+<li>Say how an <strong>sf object</strong> differs from a <strong>data frame</strong>, and why its geometry is <strong>sticky</strong></li>
+<li>Organize an sf table with <strong><code>filter()</code>, <code>select()</code>, <code>rename()</code> and <code>mutate()</code></strong>, and predict what comes out</li>
+<li>Define <strong>joins</strong>: <strong>keys</strong>, <strong>inner</strong> vs.&nbsp;<strong>left</strong>, and <strong>cardinality</strong></li>
+<li>Choose a <strong>linking field</strong> that will actually match</li>
+</ul>
+</section>
+<section id="materials" class="level2">
+<h2 class="anchored" data-anchor-id="materials">Materials</h2>
+<div class="materials">
+<table class="caption-top table">
+<tbody>
+<tr class="odd">
+<td><a href="../../lectures/05_attributes/index.html" class="mat mat-reading">Reading</a></td>
+<td>The full lecture: code, interactive figures, self-checks. Read before class.</td>
+</tr>
+<tr class="even">
+<td><a href="../../lectures/05_attributes/slides.html" class="mat mat-slides">Slides</a></td>
+<td>The short deck used in class</td>
+</tr>
+<tr class="odd">
+<td><a class="mat mat-practice" href="practice05.qmd" download="">Practice file</a></td>
+<td>In-class problems in two levels (<code>practice05.qmd</code>). Download, open in RStudio, and run the Setup chunk first. Needs the <strong>sf</strong> and <strong>dplyr</strong> packages.</td>
+</tr>
+</tbody>
+</table>
+</div>
+
+
+</section>
+
+</main> <!-- /main -->
+<!-- Landscape = full screen (phones).
+     Included at the end of each page (include-after-body). When a phone turns
+     to landscape, the next tap anywhere puts the page into full screen, hiding
+     the browser's URL bar and toolbars. Turning back to portrait leaves full
+     screen.
+
+     Why "next tap" and not automatic: browsers only allow full screen as the
+     direct result of a user action (a tap or click). Rotating the phone isn't
+     one, so a request made on rotation is refused. Leaving full screen needs
+     no tap, so that part is automatic.
+
+     Scope: touch devices whose browser supports the Fullscreen API (Chrome and
+     others on Android). iPhone Safari doesn't allow full screen for pages, so
+     there the script does nothing. Desktops are skipped (no coarse pointer). -->
+<style>
+  /* Small "Tap for full screen" note, bottom center, shown for a few seconds
+     after the phone turns sideways */
+  #fs-hint {
+    position: fixed; left: 50%; bottom: 14px; transform: translateX(-50%);
+    z-index: 2000; pointer-events: none;
+    background: rgba(29, 39, 51, 0.88); color: #fff;
+    font: 600 14px/1.2 system-ui, -apple-system, "Segoe UI", sans-serif;
+    padding: 8px 14px; border-radius: 999px;
+    opacity: 0; transition: opacity .3s ease;
+  }
+  #fs-hint.show { opacity: 1; }
+</style>
+<script>
+(() => {
+  const root = document.documentElement;
+  const coarse = matchMedia("(pointer: coarse)");        // touch screen
+  const landscape = matchMedia("(orientation: landscape)");
+  // Only phones/tablets whose browser can do full screen
+  if (!coarse.matches || !root.requestFullscreen) return;
+
+  // The hint element
+  const hint = document.createElement("div");
+  hint.id = "fs-hint";
+  hint.textContent = "Tap for full screen";
+  document.body.appendChild(hint);
+  let hintTimer = null;
+  const showHint = () => {
+    hint.classList.add("show");
+    clearTimeout(hintTimer);
+    hintTimer = setTimeout(() => hint.classList.remove("show"), 3000);
+  };
+  const hideHint = () => { clearTimeout(hintTimer); hint.classList.remove("show"); };
+
+  // "Armed" = the next tap should enter full screen. Armed only by turning to
+  // landscape (or loading in landscape), so if the reader leaves full screen
+  // by hand (back gesture), we don't grab their next tap again.
+  let armed = false;
+
+  function onOrientation() {
+    if (landscape.matches) {
+      if (!document.fullscreenElement) { armed = true; showHint(); }
+    } else {
+      armed = false;
+      hideHint();
+      if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+    }
+  }
+
+  // The tap. "click" fires for taps but not for scrolling, so swiping through
+  // the page never triggers it. The tap still does whatever it normally does
+  // (follows a link, moves a slider): we don't block it.
+  document.addEventListener("click", () => {
+    if (!armed || !landscape.matches || document.fullscreenElement) return;
+    armed = false;
+    hideHint();
+    // navigationUI: "hide" asks the browser to hide its own bars too
+    root.requestFullscreen({navigationUI: "hide"}).catch(() => {});
+  }, true);   // capture phase: runs even if a widget stops the click
+
+  landscape.addEventListener("change", onOrientation);
+  onOrientation();   // page opened while already sideways
+})();
+</script>
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp("https:\/\/malonzo47\.github\.io\/gda-2027s\/");
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+</div> <!-- /content -->
+<footer class="footer">
+  <div class="nav-footer">
+    <div class="nav-footer-left">
+      &nbsp;
+    </div>   
+    <div class="nav-footer-center">
+<p>American University · Spring 2027</p>
+</div>
+    <div class="nav-footer-right">
+      &nbsp;
+    </div>
+  </div>
+</footer>
+
+
+
+
+</body></html>

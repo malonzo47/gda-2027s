@@ -1,0 +1,29 @@
+<%
+// Home-page session index (design drafts). One entry per session, built from
+// each sessions/*/index.qmd front matter (session, week, title, summary).
+// Sessions ARE a sequence, so an ordered list with visible numbers is honest.
+// The markup is the same for all three drafts; each draft's SCSS lays it out
+// differently (map-sheet index, pass log, data frame).
+// The header row is a hidden-by-default "column names" line that Draft C
+// shows, to make the list read as a printed data frame.
+%>
+<div class="session-index-wrap">
+<div class="session-index-head" aria-hidden="true">
+<div class="s-num">session &lt;int&gt;</div>
+<div class="s-week">week &lt;int&gt;</div>
+<div class="s-title">topic &lt;chr&gt;</div>
+<div class="s-summary">summary &lt;chr&gt;</div>
+</div>
+<ol class="session-index">
+<% for (const item of items) { %>
+  <li class="session-row week-<%= item.week %>" <%= metadataAttrs(item) %>>
+    <a class="session-link" href="<%- item.path %>">
+      <span class="s-num"><%= item.session %></span>
+      <span class="s-week">Week <%= item.week %></span>
+      <span class="s-title"><%= item.title %></span>
+      <% if (item.summary) { %><span class="s-summary"><%= item.summary %></span><% } %>
+    </a>
+  </li>
+<% } %>
+</ol>
+</div>

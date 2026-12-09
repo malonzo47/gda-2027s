@@ -1,12 +1,23 @@
 ---
 title: "Geospatial Data Analysis"
-subtitle: "American University · Spring 2027"
+subtitle: "Spring 2027 at American University. Spatial data in R, from tables and projections to rasters, one real question at a time."
 toc: false
+# Landing pages lay themselves out (landing.css)
+page-layout: full
+# The home page carries the hero motif (see _motifs/)
+motif: hero
+page-kind: home
+listing:
+  # One entry per session, built from each sessions/*/index.qmd front matter.
+  # The layout is in sessions.ejs.
+  contents: sessions/*/index.qmd
+  template: sessions.ejs
+  sort: "order"
+  fields: [session, week, title, summary]
 ---
 
-Lecture pages for GDA. Each page mixes short explanations, R code you can
-copy into RStudio, and interactive figures you can explore on your own.
+Open a session for its learning objectives, the reading (the full lecture,
+which works on a phone), the in-class slides and any practice files.
+Canvas remains the official home for the syllabus, assignments and grades.
 
-Canvas remains the official home for the syllabus, assignments, and grades.
-
-- [Lectures](lectures.qmd)
+## Sessions

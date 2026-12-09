@@ -9,9 +9,16 @@ student-facing material belongs here: no answer keys, grades, or student work.
 | Path | What it is |
 |---|---|
 | `_quarto.yml` | Site settings (navbar, theme, output folder) |
-| `index.qmd`, `lectures.qmd` | Home page and the auto-built list of lectures |
+| `index.qmd` + `sessions.ejs` | Home page: the auto-built list of sessions |
+| `sessions/NN_topic/index.qmd` | One page per class session: summary, learning objectives, links to its reading, slides and practice files |
+| `sessions/NN_topic/practice*.qmd` | Practice files posted as downloads (not rendered; see `render:` in `_quarto.yml`). Copied here by the planning folder's `make_student_qmd.R`, which strips the answers. **Never copy a practice master here.** |
+| `lectures.qmd` + `lectures.ejs` | "All lectures" page: every reading and deck, including ones not yet tied to a session |
 | `lectures/NN_topic/index.qmd` | One folder per lecture, with any data it needs |
-| `styles.css` | Small style tweaks (larger text for projecting, widget boxes) |
+| `gda.scss`, `gda.theme` | Course theme ("Survey Sheet", on Bootswatch flatly) and its syntax-highlight colors |
+| `_partials/title-block.html`, `_filters/motif.lua` | Title block: collar line ("Sheet 5 of 28"), session motif, metadata rail |
+| `_motifs/` | Session SVG motifs (`build_motifs.py` regenerates them). A session page picks one with `motif:` in its front matter |
+| `motifs.css`, `landing.css` | Motif colors; the rail / body / aside grid for home and session pages (capped at 1400px on wide screens) |
+| `styles.css` | Widget boxes and phone layout rules |
 | `docs/` | The rendered site. GitHub Pages serves this folder. Don't edit by hand |
 | `_freeze/` | Saved R results, so pages aren't re-run unless their source changes |
 

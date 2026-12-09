@@ -1,0 +1,247 @@
+/* quarto syntax highlight colors */
+:root {
+  --quarto-hl-kw-color: #8F2E20;
+  --quarto-hl-cf-color: #8F2E20;
+  --quarto-hl-fu-color: #1B557E;
+  --quarto-hl-bu-color: #1B557E;
+  --quarto-hl-at-color: #1B557E;
+  --quarto-hl-st-color: #3D5A1C;
+  --quarto-hl-vs-color: #3D5A1C;
+  --quarto-hl-ss-color: #3D5A1C;
+  --quarto-hl-ch-color: #3D5A1C;
+  --quarto-hl-im-color: #8F2E20;
+  --quarto-hl-dv-color: #6E4219;
+  --quarto-hl-bn-color: #6E4219;
+  --quarto-hl-fl-color: #6E4219;
+  --quarto-hl-cn-color: #8F2E20;
+  --quarto-hl-sc-color: #8F2E20;
+  --quarto-hl-dt-color: #8F2E20;
+  --quarto-hl-co-color: #5E584A;
+  --quarto-hl-do-color: #5E584A;
+  --quarto-hl-an-color: #5E584A;
+  --quarto-hl-cv-color: #5E584A;
+  --quarto-hl-in-color: #5E584A;
+  --quarto-hl-wa-color: #5E584A;
+  --quarto-hl-op-color: #1F1D1A;
+  --quarto-hl-va-color: #1F1D1A;
+  --quarto-hl-ot-color: #1F1D1A;
+  --quarto-hl-pp-color: #8F2E20;
+  --quarto-hl-ex-color: #1B557E;
+  --quarto-hl-al-color: #8F2E20;
+  --quarto-hl-er-color: #8F2E20;
+  --quarto-hl-re-color: #5E584A;
+}
+
+/* other quarto variables */
+:root {
+  --quarto-font-monospace: "IBM Plex Mono", Consolas, "Liberation Mono", monospace;
+}
+
+/* syntax highlight based on Pandoc's rules */
+pre > code.sourceCode > span {
+  color: #1F1D1A;
+  font-style: inherit;
+}
+
+code.sourceCode > span {
+  color: #1F1D1A;
+  font-style: inherit;
+}
+
+div.sourceCode,
+div.sourceCode pre.sourceCode {
+  color: #1F1D1A;
+  font-style: inherit;
+}
+
+/* Normal */
+code span {
+  color: #1F1D1A;
+  font-style: inherit;
+}
+
+/* Alert */
+code span.al {
+  color: #8F2E20;
+  font-style: inherit;
+}
+
+/* Annotation */
+code span.an {
+  color: #5E584A;
+  font-style: italic;
+}
+
+/* Attribute */
+code span.at {
+  color: #1B557E;
+  font-style: inherit;
+}
+
+/* BaseN */
+code span.bn {
+  color: #6E4219;
+  font-style: inherit;
+}
+
+/* BuiltIn */
+code span.bu {
+  color: #1B557E;
+  font-style: inherit;
+}
+
+/* ControlFlow */
+code span.cf {
+  color: #8F2E20;
+  font-style: inherit;
+}
+
+/* Char */
+code span.ch {
+  color: #3D5A1C;
+  font-style: inherit;
+}
+
+/* Constant */
+code span.cn {
+  color: #8F2E20;
+  font-style: inherit;
+}
+
+/* Comment */
+code span.co {
+  color: #5E584A;
+  font-style: italic;
+}
+
+/* CommentVar */
+code span.cv {
+  color: #5E584A;
+  font-style: italic;
+}
+
+/* Documentation */
+code span.do {
+  color: #5E584A;
+  font-style: italic;
+}
+
+/* DataType */
+code span.dt {
+  color: #8F2E20;
+  font-style: inherit;
+}
+
+/* DecVal */
+code span.dv {
+  color: #6E4219;
+  font-style: inherit;
+}
+
+/* Error */
+code span.er {
+  color: #8F2E20;
+  font-style: inherit;
+}
+
+/* Extension */
+code span.ex {
+  color: #1B557E;
+  font-style: inherit;
+}
+
+/* Float */
+code span.fl {
+  color: #6E4219;
+  font-style: inherit;
+}
+
+/* Function */
+code span.fu {
+  color: #1B557E;
+  font-style: inherit;
+}
+
+/* Import */
+code span.im {
+  color: #8F2E20;
+  font-style: inherit;
+}
+
+/* Information */
+code span.in {
+  color: #5E584A;
+  font-style: italic;
+}
+
+/* Keyword */
+code span.kw {
+  color: #8F2E20;
+  font-style: inherit;
+}
+
+/* Operator */
+code span.op {
+  color: #1F1D1A;
+  font-style: inherit;
+}
+
+/* Other */
+code span.ot {
+  color: #1F1D1A;
+  font-style: inherit;
+}
+
+/* Preprocessor */
+code span.pp {
+  color: #8F2E20;
+  font-style: inherit;
+}
+
+/* RegionMarker */
+code span.re {
+  color: #5E584A;
+  font-style: italic;
+}
+
+/* SpecialChar */
+code span.sc {
+  color: #8F2E20;
+  font-style: inherit;
+}
+
+/* SpecialString */
+code span.ss {
+  color: #3D5A1C;
+  font-style: inherit;
+}
+
+/* String */
+code span.st {
+  color: #3D5A1C;
+  font-style: inherit;
+}
+
+/* Variable */
+code span.va {
+  color: #1F1D1A;
+  font-style: inherit;
+}
+
+/* VerbatimString */
+code span.vs {
+  color: #3D5A1C;
+  font-style: inherit;
+}
+
+/* Warning */
+code span.wa {
+  color: #5E584A;
+  font-style: italic;
+}
+
+.prevent-inlining {
+  content: "</";
+}
+
+/*# sourceMappingURL=aa37b07040e16097a1ec3464ea98abdd.css.map */

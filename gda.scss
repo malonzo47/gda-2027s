@@ -1,0 +1,310 @@
+/*-- scss:defaults --*/
+// ===========================================================================
+// Course theme, "Survey Sheet": a printed topographic quadrangle.
+// Layered on Bootswatch flatly (see _quarto.yml). Fonts are loaded by a
+// <link> in _quarto.yml, so Bootswatch's own web font is switched off.
+// Chosen 2026-12-09 from three drafts (design_sandbox/drafts/DESIGN.md).
+// ===========================================================================
+
+// ---- Tokens (also listed in DESIGN.md) ------------------------------------
+$paper:        #F2EEDF;   // map paper
+$paper-deep:   #E8E1CB;   // code blocks, legend swatches
+$ink:          #1F1D1A;   // linework and body text
+$contour:      #7A4A1E;   // contour brown: labels, numbers
+$contour-lite: #B88A5A;   // decorative contour lines only (not text)
+$water:        #1B557E;   // water blue: links, subtitles
+$water-tint:   #D3E1E8;
+$veg:          #46622A;   // vegetation green
+$veg-tint:     #DCE4C4;
+$road:         #9A3324;   // road red: accents, one per page
+$graticule:    #8F8774;   // ticks and hairlines (decorative)
+
+$web-font-path: false;
+
+// ---- Bootstrap / Quarto variables ------------------------------------------
+$body-bg: $paper;
+$body-color: $ink;
+$link-color: $water;
+$link-decoration: underline;
+$link-hover-color: darken($water, 10%);
+
+$font-family-sans-serif: "Crimson Pro", "Iowan Old Style", "Palatino Linotype", Georgia, serif;
+$headings-font-family: "Crimson Pro", "Iowan Old Style", "Palatino Linotype", Georgia, serif;
+$font-family-monospace: "IBM Plex Mono", Consolas, "Liberation Mono", monospace;
+$font-size-base: 1.125rem;          // 18px: Crimson Pro runs small
+$line-height-base: 1.6;
+$headings-font-weight: 600;
+$headings-color: $ink;
+
+$navbar-bg: $paper;
+$navbar-fg: $ink;
+$navbar-hl: $water;
+$footer-bg: $paper;
+$footer-fg: $contour;
+
+$code-color: #6A3B12;               // inline code: darker contour brown
+$code-bg: $paper-deep;
+$code-block-bg: $paper-deep;
+$code-block-border-left: $contour;
+
+$table-border-color: $graticule;
+$border-color: $graticule;
+$border-radius: 0;
+$border-radius-sm: 0;
+$border-radius-lg: 0;
+
+$callout-color-tip: $veg;
+$callout-color-note: $water;
+$callout-color-warning: $contour;
+$callout-color-important: $road;
+
+/*-- scss:rules --*/
+
+// ---- Motif colors (read by motifs.css) ---------------------------------------
+:root {
+  --m-ink: #{$ink};
+  --m-line: #{$contour-lite};
+  --m-faint: #{rgba($graticule, .55)};
+  --m-paper: #{$paper};
+  --m-fill-1: #{$veg-tint};
+  --m-fill-2: #{$water-tint};
+  --m-fill-3: #{$paper-deep};
+  --m-accent: #{$road};
+  --m-road: #{$road};
+  --m-buffer: #{rgba($road, .16)};
+  --m-font: "IBM Plex Mono", monospace;
+  --m-mono: "IBM Plex Mono", monospace;
+  --m-ramp-0: #{$veg-tint};
+  --m-ramp-1: #{mix($veg-tint, $contour-lite, 50%)};
+  --m-ramp-2: #{$contour-lite};
+  --m-ramp-3: #{$contour};
+  --rail-w: 190px;
+  --body-w: 560px;
+  --gap: 44px;
+}
+
+// Collar and label face: a condensed sans, like the lettering on a map collar
+$collar-font: "Barlow Semi Condensed", "Arial Narrow", sans-serif;
+
+// ---- Page: graticule ticks along both screen edges ---------------------------
+// Major ticks every 96px, minor every 24px, fixed to the viewport, like the
+// tick marks on a quadrangle's neatline.
+html body {
+  font-size: 18px;   // fixed px: beats styles.css (1.08rem) and Quarto's root size
+  background-color: $paper;
+  background-image:
+    repeating-linear-gradient(to bottom, $ink 0 1px, transparent 1px 96px),
+    repeating-linear-gradient(to bottom, $ink 0 1px, transparent 1px 96px),
+    repeating-linear-gradient(to bottom, $graticule 0 1px, transparent 1px 24px),
+    repeating-linear-gradient(to bottom, $graticule 0 1px, transparent 1px 24px);
+  background-size: 14px 100%, 14px 100%, 7px 100%, 7px 100%;
+  background-position: left top, right top, left top, right top;
+  background-repeat: no-repeat;
+  background-attachment: scroll;   // ticks run the full page length
+  font-kerning: normal;
+  font-variant-numeric: oldstyle-nums;
+}
+
+// ---- Navbar: a ruled strip, like the top of the collar -----------------------
+.navbar {
+  border-bottom: 3px solid $ink;
+  box-shadow: 0 1px 0 $paper, 0 2px 0 $ink;   // a second hairline, not a shadow
+  font-family: $collar-font;
+  font-size: 1.05rem;
+}
+.navbar > .container-fluid {
+  // Wide screens: keep the navbar contents over the page, not at the far edges
+  max-width: 1460px;
+  margin-inline: auto;
+}
+.navbar-brand, .navbar-title { font-family: $collar-font; font-weight: 600; letter-spacing: .01em; }
+.navbar .nav-link.active { text-decoration: underline; text-underline-offset: 6px; }
+
+// ---- Headings ------------------------------------------------------------------
+h1, .h1 { font-size: 2.6rem; line-height: 1.1; letter-spacing: -.005em; }
+h2, .h2 {
+  font-size: 1.65rem;
+  margin-top: 2.4rem;
+  border-bottom: none !important;
+  padding-bottom: .55rem;
+  // Section divider drawn as a map scale bar: alternating filled and open
+  // segments in a thin frame.
+  background-image:
+    repeating-linear-gradient(90deg, $ink 0 32px, transparent 32px 64px),
+    linear-gradient($ink, $ink), linear-gradient($ink, $ink),
+    linear-gradient($ink, $ink), linear-gradient($ink, $ink);
+  background-size: 192px 5px, 192px 1px, 192px 1px, 1px 5px, 1px 5px;
+  background-position: left bottom 0, left bottom 5px, left bottom 0, left bottom, 191px bottom;
+  background-repeat: no-repeat;
+}
+h3, .h3 { font-size: 1.3rem; font-style: italic; font-weight: 600; color: $contour; }
+.subtitle, p.subtitle.lead { font-style: italic; color: $water; font-size: 1.3rem; }
+
+// ---- Collar line (pages with `session:`) ----------------------------------------
+.collar {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  font-family: $collar-font;
+  font-size: .95rem;
+  color: $ink;
+  border-top: 3px solid $ink;
+  border-bottom: 1px solid $ink;
+  padding: .3rem 0 .25rem;
+  margin-bottom: 1.2rem;
+}
+.collar-sheet { color: $road; font-weight: 600; font-variant-numeric: lining-nums; }
+
+// ---- Session landing page: the title block is a map sheet ------------------
+#title-block-header.is-landing {
+  margin-bottom: 2.5rem;
+  .title-grid {
+    position: relative;
+    border: 2px solid $ink;
+    outline: 1px solid $ink;            // inner + outer neatline
+    outline-offset: 5px;
+    padding: 1.5rem 1.75rem;
+    margin: .75rem 0 0;
+    background:
+      repeating-linear-gradient(90deg, rgba($graticule, .22) 0 1px, transparent 1px 72px),
+      repeating-linear-gradient(0deg, rgba($graticule, .22) 0 1px, transparent 1px 72px);
+  }
+  // Corner coordinates on the neatline: American University's campus
+  .title-grid::before, .title-grid::after {
+    position: absolute;
+    font-family: $collar-font;
+    font-size: .8rem;
+    color: $contour;
+    background: $paper;
+    padding: 0 .35rem;
+    font-variant-numeric: lining-nums;
+  }
+  .title-grid::before { content: "38°56′ N  77°05′ W"; top: -.7rem; left: 1rem; }
+  .title-grid::after  { content: "1 : 24 000"; bottom: -.7rem; right: 1rem; }
+  h1.title { font-size: 3rem; }
+  .motif { padding: .5rem 0; }
+}
+.title-rail {
+  font-family: $collar-font;
+  padding-top: 1.75rem;
+  dt { font-weight: 500; color: $contour; font-size: .9rem; }
+  dd { font-family: "Crimson Pro", Georgia, serif; font-size: 1.1rem; font-variant-numeric: lining-nums; }
+  > div { border-top: 1px solid $ink; padding-top: .3rem; }
+}
+
+// ---- Materials table as a map legend ---------------------------------------------
+.materials {
+  border: 1px solid $ink;
+  padding: .9rem 1.1rem .4rem;
+  position: relative;
+  margin: 1rem 0 2rem;
+  &::before {
+    content: "Legend";
+    position: absolute;
+    top: -.75rem; left: .9rem;
+    background: $paper;
+    padding: 0 .4rem;
+    font-family: $collar-font;
+    font-weight: 600;
+    font-size: .95rem;
+  }
+  table { margin: 0; --bs-table-bg: transparent; }
+  td { border: 0; padding: .5rem .6rem; vertical-align: middle; }
+  tr + tr td { border-top: 1px dotted $graticule; }
+}
+.mat { text-decoration: none; color: $ink; }
+.mat::before {
+  content: "";
+  display: inline-block;
+  width: 34px; height: 14px;
+  margin-right: .7rem;
+  vertical-align: -1px;
+}
+.mat:hover { color: $water; text-decoration: underline; }
+.mat-reading::before  { border-bottom: 3px solid $water; height: 9px; }          // stream
+.mat-slides::before   { border-bottom: 2px solid $contour; border-top: 1px solid $contour-lite; height: 10px; }  // contours
+.mat-practice::before { background: $veg-tint; border: 1px solid $veg; }        // woodland
+
+// ---- Home: hero map with a title cartouche ----------------------------------------
+#title-block-header.kind-home {
+  margin-bottom: 1.5rem;
+  .title-grid { position: relative; border: 2px solid $ink; outline: 1px solid $ink; outline-offset: 5px; margin-top: 1rem; overflow: hidden; }
+  .motif { line-height: 0; }
+  .quarto-title {
+    position: absolute;
+    left: 2rem; bottom: 2rem;
+    max-width: 30rem;
+    background: $paper;
+    border: 1px solid $ink;
+    padding: 1.1rem 1.4rem 1rem;
+  }
+  h1.title { font-size: 3.2rem; margin: 0 0 .4rem; }
+  .subtitle { font-size: 1.15rem; margin: 0; }
+}
+// Show the map layers: graticule, contours, tracts, road
+.motif-hero .layer-raster, .motif-hero .layer-orbit { --show: none; }
+.motif-hero .m-tract { --m-tract-fill: transparent; }
+
+// ---- Home: session index drawn as a map-series index (sheets in a grid) ------------
+.session-index {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  margin: 1rem 0 2rem;
+  padding: 1px 0 0 1px;            // room for the cells' overlapping borders
+}
+// Each sheet draws its own full border, overlapped by 1px with its
+// neighbors, so the grid outlines only the sessions that exist (no rule
+// running on across empty columns early in the semester).
+.session-row { border: 1px solid $ink; margin: -1px 0 0 -1px; }
+.session-link {
+  position: relative;
+  height: 100%;
+  padding: .7rem .9rem 1rem;
+  &:hover, &:focus-visible { background: $water-tint; }
+  .s-num { font-size: 2.4rem; line-height: 1; color: $contour; font-variant-numeric: lining-nums; }
+  .s-week { position: absolute; top: .8rem; right: .9rem; font-family: $collar-font; font-size: .85rem; color: $contour; }
+  .s-title { font-weight: 600; font-size: 1.15rem; line-height: 1.25; margin-top: .45rem; }
+  .s-summary { font-size: .98rem; line-height: 1.4; margin-top: .3rem; color: #3A3630; }
+}
+// Sessions with materials posted: a filled corner, like a published sheet
+.session-row:has(a[href*="04_crs"]) .session-link,
+.session-row:has(a[href*="05_attributes"]) .session-link { box-shadow: inset 4px 0 0 $road; }
+@media (max-width: 991.98px) { .session-index { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 575.98px) {
+  .session-index { grid-template-columns: 1fr; }
+  #title-block-header.kind-home .quarto-title { position: static; max-width: none; border: 0; border-top: 2px solid $ink; }
+  #title-block-header.kind-home h1.title { font-size: 2.3rem; }
+}
+
+// The sidebar TOC heading is an h2 too: keep it plain (no scale bar)
+#TOC h2, .sidebar h2, #toc-title {
+  background: none !important;
+  font-family: $collar-font;
+  font-size: 1rem;
+  padding-bottom: .3rem;
+  border-bottom: 1px solid $ink !important;
+}
+// Callouts: Bootstrap shrinks their text; Crimson needs the full size
+.callout .callout-body, .callout .callout-title-container { font-size: 1.05rem; }
+
+// ---- Reading pages: calm ---------------------------------------------------------------
+#TOC, .sidebar nav[role="doc-toc"] {
+  font-family: $collar-font;
+  font-size: .95rem;
+  .nav-link.active { color: $road !important; border-left-color: $road !important; }
+}
+pre.sourceCode, div.sourceCode { border-radius: 0; }
+div.sourceCode { border-left: 3px solid $contour !important; }
+:not(pre) > code { padding: .1em .3em; }
+.callout { border-radius: 0 !important; box-shadow: none !important; }
+.callout.callout-style-default { border-left-width: 4px !important; }
+.widget { border-radius: 0; border-color: $graticule; background: #F7F4E9; }
+table { font-variant-numeric: lining-nums tabular-nums; }
+
+// Figures from R may bleed into the right margin on wide screens
+@media (min-width: 1400px) {
+  main .cell-output-display img { max-width: calc(100% + 120px); }
+}
+
+// Keyboard focus that reads on paper
+a:focus-visible, .session-link:focus-visible { outline: 2px solid $road; outline-offset: 2px; }

@@ -1,6 +1,8 @@
 ---
 title: "Attribute Data"
 subtitle: "Session 5 · Tables with geometry: subset and join"
+# Shows the collar line ("Sheet 5 of 28") in the title block
+session: 5
 order: 5
 # In-class deck for this lecture, listed on the Lectures page (path from the
 # site root)

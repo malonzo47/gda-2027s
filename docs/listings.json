@@ -6,5 +6,12 @@
       "/lectures/05_attributes/index.html",
       "/lectures/autocorrelation/index.html"
     ]
+  },
+  {
+    "listing": "/index.html",
+    "items": [
+      "/sessions/04_crs/index.html",
+      "/sessions/05_attributes/index.html"
+    ]
   }
 ]

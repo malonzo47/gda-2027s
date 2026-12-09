@@ -1,0 +1,44 @@
+---
+title: "Coordinate Reference Systems"
+subtitle: "Where is this data, really?"
+# Fields used by the home-page session list (sessions.ejs)
+session: 4
+order: 4
+summary: >-
+  Why two layers that should overlap don't, how to read a CRS in R, and how
+  to choose, convert and check one.
+toc: false
+# Landing pages lay themselves out (landing.css)
+page-layout: full
+landing: true
+motif: globe
+week: 2
+reading-assigned: "Geocomputation with R, ch. 7"
+---
+
+## Summary
+
+Two layers that should line up don't, and R doesn't always complain. This
+session is about the coordinate reference system (CRS) that sits behind every
+spatial layer: geographic vs. projected coordinates, datums, the tradeoffs
+every flat map makes, and EPSG codes. It ends with a routine for choosing,
+converting and checking a CRS in your own code.
+
+## Learning objectives
+
+By the end of this session you can:
+
+- Tell a **geographic** CRS from a **projected** one in R's printout
+- Explain what a **datum** is, and when datum differences matter
+- Explain why every flat map **distorts** something, and choose a projection
+  that protects what you measure
+- Use **EPSG codes** to name, check, and convert CRSs
+
+## Materials
+
+::: {.materials}
+| | |
+|---|---|
+| [Reading](../../lectures/04_crs/index.qmd){.mat .mat-reading} | The full lecture: code, interactive figures, self-checks. Read before class. |
+| [Slides](../../prototypes/crs-deck/index.qmd){.mat .mat-slides} | The short deck used in class |
+:::

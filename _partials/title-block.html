@@ -1,0 +1,50 @@
+<!--
+  Title block for the design drafts (replaces Quarto's default partial).
+  Adds three things, all driven by front matter so lecture content is untouched:
+    - a collar line ("Sheet 5 of 28") when the page has `session:`
+    - the session motif SVG (inlined by _filters/motif.lua) when present
+    - a metadata rail (week, reading) on session landing pages
+  The wording of the collar comes from `collar-label`, set per draft profile.
+-->
+<header id="title-block-header" class="quarto-title-block default$if(session)$ has-session$endif$$if(motif-svg)$ has-motif motif-$motif-name$$endif$$if(landing)$ is-landing$endif$$if(page-kind)$ kind-$page-kind$$endif$">
+$if(session)$
+<div class="collar">
+  <span class="collar-course">Geospatial Data Analysis, Spring 2027</span>
+  <span class="collar-sheet">$collar-label$ $session$ of $session-count$</span>
+</div>
+$endif$
+<div class="title-grid">
+<div class="quarto-title">
+$if(title)$
+<h1 class="title">$title$</h1>
+$endif$
+$if(subtitle)$
+<p class="subtitle lead">$subtitle$</p>
+$endif$
+</div>
+$if(motif-svg)$
+<div class="motif" aria-hidden="true">
+$motif-svg$
+</div>
+$endif$
+</div>
+$if(landing)$
+<dl class="title-rail">
+  $if(week)$<div><dt>Week</dt><dd>$week$</dd></div>$endif$
+  $if(reading-assigned)$<div><dt>Read first</dt><dd>$reading-assigned$</dd></div>$endif$
+  $if(status)$<div><dt>Status</dt><dd>$status$</dd></div>$endif$
+</dl>
+$endif$
+
+$if(hide-description)$
+$elseif(description)$
+<div>
+  <div class="description">
+    $description$
+  </div>
+</div>
+$endif$
+
+$title-metadata.html()$
+
+</header>

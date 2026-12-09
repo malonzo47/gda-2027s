@@ -5,6 +5,12 @@
 project:
   type: website
   output-dir: docs
+  # Render every page except the practice files in sessions/: those are
+  # downloads for students to open in RStudio, copied into the site as-is
+  # through each session page's `resources:` list.
+  render:
+    - "**/*.qmd"
+    - "!sessions/*/practice*.qmd"
 
 website:
   title: "Geospatial Data Analysis"
@@ -13,21 +19,47 @@ website:
   navbar:
     left:
       - href: index.qmd
-        text: Home
+        text: Sessions
       - href: lectures.qmd
-        text: Lectures
+        text: All lectures
   page-footer:
     center: "American University · Spring 2027"
 
 format:
   html:
-    theme: cosmo
-    css: styles.css
+    # "Survey Sheet" design (chosen 2026-12-09 from three drafts; see
+    # design_sandbox/drafts/DESIGN.md): Bootswatch flatly + gda.scss.
+    theme: [flatly, gda.scss]
+    highlight-style: gda.theme          # syntax colors, all WCAG AA on the code background
+    # styles.css: widgets and phone rules; motifs.css: colors for the session
+    # SVG motifs; landing.css: the rail/body/aside grid for home and session pages
+    css: [styles.css, motifs.css, landing.css]
+    template-partials:
+      - _partials/title-block.html      # collar line, motif, metadata rail
+    # Contents on the left, so neither margin sits empty
+    toc-location: left
+    grid:
+      sidebar-width: 230px
+      body-width: 580px                 # ~74 characters per line at 18px
+      margin-width: 280px
+    include-in-header:
+      text: |
+        <link rel="preconnect" href="https://fonts.googleapis.com">
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Crimson+Pro:ital,wght@0,400;0,600;1,400;1,600&family=Barlow+Semi+Condensed:wght@500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
     # Phones: turn to landscape, tap once -> full screen; turn back -> exits.
     # Browsers need a tap to enter full screen, so it can't be automatic.
     include-after-body: fullscreen-landscape.html
     toc: true
     code-copy: true
+
+# Inlines each page's SVG motif (front matter `motif:`) into the title block
+filters:
+  - _filters/motif.lua
+
+# Used by the title block's collar line: "Sheet 5 of 28"
+session-count: 28
+collar-label: "Sheet"
 
 execute:
   # Re-run R code only when a page's source changes. The saved results live in

@@ -1,0 +1,121 @@
+/* landing.css: shared layout skeleton for the home page and the session
+   landing pages, used by all three drafts.
+
+   Those pages set `page-layout: full`, so Quarto gives <main> the whole
+   width. Here <main> becomes a three-column grid:
+
+     [rail]  metadata (week, reading, status)
+     [body]  the reading column (summary, objectives, materials)
+     [aside] the motif, and room for margin notes
+
+   Each draft sets the column sizes through custom properties
+   (--rail-w, --body-w, --gap) and styles everything else in its SCSS.
+   Below 992px it collapses to one column. */
+
+@media (min-width: 992px) {
+  main.content:has(> #title-block-header.is-landing),
+  main.content:has(> #title-block-header.kind-home) {
+    display: grid;
+    grid-template-columns:
+      [rail-start] var(--rail-w, 200px)
+      [rail-end body-start] minmax(0, var(--body-w, 680px))
+      [body-end aside-start] minmax(0, 1fr) [aside-end];
+    column-gap: var(--gap, 48px);
+    align-content: start;
+  }
+
+  /* Everything in the page body sits in the reading column by default */
+  main.content:has(> #title-block-header.is-landing) > *,
+  main.content:has(> #title-block-header.kind-home) > * {
+    grid-column: body-start / body-end;
+    min-width: 0;
+  }
+
+  /* The title block spans the full width and reuses the same columns */
+  main.content > #title-block-header.is-landing,
+  main.content > #title-block-header.kind-home {
+    grid-column: rail-start / aside-end;
+    display: grid;
+    grid-template-columns: subgrid;
+    column-gap: var(--gap, 48px);
+  }
+  /* Landing pages use the wide inset column, so the aside has room for the
+     motif (Quarto's full layout otherwise stops at the page column). */
+  #quarto-content > main.content:has(> #title-block-header.is-landing),
+  #quarto-content > main.content:has(> #title-block-header.kind-home) {
+    grid-column: screen-start-inset / screen-end-inset;
+  }
+  /* Quarto's (empty) title metadata asks for page-start/page-end lines,
+     which don't exist in this grid; without this it adds stray columns. */
+  #title-block-header.is-landing > .quarto-title-meta,
+  #title-block-header.kind-home > .quarto-title-meta { grid-column: 1 / -1; }
+  #title-block-header.is-landing > .collar { grid-column: rail-start / aside-end; }
+  #title-block-header.is-landing > .title-grid {
+    grid-column: body-start / aside-end;
+    grid-row: 2;
+    display: grid;
+    grid-template-columns: subgrid;
+    align-items: end;
+  }
+  #title-block-header.is-landing .quarto-title { grid-column: 1; }
+  #title-block-header.is-landing .motif { grid-column: 2; }
+  #title-block-header.is-landing > .title-rail {
+    grid-column: rail-start / rail-end;
+    grid-row: 2;
+  }
+
+  /* Home: the hero spans everything; the session index gets the wide columns */
+  #title-block-header.kind-home > .title-grid { grid-column: rail-start / aside-end; }
+  /* Home: the intro paragraph and the Sessions heading start at the left
+     edge, lined up with the session index below them */
+  main.content:has(> #title-block-header.kind-home) > p,
+  main.content:has(> #title-block-header.kind-home) > h2 { grid-column: rail-start / body-end; }
+  main.content:has(> #title-block-header.kind-home) > .quarto-listing,
+  main.content:has(> #title-block-header.kind-home) > div[id^="listing"] {
+    grid-column: rail-start / aside-end;
+  }
+}
+
+/* The rail is a plain definition list */
+.title-rail { margin: 0; }
+.title-rail > div { margin-bottom: 0.9rem; }
+.title-rail dt { font-weight: 600; }
+.title-rail dd { margin: 0; }
+
+/* The ordered session index is styled per draft; reset the list basics */
+.session-index { list-style: none; margin: 0; padding: 0; }
+.session-link { display: block; text-decoration: none; color: inherit; }
+.session-link > span { display: block; }
+.session-index-head { display: none; }
+
+/* Materials: the first cell holds the link with its legend symbol */
+.materials table { width: 100%; }
+.materials thead { display: none; }
+.materials td:first-child { white-space: nowrap; width: 1%; }
+.mat { font-weight: 600; }
+
+/* Home: Quarto wraps "## Sessions" in a <section>; line it up with the index */
+@media (min-width: 992px) {
+  main.content:has(> #title-block-header.kind-home) > section { grid-column: rail-start / aside-end; }
+}
+
+/* Phones: stack each materials row (link above its description) instead of
+   squeezing the description into a narrow second column */
+@media (max-width: 575.98px) {
+  .materials table, .materials tbody, .materials tr, .materials td { display: block; width: auto; }
+  .materials td:first-child { padding-bottom: 0; border-bottom: 0; }
+  .collar { flex-wrap: wrap; }
+}
+
+/* Wide screens: home and session pages stop growing at 1400px and sit
+   centered, so a 25-inch monitor doesn't stretch the hero, the session grid
+   and the rules across the whole screen. (Reading pages already have fixed
+   column widths in Quarto's grid.) */
+@media (min-width: 1600px) {
+  #quarto-content > main.content:has(> #title-block-header.is-landing),
+  #quarto-content > main.content:has(> #title-block-header.kind-home) {
+    width: 100%;
+    max-width: 1400px;
+    justify-self: center;
+  }
+}

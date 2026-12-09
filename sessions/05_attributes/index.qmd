@@ -1,0 +1,51 @@
+---
+title: "Attribute Data"
+subtitle: "Tables with geometry: subset and join"
+# Fields used by the home-page session list (sessions.ejs)
+session: 5
+order: 5
+summary: >-
+  sf objects as data frames with a map attached: organizing them with dplyr
+  verbs, and joining tables by a key without silently losing or
+  multiplying rows.
+toc: false
+# Landing pages lay themselves out (landing.css)
+page-layout: full
+landing: true
+motif: dataframe
+week: 3
+reading-assigned: "Geocomputation with R, ch. 3"
+# The practice file is a download, not a page: _quarto.yml keeps it from
+# being rendered, and this line copies it into the site as-is.
+resources:
+  - practice05.qmd
+---
+
+## Summary
+
+Most spatial data is a table with a map attached. This session treats sf
+objects as data frames: how they differ from plain tables (the geometry is
+*sticky*), how to organize them with `filter()`, `select()`, `rename()` and
+`mutate()`, and how to combine tables with joins. Most join mistakes don't
+throw an error, so the focus is on checking that a join actually worked.
+
+## Learning objectives
+
+By the end of this session you can:
+
+- Say how an **sf object** differs from a **data frame**, and why its
+  geometry is **sticky**
+- Organize an sf table with **`filter()`, `select()`, `rename()` and
+  `mutate()`**, and predict what comes out
+- Define **joins**: **keys**, **inner** vs. **left**, and **cardinality**
+- Choose a **linking field** that will actually match
+
+## Materials
+
+::: {.materials}
+| | |
+|---|---|
+| [Reading](../../lectures/05_attributes/index.qmd){.mat .mat-reading} | The full lecture: code, interactive figures, self-checks. Read before class. |
+| [Slides](../../lectures/05_attributes/slides.qmd){.mat .mat-slides} | The short deck used in class |
+| <a class="mat mat-practice" href="practice05.qmd" download>Practice file</a> | In-class problems in two levels (`practice05.qmd`). Download, open in RStudio, and run the Setup chunk first. Needs the **sf** and **dplyr** packages. |
+:::

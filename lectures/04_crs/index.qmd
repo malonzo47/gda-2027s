@@ -1,6 +1,8 @@
 ---
 title: "Coordinate Reference Systems"
 subtitle: "Session 4 · Where is this data, really?"
+# Shows the collar line ("Sheet 5 of 28") in the title block
+session: 4
 order: 4
 # In-class deck for this lecture, listed on the Lectures page (path from the
 # site root). The CRS deck still lives with the format prototypes.
