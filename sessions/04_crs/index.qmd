@@ -1,6 +1,6 @@
 ---
 title: "Coordinate Reference Systems"
-subtitle: "Where is this data, really?"
+subtitle: "Where is this data?"
 # Fields used by the home-page session list (sessions.ejs)
 session: 4
 order: 4

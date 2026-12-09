@@ -1,6 +1,6 @@
 ---
 title: "Coordinate Reference Systems"
-subtitle: "Session 4 · Where is this data, really?"
+subtitle: "Session 4 · Where is this data?"
 # Shows the collar line ("Sheet 5 of 28") in the title block
 session: 4
 order: 4

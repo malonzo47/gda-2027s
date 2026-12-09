@@ -1,6 +1,6 @@
 ---
 title: "Geospatial Data Analysis"
-subtitle: "Spring 2027 at American University. Spatial data in R, from tables and projections to rasters, one real question at a time."
+subtitle: "ENSC-480/680 | Spring 2027 | American University"
 toc: false
 # Landing pages lay themselves out (landing.css)
 page-layout: full
