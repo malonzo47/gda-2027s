@@ -1,0 +1,141 @@
+<!-- Datum figure: drawing code only (no controls, nothing displayed).
+     Used by the reading's step-through widget (_w_datum.qmd) and by the
+     deck's static snapshots (slides.qmd): edit the drawing HERE so the two
+     can't drift apart. Needs `col` from _ojs_helpers.qmd. -->
+
+```{ojs}
+//| echo: false
+// ---- Geometry, built once ----
+datumGeom = {
+  const W = 640, H = 380;
+  const earth = {x: 430, y: 195};             // Earth's center of mass
+  // The lumpy "real" Earth (a geoid, hugely exaggerated): a wobbly radius
+  const rEarth = th => 118 * (1 + 0.05 * Math.sin(3 * th + 0.5) + 0.035 * Math.cos(5 * th) + 0.02 * Math.sin(8 * th + 1));
+  const earthPath = d3.line().curve(d3.curveCardinalClosed)(
+    d3.range(0, 2 * Math.PI, Math.PI / 60).map(th => [earth.x + rEarth(th) * Math.cos(th), earth.y - 0.9 * rEarth(th) * Math.sin(th)])
+  );
+  // Meades Ranch, Kansas: a point on the upper left of the cross-section
+  const thPin = 125 * Math.PI / 180;
+  const pin = [earth.x + rEarth(thPin) * Math.cos(thPin), earth.y - 0.9 * rEarth(thPin) * Math.sin(thPin)];
+  // Clarke 1866 (NAD27): placed so its surface passes through the pin
+  const nad27 = {rx: 100, ry: 82};
+  nad27.x = pin[0] - nad27.rx * Math.cos(thPin);
+  nad27.y = pin[1] + nad27.ry * Math.sin(thPin);
+  // Tokyo Datum (Bessel 1841): another local datum, pinned on the far side of
+  // the cross-section, with its own size and its own (different) center
+  const thTokyo = 40 * Math.PI / 180;
+  const pinTokyo = [earth.x + rEarth(thTokyo) * Math.cos(thTokyo), earth.y - 0.9 * rEarth(thTokyo) * Math.sin(thTokyo)];
+  const tokyo = {rx: 108, ry: 84};
+  tokyo.x = pinTokyo[0] - tokyo.rx * Math.cos(thTokyo);
+  tokyo.y = pinTokyo[1] + tokyo.ry * Math.sin(thTokyo);
+  // WGS 84: centered on Earth's center of mass, a best fit everywhere
+  const wgs84 = {rx: 121, ry: 104, x: earth.x, y: earth.y};
+  const start = {rx: 112, ry: 94, x: 140, y: 195};  // ellipsoid parked on the left
+  return {W, H, earth, earthPath, pin, pinTokyo, nad27, tokyo, wgs84, start};
+}
+
+// ---- Build the figure, with every part hidden except the lumpy Earth ----
+function drawDatum() {
+  const {W, H, earth, earthPath, pin, start} = datumGeom;
+  const svg = d3.create("svg").attr("viewBox", [0, 0, W, H]).style("width", "100%").style("max-width", "720px");
+
+  // Movement uses CSS transitions (set by the step cell below), which run in
+  // every browser without a JavaScript animation loop
+  const fade = "opacity 1s ease";
+  const glide = "transform 1.4s ease, opacity 1s ease";
+
+  // Satellite orbit (dashed) and a satellite circling Earth's center
+  const sat = svg.append("g").attr("id", "sat").style("opacity", 0).style("transition", fade);
+  sat.append("circle").attr("cx", earth.x).attr("cy", earth.y).attr("r", 170)
+    .attr("fill", "none").attr("stroke", "#9aa5ad").attr("stroke-dasharray", "3 5");
+  const craft = sat.append("g");
+  craft.append("rect").attr("x", earth.x - 6).attr("y", earth.y - 176).attr("width", 12).attr("height", 12).attr("fill", col.ink);
+  craft.append("rect").attr("x", earth.x - 26).attr("y", earth.y - 173).attr("width", 18).attr("height", 6).attr("fill", col.blue);
+  craft.append("rect").attr("x", earth.x + 8).attr("y", earth.y - 173).attr("width", 18).attr("height", 6).attr("fill", col.blue);
+  craft.append("animateTransform").attr("attributeName", "transform").attr("type", "rotate")
+    .attr("from", `0 ${earth.x} ${earth.y}`).attr("to", `-360 ${earth.x} ${earth.y}`)
+    .attr("dur", "9s").attr("repeatCount", "indefinite");
+
+  // The lumpy Earth and its center of mass
+  svg.append("path").attr("d", earthPath).attr("fill", "#cfe0d2").attr("stroke", col.green).attr("stroke-width", 2);
+  svg.append("g").attr("id", "earthCenter").call(g => {
+    g.append("path").attr("d", `M${earth.x - 7},${earth.y}h14M${earth.x},${earth.y - 7}v14`).attr("stroke", col.green).attr("stroke-width", 2.5);
+    g.append("text").attr("x", earth.x + 10).attr("y", earth.y + 18).attr("font-size", 12).attr("fill", col.green).text("center of mass");
+  });
+
+  // Dashed "ghosts" of the local datums, left behind for comparison
+  const {nad27, tokyo, pinTokyo} = datumGeom;
+  svg.append("ellipse").attr("id", "ghost").attr("fill", "none").attr("stroke", col.red)
+    .attr("stroke-dasharray", "5 4")
+    .attr("cx", nad27.x).attr("cy", nad27.y).attr("rx", nad27.rx).attr("ry", nad27.ry)
+    .style("opacity", 0).style("transition", fade);
+  svg.append("ellipse").attr("id", "ghostTokyo").attr("fill", "none").attr("stroke", col.orange)
+    .attr("stroke-dasharray", "5 4").attr("stroke-width", 1.5)
+    .attr("cx", tokyo.x).attr("cy", tokyo.y).attr("rx", tokyo.rx).attr("ry", tokyo.ry)
+    .style("opacity", 0).style("transition", fade);
+
+  // The ellipsoid, with its semi-major (a) and semi-minor (b) axes.
+  // The outer group moves it; the inner group scales it to each datum's size
+  // (non-scaling-stroke keeps the outline the same thickness).
+  const ell = svg.append("g").attr("id", "ell")
+    .style("opacity", 0).style("transform", `translate(${start.x}px, ${start.y}px)`).style("transition", glide);
+  ell.append("g").attr("id", "shape").style("transition", glide)
+    .append("ellipse").attr("rx", start.rx).attr("ry", start.ry)
+    .attr("fill", "none").attr("stroke", col.red).attr("stroke-width", 2.5).attr("vector-effect", "non-scaling-stroke");
+  ell.append("circle").attr("r", 3.5).attr("fill", col.red);
+  const axes = ell.append("g").attr("id", "axes").style("transition", fade);
+  axes.append("line").attr("x2", start.rx).attr("stroke", col.red).attr("stroke-width", 1.5);
+  axes.append("line").attr("y2", -start.ry).attr("stroke", col.red).attr("stroke-width", 1.5);
+  axes.append("text").attr("x", start.rx / 2).attr("y", 16).attr("text-anchor", "middle").attr("font-size", 14).attr("fill", col.red).text("a");
+  axes.append("text").attr("x", 8).attr("y", -start.ry / 2).attr("font-size", 14).attr("fill", col.red).text("b");
+  axes.append("text").attr("x", 0).attr("y", start.ry + 26).attr("text-anchor", "middle").attr("font-size", 12).attr("fill", col.ink)
+    .text("a = equatorial radius, b = polar radius");
+
+  // Meades Ranch pin
+  const pinG = svg.append("g").attr("id", "pin").style("opacity", 0).style("transition", fade);
+  pinG.append("path").attr("d", `M${pin[0]},${pin[1]} l-7,-16 a8,8 0 1,1 14,0 z`).attr("fill", col.red).attr("stroke", "#fff");
+  pinG.append("text").attr("x", pin[0] - 14).attr("y", pin[1] - 24).attr("text-anchor", "end").attr("font-size", 12).attr("fill", col.ink)
+    .text("Meades Ranch, Kansas");
+
+  // Tokyo pin
+  const pinT = svg.append("g").attr("id", "pinTokyo").style("opacity", 0).style("transition", fade);
+  pinT.append("path").attr("d", `M${pinTokyo[0]},${pinTokyo[1]} l-7,-16 a8,8 0 1,1 14,0 z`).attr("fill", col.orange).attr("stroke", "#fff");
+  pinT.append("text").attr("x", pinTokyo[0] + 14).attr("y", pinTokyo[1] - 24).attr("font-size", 12).attr("fill", col.ink)
+    .text("Tokyo");
+
+  return svg.node();
+}
+
+// ---- Show the parts that belong to step s (1-6, listed in _w_datum.qmd) ----
+function setDatumStep(node, s) {
+  const {nad27, tokyo, wgs84, start} = datumGeom;
+  const svg = d3.select(node);
+
+  // Where the ellipsoid sits and how big it is at each step. Setting these
+  // styles triggers the CSS transitions defined when the figure was built.
+  const e = s <= 2 ? start : s === 3 ? nad27 : s <= 5 ? tokyo : wgs84;
+  svg.select("#ell").style("opacity", s >= 2 ? 1 : 0)
+    .style("transform", `translate(${e.x}px, ${e.y}px)`);
+  svg.select("#shape").style("transform", `scale(${e.rx / start.rx}, ${e.ry / start.ry})`);
+  svg.select("#axes").style("opacity", s === 2 ? 1 : 0);
+  svg.select("#pin").style("opacity", s >= 3 ? 1 : 0);
+  svg.select("#pinTokyo").style("opacity", s >= 4 ? 1 : 0);
+  svg.select("#sat").style("opacity", s >= 5 ? 1 : 0);
+  svg.select("#ghost").style("opacity", s >= 4 ? 0.8 : 0);
+  svg.select("#ghostTokyo").style("opacity", s === 6 ? 0.9 : 0);
+}
+
+// ---- A frozen snapshot of one step, for the slides. `hide` lists parts to
+// leave out, e.g. ["#sat"] so the picture doesn't give away the answer. ----
+function datumSnapshot(s, hide = []) {
+  const node = drawDatum();
+  setDatumStep(node, s);
+  for (const id of hide) d3.select(node).select(id).style("display", "none");
+  // Crop to the parts in use, so the figure is centered and its labels are
+  // large enough to read: two shapes side by side, Earth alone, or Earth
+  // plus the satellite's orbit
+  const satShown = s >= 5 && !hide.includes("#sat");
+  d3.select(node).attr("viewBox", s === 2 ? "10 65 555 265" : satShown ? "225 15 410 360" : "225 55 370 265");
+  return html`<div class="widget" style="text-align:center">${node}</div>`;
+}
+```

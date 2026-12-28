@@ -1,0 +1,11 @@
+<!-- Shared by the reading (index.qmd) and the deck (slides.qmd) -->
+
+| Question | Function | What to look for |
+|---|---|---|
+| What CRS is this? | Print the object; `st_crs(x)`; `crs(r, describe = TRUE)` | Name, EPSG code, units |
+| Degrees or meters? | `st_is_longlat(x)`; `is.lonlat(r)` | `TRUE` means degrees |
+| Do my layers match? | `st_crs(a) == st_crs(b)`; compare `st_bbox()` and `ext()` | Same CRS; ranges that overlap |
+| Does it look right? | `plot()` the raster, then the vector with `add = TRUE` | Lines where you expect them |
+| Convert a vector | `st_transform(x, crs)` | The bbox numbers change |
+| Convert a raster | `project(r, crs)` | Resamples values (later session) |
+| Label a CRS-less file | `st_set_crs(x, crs)` | Only when the CRS is missing *and* known |

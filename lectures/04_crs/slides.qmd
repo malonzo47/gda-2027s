@@ -1,0 +1,231 @@
+---
+title: "Coordinate Reference Systems"
+subtitle: "Session 4 · in class"
+# SHORT IN-CLASS DECK for the Session 4 lecture. index.qmd in this folder is
+# the READING; this deck revisits only the core concepts and the
+# Predict -> widget -> discuss moments. The R walk-throughs, the EPSG table,
+# WKT and "Behind the scenes" stay in the reading. Listed on the Lectures
+# page through the `slides:` field in index.qmd's front matter.
+#
+# Rebuilt 2026-12-09 on the Session 5 pattern. It replaces
+# prototypes/crs-deck, which copied the reading's text by line number and
+# kept its own copies of the widgets. The widgets here are NOT copies: both
+# files pull the same code from the _*.qmd include files in this folder, so
+# the reading and the deck can't drift. Revised 2026-12-28: the datum and
+# Greenland widgets became static figures with discussion questions.
+#
+# Presenting: arrow keys / space. S = speaker view, F = fullscreen.
+format:
+  revealjs:
+    theme: [simple, ../../deck.scss]
+    css: ../../styles.css
+    # Survey Sheet fonts (the site loads them in _quarto.yml, but that
+    # setting belongs to the html format and doesn't reach reveal.js)
+    include-in-header: ../../_deck_head.html
+    highlight-style: ../../gda.theme
+    width: 1280
+    height: 760
+    margin: 0.05
+    slide-number: true
+    hash: true
+    transition: fade
+    transition-speed: fast
+    controls-layout: bottom-right
+    code-line-numbers: false
+    echo: true
+resources:
+  - countries-110m.json
+knitr:
+  opts_chunk:
+    comment: ""
+    # Transparent plot background, so R figures sit on the slide's paper
+    dev.args: {bg: "transparent"}
+---
+
+```{r}
+#| label: setup
+#| include: false
+#| message: false
+# Hidden setup: the same data as the reading, ready for the slides below.
+library(sf)
+library(terra)
+library(dplyr)    # filter()
+library(spData)   # the `world` countries
+library(units)    # m^2 to km^2
+# Let PROJ fetch datum-shift grids. Without them, NAD27 -> NAD83 can silently
+# fall back to a zero shift (see the reading's "Behind the scenes" box).
+invisible(sf_proj_network(TRUE))
+options(width = 90)
+elev     <- rast(system.file("ex/elev.tif", package = "terra"))
+cantons  <- st_read(system.file("ex/lux.shp", package = "terra"), quiet = TRUE)
+elev_lux <- project(elev, "EPSG:2169")   # the elevation in Luxembourg's national grid
+```
+
+## Today
+
+- Tell a **geographic** CRS from a **projected** one
+- What a **datum** is, and when it matters
+- Every flat map **distorts** something: choose what to sacrifice
+- Choose and check a CRS in your own code
+
+::: {.reading-note}
+The full lecture is the reading. 
+:::
+
+<!-- Hidden widget helpers. They sit inside this slide on purpose: placed
+     before the first slide heading, they would make an empty slide. -->
+{{< include _ojs_helpers.qmd >}}
+
+## Predict: draw them together {.predict-slide}
+
+The elevation arrived in Luxembourg's **national grid** (meters). The cantons
+are in **lon/lat** (degrees). Draw the cantons on top: what will we see?
+
+```{r}
+#| label: overlay-fail
+#| fig-width: 6
+#| fig-height: 4.6
+#| output-location: column-fragment
+plot(elev_lux)
+plot(st_geometry(cantons), add = TRUE, border = "red")
+```
+
+::: {.fragment}
+No cantons, no error. `crop()` **stops**; `extract()` returns **NaN**, silently.
+:::
+
+## Positions are angles
+
+{{< include _w_angles.qmd >}}
+
+## Why an ellipsoid? {.predict-slide .datum-slide}
+
+What is the advantage of representing the Earth as an ellipsoid?
+
+<!-- Drawing code for this slide and the next two (shows nothing itself).
+     datumSnapshot(n) freezes step n of the reading's datum widget. -->
+{{< include _datum_draw.qmd >}}
+
+```{ojs}
+//| echo: false
+datumSnapshot(2)
+```
+
+## NAD27: pinned in Kansas {.predict-slide .datum-slide}
+
+What are the implications of this non-Earth-centered datum for map accuracy,
+depending on where you are?
+
+```{ojs}
+//| echo: false
+datumSnapshot(3)
+```
+
+## WGS 84: Earth-centered {.predict-slide .datum-slide}
+
+Why is it that we can't have our Earth-centered datum until after the 1950s?
+
+```{ojs}
+//| echo: false
+// The satellite is hidden because it is the answer. To show it, use
+// datumSnapshot(6)
+datumSnapshot(6, ["#sat"])
+```
+
+## Predict: same numbers, two datums {.predict-slide}
+
+The AU campus at **−77.0887, 38.9365**, labeled **NAD27** instead of **NAD83**.
+How far apart on the ground?
+
+::: {.choices}
+[A · 0 m]{.choice} [B · about 3 m]{.choice} [C · about 30 m]{.choice} [D · about 300 m]{.choice}
+:::
+
+Let's unpack the nested functions here.
+
+```{r}
+#| label: datum-shift
+#| output-location: fragment
+au_nad27 <- st_sfc(st_point(c(-77.0887, 38.9365)), crs = 4267)
+au_nad83 <- st_sfc(st_point(c(-77.0887, 38.9365)), crs = 4269)
+st_distance(au_nad83, st_transform(au_nad27, 4269))
+```
+
+## Families: what you project onto {.predict-slide .families-slide}
+
+What regions (latitude ranges) are best represented by each of these projection
+families?
+
+{{< include _w_families.qmd >}}
+
+## Predict: Mercator's polar circles? {.predict-slide}
+
+{{< include _w_projections.qmd >}}
+
+## How big is Greenland? {.predict-slide}
+
+```{r}
+#| label: greenland-mercator
+two <- filter(world, name_long %in% c("Greenland", "Democratic Republic of the Congo"))
+
+two_merc  <- st_transform(two, 3857)
+area_merc <- set_units(st_area(two_merc), km^2)
+
+```
+
+## Greenland, three ways {.greenland-slide}
+
+{{< include _fig_greenland_static.qmd >}}
+
+```{r}
+#| label: greenland-table
+#| echo: false
+# Same areas as the reading: two flat maps, then the globe (st_area on lon/lat)
+area_ee    <- set_units(st_area(st_transform(two, 8857)), km^2)
+area_globe <- set_units(st_area(two), km^2)
+km2 <- function(x) format(round(as.numeric(x), -3), big.mark = ",")
+knitr::kable(
+  data.frame(two$name_long, km2(area_merc), km2(area_ee), km2(area_globe)),
+  col.names = c("Area (km², nearest 1,000)", "Web Mercator (3857)", "Equal Earth (8857)", "Globe"),
+  align = "lrrr"
+)
+```
+
+## Choose a CRS {.predict-slide}
+
+Pick an EPSG code (the reading's table) and defend it in one sentence:
+
+1. Total impervious area in each Maryland county
+2. TRI facilities within 1 km of each Baltimore tract centroid
+3. Asthma prevalence across the 48 contiguous states
+4. An interactive web map for a community group
+
+## Fix it, then check it
+
+```{r}
+#| label: fix
+#| fig-width: 6
+#| fig-height: 4.6
+#| output-location: column-fragment
+# Convert the vector to the raster's CRS
+cantons_lux <- st_transform(cantons, crs(elev_lux))
+
+# Check: do the CRSs match? Does it look right?
+st_crs(cantons_lux) == st_crs(elev_lux)
+plot(elev_lux)
+plot(st_geometry(cantons_lux), add = TRUE, border = "red")
+```
+
+## In your code {.code-table-slide}
+
+{{< include _table_in_your_code.qmd >}}
+
+```{=html}
+<script>
+// Predict choices: clicking one highlights it (commitment, not grading)
+document.querySelectorAll(".choice").forEach(c => c.addEventListener("click", () => {
+  c.closest(".choices").querySelectorAll(".choice").forEach(o => o.classList.remove("picked"));
+  c.classList.add("picked");
+}));
+</script>
+```

@@ -16,6 +16,10 @@ format:
   revealjs:
     theme: [simple, ../../deck.scss]
     css: ../../styles.css
+    # Survey Sheet fonts and code colors (the site's settings in _quarto.yml
+    # belong to the html format and don't reach reveal.js)
+    include-in-header: ../../_deck_head.html
+    highlight-style: ../../gda.theme
     width: 1280
     height: 760
     margin: 0.05

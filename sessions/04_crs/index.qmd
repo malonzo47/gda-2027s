@@ -40,5 +40,5 @@ By the end of this session you can:
 | | |
 |---|---|
 | [Reading](../../lectures/04_crs/index.qmd){.mat .mat-reading} | The full lecture: code, interactive figures, self-checks. Read before class. |
-| [Slides](../../prototypes/crs-deck/index.qmd){.mat .mat-slides} | The short deck used in class |
+| [Slides](../../lectures/04_crs/slides.qmd){.mat .mat-slides} | The short deck used in class |
 :::

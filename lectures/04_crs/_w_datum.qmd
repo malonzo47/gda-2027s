@@ -1,0 +1,46 @@
+<!-- Datum widget: from a lumpy Earth to WGS 84 (radio steps). Reading only;
+     the deck shows static snapshots instead. The drawing code is shared, in
+     _datum_draw.qmd. -->
+
+{{< include _datum_draw.qmd >}}
+
+```{ojs}
+//| echo: false
+datumSteps = [
+  "1 · The real Earth",
+  "2 · An ellipsoid",
+  "3 · NAD27: pinned in Kansas",
+  "4 · Tokyo Datum: pinned in Japan",
+  "5 · Satellites",
+  "6 · WGS 84: Earth-centered"
+]
+viewof datumStep = Inputs.radio(datumSteps, {value: datumSteps[0], label: "Step"})
+```
+
+```{ojs}
+//| echo: false
+// The figure plus a caption line (both updated by the step cell below)
+datumSvg = html`<div class="widget" style="text-align:center">${drawDatum()}
+  <div class="datum-caption" style="font-size:1.05rem;font-weight:500;margin-top:.3rem"></div></div>`
+```
+
+```{ojs}
+//| echo: false
+// ---- Move things for the chosen step (re-runs when the step changes) ----
+{
+  const s = datumSteps.indexOf(datumStep) + 1;
+  setDatumStep(datumSvg.querySelector("svg"), s);
+
+  const captions = [
+    "The real Earth is lumpy (shape hugely exaggerated)",
+    "An ellipsoid: a smooth shape we can do math on",
+    "NAD27 (Clarke 1866): fits North America, pinned at Meades Ranch. Its center is NOT Earth's center",
+    "Tokyo Datum (Bessel 1841): fits Japan, pinned in Tokyo. Different ellipsoid, different center. Dashed red = NAD27",
+    "Satellites orbit Earth's center of mass, so we can now locate that center",
+    "WGS 84: centered on Earth's center of mass. Dashed = the old local datums. Same lat/lon, different places"
+  ];
+  d3.select(datumSvg).select(".datum-caption").text(captions[s - 1]);
+  // Nothing to display from this cell (the figure lives in the cell above)
+  return html`<span></span>`;
+}
+```

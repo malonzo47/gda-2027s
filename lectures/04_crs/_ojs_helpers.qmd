@@ -1,0 +1,31 @@
+<!-- Shared data, colors and fit boxes for every CRS widget.
+     Shared by the reading (index.qmd) and the in-class deck (slides.qmd):
+     edit the widget HERE so the two can't drift apart. Defines `onSlides`,
+     which the widget files use where the deck needs a smaller figure. -->
+
+```{ojs}
+//| echo: false
+// ---- Shared data and helpers for every widget on this page ----
+
+// World countries and land (Natural Earth via the world-atlas package)
+tc = require("topojson-client@3.1.0")
+worldTopo = FileAttachment("countries-110m.json").json()
+land = tc.feature(worldTopo, worldTopo.objects.land)
+countries = tc.feature(worldTopo, worldTopo.objects.countries).features
+
+// Colors used across widgets
+col = ({
+  ocean: "#eef3f7", land: "#cfc9bc", grid: "#c3ced8", ink: "#33414d",
+  red: "#d1495b", blue: "#1f5f8b", orange: "#e08a1e", green: "#5b8c5a"
+})
+
+// Boxes to fit maps to. Mercator can't show the poles (they're infinitely
+// far away), so its world view stops at 60° S and 84° N.
+naBox = d3.geoGraticule().extent([[-128, 18], [-62, 56]]).outline()
+mercBox = d3.geoGraticule().extent([[-180, -60], [180, 84]]).outline()
+// True inside the reveal.js deck (slides.qmd), false on the reading page.
+// Widgets use it only to cap their size so they fit under a slide title.
+onSlides = document.querySelector(".reveal") !== null
+
+fitTarget = view => view === "na" ? naBox : view === "merc" ? mercBox : {type: "Sphere"}
+```
