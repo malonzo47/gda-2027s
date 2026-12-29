@@ -1,0 +1,164 @@
+<!-- dplyr widget: three tasks on one small pipeline. One box, read top to
+     bottom: 1 the input table, 2 the pipeline (its steps are dropdowns),
+     3 the result. Needs `pipeCols` (8 tracts) from the hidden ojs_define()
+     chunk in index.qmd. Error text matches dplyr 1.2.1. -->
+
+```{ojs}
+//| echo: false
+// ---- The steps on offer. `needs`: columns that must still exist.
+// `run`: takes {cols, rows} and returns the changed table. ----
+pipeRows = transpose(pipeCols)
+pipeOps = {
+  const keep = f => t => ({cols: t.cols, rows: t.rows.filter(f)});
+  return new Map([
+    ["(no step)", null],
+    ["filter(asthma > 12)", {needs: ["asthma"], run: keep(d => d.asthma > 12)}],
+    ['filter(county == "City")', {needs: ["county"], run: keep(d => d.county === "City")}],
+    ['filter(county == "City" & asthma > 12)', {needs: ["county", "asthma"], run: keep(d => d.county === "City" && d.asthma > 12)}],
+    ['filter(county == "City" | asthma > 12)', {needs: ["county", "asthma"], run: keep(d => d.county === "City" || d.asthma > 12)}],
+    ["select(tract, asthma)", {needs: ["tract", "asthma"], pick: true, run: t => ({cols: ["tract", "asthma"], rows: t.rows})}],
+    ["select(-pop)", {needs: ["pop"], pick: true, run: t => ({cols: t.cols.filter(c => c !== "pop"), rows: t.rows})}],
+    ["rename(income = med_inc)", {needs: ["med_inc"], pick: true, run: t => ({
+      cols: t.cols.map(c => c === "med_inc" ? "income" : c),
+      rows: t.rows.map(d => ({...d, income: d.med_inc}))})}],
+    ["arrange(desc(asthma))", {needs: ["asthma"], run: t => ({cols: t.cols, rows: d3.sort(t.rows, d => -d.asthma)})}],
+    ["mutate(diff = asthma - median(asthma))", {needs: ["asthma"], run: t => {
+      const m = d3.median(t.rows, d => d.asthma);     // median of the rows that are LEFT
+      return {cols: t.cols.includes("diff") ? t.cols : [...t.cols, "diff"],
+              rows: t.rows.map(d => ({...d, diff: Math.round(100 * (d.asthma - m)) / 100}))};
+    }}]
+  ]);
+}
+
+// Run a list of steps. Stops at the first step that needs a missing column.
+function runPipeline(steps) {
+  let t = {cols: ["tract", "county", "pop", "med_inc", "asthma"], rows: pipeRows};
+  const sizes = [];
+  for (const [i, s] of steps.entries()) {
+    const op = pipeOps.get(s);
+    if (!op) continue;
+    const gone = op.needs.find(c => !t.cols.includes(c));
+    if (gone) {
+      const verb = s.slice(0, s.indexOf("("));
+      return {t, sizes, gone, badStep: i, error: op.pick
+        ? `Error in ${verb}(): Can't ${verb} columns that don't exist. Column "${gone}" doesn't exist.`
+        : `Error in ${verb}(): object '${gone}' not found`};
+    }
+    t = op.run(t);
+    sizes.push({i, s, n: t.rows.length, k: t.cols.length});
+  }
+  return {t, sizes, error: null};
+}
+```
+
+```{ojs}
+//| echo: false
+{
+  const city = 'filter(county == "City")', pick = "select(tract, asthma)", sort = "arrange(desc(asthma))";
+  const tasks = [
+    {name: "Predict the size", start: ["filter(asthma > 12)", pick, "(no step)"], button: "Check my prediction",
+     text: html`<b>Do this:</b> the pipeline in part 2 is already set. Run it <b>in your head</b> on the table in part 1. How many rows and columns are left at the end? Type both numbers in part 3.`},
+    {name: "Build a pipeline", start: ["(no step)", "(no step)", "(no step)"], button: "Run my pipeline",
+     text: html`<b>Do this:</b> set the three dropdowns in part 2 to make this table: <b>City tracts only</b>, <b>just the tract and asthma columns</b>, <b>highest asthma first</b>.`},
+    {name: "Break it", start: [city, pick, sort], button: "Run my pipeline",
+     text: html`<b>Do this:</b> this pipeline works. Put the <b>same three steps in a different order</b> so that R gives an <b>error</b>.`}
+  ];
+  let task = 0;
+
+  const showTable = t => html`<div class="tw-table"><table class="table table-sm">
+    <thead><tr>${t.cols.map(c => html`<th>${c}</th>`)}</tr></thead>
+    <tbody>${t.rows.map(d => html`<tr>${t.cols.map(c => html`<td>${d[c]}</td>`)}</tr>`)}</tbody></table></div>`;
+  const size = (n, k) => `${n} row${n === 1 ? "" : "s"} × ${k} column${k === 1 ? "" : "s"}`;
+  const note = (good, body) => html`<div class="${good ? "tw-ok" : "tw-no"}" role="status">${body}</div>`;
+
+  // ---- Part 2: the pipeline, with a dropdown for each step ----
+  const selects = [0, 1, 2].map(i => {
+    const s = html`<select id="pipe-step-${i + 1}">${[...pipeOps.keys()].map(k => html`<option>${k}</option>`)}</select>`;
+    s.onchange = clear;                     // a changed step hides the old result
+    return s;
+  });
+  const steps = () => selects.map(s => s.value);
+  // ---- Part 3: the prediction boxes (task 1 only), the button, the result ----
+  const rowsIn = html`<input type="number" min="0" inputmode="numeric" aria-label="Predicted rows">`;
+  const colsIn = html`<input type="number" min="0" inputmode="numeric" aria-label="Predicted columns">`;
+  const guess = html`<span class="tw-guess">I predict ${rowsIn} rows × ${colsIn} columns</span>`;
+  const button = html`<button type="button" class="tw-btn main"></button>`;
+  const card = html`<div class="tw-do"></div>`, out = html`<div></div>`;
+  function clear() { out.replaceChildren(); }
+
+  button.onclick = () => {
+    const chosen = steps(), r = runPipeline(chosen), parts = [];
+    const add = (good, body) => parts.push(note(good, body));
+
+    if (task === 0) {
+      if (rowsIn.value === "" || colsIn.value === "") {
+        out.replaceChildren(note(false, html`Type <b>both</b> numbers first. A guess is fine.`));
+        return;
+      }
+      const okR = +rowsIn.value === r.t.rows.length, okC = +colsIn.value === r.t.cols.length;
+      if (r.error) add(false, html`<b>No table comes out.</b> This pipeline stops with an error.`);
+      else if (okR && okC) add(true, html`<b>Correct.</b> Now change any one dropdown and predict again.`);
+      else add(false, html`<b>Not quite.</b> It's ${size(r.t.rows.length, r.t.cols.length)}. Check the ${!okR && !okC ? "rows and columns" : okR ? "columns" : "rows"} against the size after each step below, then change a dropdown and predict again.`);
+    }
+    if (task === 1) {
+      const goal = runPipeline([city, pick, sort]).t;
+      const ids = t => t.rows.map(d => d.tract).join(), sorted = t => t.rows.map(d => d.tract).sort().join();
+      const sameCols = [...r.t.cols].sort().join() === [...goal.cols].sort().join();
+      if (r.error) add(false, html`<b>Error.</b> Step ${r.badStep + 1} needs <code>${r.gone}</code>, but an earlier step removed it. Try another order.`);
+      else if (sorted(r.t) !== sorted(goal)) add(false, html`<b>Not yet.</b> These aren't exactly the City tracts. Which verb keeps rows?`);
+      else if (!sameCols) add(false, html`<b>Not yet.</b> Right tracts, but the columns should be just tract and asthma.`);
+      else if (ids(r.t) !== ids(goal)) add(false, html`<b>Not yet.</b> Right rows and columns, but the highest asthma isn't on top.`);
+      else add(true, html`<b>That's the table.</b> Is yours the only order that works? Try moving <code>arrange()</code>.`);
+    }
+    if (task === 2) {
+      const same = [...chosen].sort().join() === [...tasks[2].start].sort().join();
+      if (!same) add(false, html`<b>Use the same three steps</b>, once each: <code>${city}</code>, <code>${pick}</code> and <code>${sort}</code>. Only the order changes.`);
+      else if (!r.error) add(false, html`<b>Still works.</b> Which step throws something away that another step needs?`);
+      else {
+        // Second half of the task: say why it broke
+        const reply = html`<div></div>`;
+        const choices = ["tract", "county", "pop", "med_inc", "asthma"].map(c => {
+          const b = html`<button type="button">${c}</button>`;
+          b.onclick = () => reply.replaceChildren(c === r.gone
+            ? note(true, html`<b>Yes.</b> <code>${pick}</code> dropped <code>county</code>, so <code>filter()</code> had nothing to look at. Each step sees only what the last one returned.`)
+            : note(false, html`<b>Not that one.</b> Read the error: which name wasn't found?`));
+          return b;
+        });
+        add(true, html`<b>You broke it.</b> Which column was missing when <code>filter()</code> ran?<div class="tw-small">${choices}</div>${reply}`);
+      }
+    }
+
+    if (r.error) parts.push(html`<div class="tw-err">${r.error}</div>`);
+    parts.push(html`<div style="margin-top:.5rem">Size after each step:</div>
+      <ul class="tw-log"><li>Start: ${size(8, 5)}</li>
+      ${r.sizes.map(d => html`<li>Step ${d.i + 1}, <code>${d.s}</code>: ${size(d.n, d.k)}</li>`)}
+      ${r.error ? html`<li class="tw-err">Step ${r.badStep + 1}, <code>${chosen[r.badStep]}</code>: error</li>` : ""}</ul>`);
+    if (!r.error) parts.push(showTable(r.t));
+    out.replaceChildren(...parts);
+  };
+
+  function pickTask(i) {
+    task = i;
+    card.replaceChildren(tasks[i].text);
+    selects.forEach((s, j) => s.value = tasks[i].start[j]);
+    guess.style.display = i === 0 ? "" : "none";
+    rowsIn.value = colsIn.value = "";
+    button.textContent = tasks[i].button;
+    clear();
+  }
+  const box = html`<div class="widget" id="w-pipeline">
+    ${taskTabs("Choose one of three activities:", tasks.map(t => t.name), pickTask)}
+    ${card}
+    <div class="tw-part"><span>1</span>The table going in: tracts8 (8 rows × 5 columns)</div>
+    ${showTable({cols: ["tract", "county", "pop", "med_inc", "asthma"], rows: pipeRows})}
+    <div class="tw-part"><span>2</span>The pipeline: each dropdown is one step</div>
+    <div class="tw-step">result &lt;- tracts8 %&gt;%</div>
+    ${selects.map((s, i) => html`<div class="tw-step"><label for="pipe-step-${i + 1}">Step ${i + 1}</label>${s}${i < 2 ? "%>%" : ""}</div>`)}
+    <div class="tw-part"><span>3</span>The table coming out: result</div>
+    <div class="tw-guess">${guess}${button}</div>
+    ${out}
+  </div>`;
+  pickTask(0);
+  return box;
+}
+```

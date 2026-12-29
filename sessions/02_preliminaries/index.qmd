@@ -1,0 +1,59 @@
+---
+title: "Preliminaries"
+subtitle: "R refresher, functions, and data models"
+# Fields used by the home-page session list (sessions.ejs)
+session: 2
+order: 2
+summary: >-
+  A refresher on dplyr and ggplot2, how functions and their help pages work,
+  and a first look at vector and raster data in R.
+toc: false
+# Landing pages lay themselves out (landing.css)
+page-layout: full
+landing: true
+motif: datamodels
+week: 1
+reading-assigned: "Geocomputation with R, ch. 2"
+# The activity is a download, copied into the site as-is. It is generated from
+# the master in course_planning/session_02/ (which has the key).
+resources:
+  - activity02.R
+---
+
+```{=html}
+<style>
+/* "Preliminaries" is one long word: shrink it so it fits its frame on phones */
+@media (max-width: 575.98px) { #title-block-header.is-landing h1.title { font-size: 2.1rem; } }
+</style>
+```
+
+## Summary
+
+Everything later in the course assumes you can organize a table, make a plot
+and explain a line of code. This session refreshes `dplyr` and `ggplot2`, then
+takes functions apart: what arguments and defaults are, and how to read a help
+page without reading all of it. It ends with the two ways R stores geographic
+data, vector and raster.
+
+## Learning objectives
+
+By the end of this session you can:
+
+- Organize a table with **`dplyr`** verbs, and predict the size of what comes
+  out
+- Build a plot from **`ggplot2`** blocks, and choose a geom that fits the
+  variables
+- Describe a function call using the right words: **argument**, **default**,
+  **required**, **optional**
+- Find what you need on a **help page**
+- Load a **vector** and a **raster**, get their properties, and map them
+  together
+
+## Materials
+
+::: {.materials}
+| | |
+|---|---|
+| [Reading](../../lectures/02_preliminaries/index.qmd){.mat .mat-reading} | The full lecture: code, interactive figures, self-checks. Read before class. |
+| <a class="mat mat-practice" href="activity02.R" download>Activity script</a> | In-class activity: a first look at a vector and a raster (`activity02.R`). Download, open in RStudio, and run it one line at a time. Needs the **sf**, **terra**, **dplyr** and **ggplot2** packages. |
+:::

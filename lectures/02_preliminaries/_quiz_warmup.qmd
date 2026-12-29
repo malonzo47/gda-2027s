@@ -1,0 +1,50 @@
+<!-- R warm-up quiz: eight click-to-answer questions on vectors, types and
+     data frames. Uses warmupQuiz() from _ojs_helpers.qmd. Every R result
+     quoted here was run in R 4.2.2. To edit: `ok: true` marks the right
+     answer, and `why` is the feedback shown when that choice is clicked. -->
+
+```{ojs}
+//| echo: false
+warmupQuiz("quiz-warmup", [
+  {q: html`What does <code>&lt;-</code> do in the first line?`,
+   choices: [
+     {a: "Checks whether rainfall_mm equals the three numbers", why: html`That's <code>==</code>, two equals signs. It asks a question and returns <code>TRUE</code> or <code>FALSE</code>.`},
+     {a: "Stores the three numbers under the name rainfall_mm", ok: true, why: html`<code>&lt;-</code> stores a value under a name. The name is now a <b>variable</b> you can use again.`},
+     {a: "Prints the three numbers", why: html`Storing prints nothing. To see the values, run the name by itself: <code>rainfall_mm</code>.`}]},
+  {q: html`What does <code>class(stations)</code> return?`,
+   choices: [
+     {a: '"vector"', why: html`It is a vector, but <code>class()</code> tells you the <b>type of the values</b> in it.`},
+     {a: '"logical"', why: html`Logical means <code>TRUE</code> or <code>FALSE</code>. These are words in quotes.`},
+     {a: '"character"', ok: true, why: html`<b>Character</b> means text, and text goes in quotes. The other two types you'll use most are <b>numeric</b> and <b>logical</b>.`}]},
+  {q: html`What does <code>rainfall_mm &gt; 10</code> return?`,
+   choices: [
+     {a: "TRUE FALSE TRUE", ok: true, why: html`R checks <b>each value</b> and answers with a <b>logical</b> vector of the same length. <code>filter()</code> uses this to decide which rows to keep.`},
+     {a: "12.5 31.2", why: html`Those are the values that pass, but the comparison only gives the answers, one per value. To get the values: <code>rainfall_mm[rainfall_mm &gt; 10]</code>.`},
+     {a: "TRUE", why: html`One answer would be for one value. R checks all three.`}]},
+  {q: html`What does <code>"12.5" * 2</code> return?`,
+   choices: [
+     {a: "25", why: html`It looks like a number, but the quotes make it <b>text</b>. R won't convert it for you here.`},
+     {a: "An error", ok: true, why: html`Quotes make it <b>text</b>, and R can't multiply text: <code>non-numeric argument to binary operator</code>. Numbers that load as text cause this error.`},
+     {a: '"12.5" "12.5"', why: html`<code>*</code> only multiplies numbers. To repeat a value, use <code>rep("12.5", 2)</code>.`}]},
+  {q: html`What does <code>c(12.5, 0, "trace")</code> make?`,
+   choices: [
+     {a: "Two numbers and one piece of text", why: html`A vector holds only <b>one type</b>, so it can't mix them.`},
+     {a: "An error", why: html`You'd think so, but R makes it work without telling you. That's why it's worth checking types.`},
+     {a: "Three pieces of text", ok: true, why: html`A vector holds <b>one type</b>, so R turns the numbers into text: <code>"12.5" "0" "trace"</code>. One stray word can turn a whole column into text.`}]},
+  {q: html`<code>rain &lt;- data.frame(stations, rainfall_mm)</code> makes what?`,
+   choices: [
+     {a: "A table with 3 rows and 2 columns", ok: true, why: html`In a <b>data frame</b>, <b>each column is a vector</b>. Two vectors of three values: two columns, three rows.`},
+     {a: "A table with 2 rows and 3 columns", why: html`Turn it around: each vector becomes a <b>column</b>, not a row.`},
+     {a: "One vector with 6 values", why: html`That's <code>c(stations, rainfall_mm)</code>, and it would all become text. A data frame keeps each column's own type.`}]},
+  {q: html`What does <code>rain$rainfall_mm</code> give you?`,
+   choices: [
+     {a: "A table with one column", why: html`That's what dplyr's <code>select(rain, rainfall_mm)</code> gives you. <code>$</code> takes the column <b>out</b> of the table.`},
+     {a: "An error, because the column name needs quotes", why: html`After <code>$</code>, a column name needs no quotes.`},
+     {a: "A vector: 12.5 0.0 31.2", ok: true, why: html`<b><code>$</code></b> takes one column out as a <b>vector</b>, ready for a function like <code>mean(rain$rainfall_mm)</code>.`}]},
+  {q: html`What does <code>data.frame(stations, c(12.5, 0))</code> do?`,
+   choices: [
+     {a: "Fills the missing third value with NA", why: html`R doesn't guess that a value is missing. If one is, type the <code>NA</code> yourself.`},
+     {a: "Stops with an error", ok: true, why: html`All the columns must be the <b>same length</b>: <code>arguments imply differing number of rows: 3, 2</code>.`},
+     {a: "Drops the third station", why: html`R won't throw away data to make the columns match.`}]}
+])
+```

@@ -1,0 +1,282 @@
+<!-- ggplot2 widget: four activities, one box. Assemble a plot from its building blocks. The code and
+     the picture update together. Combinations that fail in R show ggplot2's
+     own error (checked against ggplot2 4.0.1); ones that run but don't
+     communicate get a note. Needs `plotCols` (every tract; missing
+     values arrive as non-numbers) from the hidden ojs_define() chunk in index.qmd. -->
+
+```{ojs}
+//| echo: false
+plotRows = transpose(plotCols)
+```
+
+```{ojs}
+//| echo: false
+{
+  // ---- Four activities. `start`: the blocks when the activity is picked
+  // (anything left out gets its first option). `opening`: the check line before
+  // the student changes anything. `check` returns [solved, message].
+  // The first two are goals to reach from scratch. The last two hand over a
+  // plot that is already broken, and the student repairs it. ----
+  const tasks = [
+    {name: "Compare two groups", start: {}, opening: "Change the blocks above. This line will tell you when you've done it.",
+     text: html`<b>Do this:</b> set the blocks so the plot compares <b>asthma</b> in the <b>City</b> with asthma in the <b>County</b>, and the difference is easy to see.`,
+     check: p => p.x === "county" && p.y && p.geom === "boxplot" ? [true, html`<b>Done.</b> One number, split by one category: that's a boxplot.`]
+       : p.error ? [false, html`<b>Not yet.</b> That's an error. Read it: what is missing, or not allowed?`]
+       : p.x !== "county" ? [false, html`<b>Not yet.</b> Which column says whether a tract is City or County? Put it on x.`]
+       : !p.y ? [false, html`<b>Not yet.</b> The plot doesn't use asthma. Where should it go?`]
+       : !p.geom ? [false, html`<b>Not yet.</b> The axes are right. Now pick a geom.`]
+       : [false, html`<b>Close.</b> It runs, but the dots pile up. Which geom summarizes a number for each group?`]},
+    {name: "Show a trend", start: {}, opening: "Change the blocks above. This line will tell you when you've done it.",
+     text: html`<b>Do this:</b> set the blocks so the plot shows <b>every tract</b>, how <b>asthma</b> changes with <b>median income</b>, and a <b>straight line</b> for the overall trend.`,
+     check: p => p.x === "med_inc" && p.y && p.geom === "point" && p.smooth ? [true, html`<b>Done.</b> Two numbers: points show each tract, and the line shows that asthma falls as income rises.${p.byVar ? " Because you mapped a color, you get one line per group." : ""}`]
+       : p.x !== "med_inc" ? [false, html`<b>Not yet.</b> Which column holds median income? Put it on x.`]
+       : !p.y ? [false, html`<b>Not yet.</b> The plot doesn't use asthma. Where should it go?`]
+       : p.geom !== "point" ? [false, html`<b>Not yet.</b> Income and asthma are both numbers. Which geom draws one dot per tract?`]
+       : [false, html`<b>Close.</b> The dots are there. Which add-on draws the line?`]},
+    {name: "Fix an error", start: {x: "pov_pct", y: "asthma", geom: "geom_bar()"}, opening: "This is the plot to fix. Read the error in part 3 first.",
+     text: html`<b>Do this:</b> this plot should show how <b>asthma</b> changes with <b>poverty</b>, but R stops with an <b>error</b>. Read the message, then fix the plot. One change is enough.`,
+     check: p => p.error ? [false, html`<b>Still an error.</b> <code>stat_count()</code> is the part of <code>geom_bar()</code> that counts rows. Does this plot need counting?`]
+       : p.x !== "pov_pct" ? [false, html`<b>No error, but a different question.</b> Put poverty back on x.`]
+       : !p.y ? [false, html`<b>The error is gone, but so is asthma.</b> Put it back on y and change something else.`]
+       : p.geom === "point" ? [true, html`<b>Fixed.</b> <code>geom_bar()</code> counts rows, so it won't take a y as well. Two numbers need points.`]
+       : p.geom === "boxplot" ? [false, html`<b>No error, but one box holds every tract.</b> Which geom suits two numbers?`]
+       : p.smooth ? [true, html`<b>Fixed.</b> The line shows the trend. Add <code>geom_point()</code> to see the tracts behind it.`]
+       : [false, html`<b>The error is gone, but nothing is drawn.</b> Which geom suits two numbers?`]},
+    {name: "Fix an unhelpful plot", start: {x: "near_tri", geom: "geom_bar()"}, opening: "This is the plot to fix. What does it leave out?",
+     text: html`<b>Do this:</b> the question is <b>"Does the City or the County have more tracts near a TRI facility?"</b> This plot runs without an error, but it <b>can't answer that</b>. Fix it. One change is enough.`,
+     check: p => p.error ? [false, html`<b>Now there's an error.</b> <code>geom_bar()</code> counts rows for you, so it needs no y.`]
+       : p.y ? [false, html`<b>Not yet.</b> The question asks <b>how many tracts</b>, not how much asthma. Counting needs no y.`]
+       : p.geom !== "bar" ? [false, html`<b>Not yet.</b> The question asks how many. Which geom counts rows?`]
+       : [p.x, p.byVar].sort().join() === "county,near_tri" ? [true, html`<b>Fixed.</b> The City has more: 90 tracts to the County's 35. ${p.dodge ? "Side by side, the bars are easy to compare." : html`Now try <code>position = "dodge"</code>: is it easier to read?`}`]
+       : [p.x, p.byVar].includes("county") ? [false, html`<b>Not yet.</b> Now the plot shows City and County, but not which tracts are near a facility.`]
+       : [p.x, p.byVar].includes("near_tri") ? [false, html`<b>Not yet.</b> The question needs <b>two</b> columns. Which block can bring in the second one?`]
+       : [false, html`<b>Not yet.</b> The question is about two categories: <code>county</code> and <code>near_tri</code>.`]}
+  ];
+  let task = 0, form;
+
+  // A fresh set of blocks. Built again for every activity, so nothing carries
+  // over from the last one.
+  const makeForm = start => Inputs.form({
+    x: Inputs.select(["pov_pct", "med_inc", "county", "near_tri"], {label: "aes: x", value: start.x}),
+    y: Inputs.select(["(none)", "asthma"], {label: "aes: y", value: start.y}),
+    color: Inputs.select(["(none)", "by county", "by near_tri", "steelblue, fixed"], {label: "Color"}),
+    geom: Inputs.select(["(none yet)", "geom_point()", "geom_boxplot()", "geom_bar()", 'geom_bar(position = "dodge")'], {label: "Geom", value: start.geom}),
+    extras: Inputs.checkbox(['geom_smooth(method = "lm")', "labs()", "theme_light()"], {label: "Add-ons"})
+  });
+  const card = html`<div class="tw-do"></div>`, blocks = html`<div></div>`;
+  const status = html`<div role="status"></div>`, view = html`<div></div>`;
+  const say = (solved, words) => status.replaceChildren(html`<div class="${solved ? "tw-ok" : "tw-no"}">${words}</div>`);
+  const redraw = () => {
+    const {node, state} = draw(form.value);
+    view.replaceChildren(node);
+    return state;
+  };
+  const pickTask = i => {
+    task = i;
+    form = makeForm(tasks[i].start);
+    form.addEventListener("input", () => say(...tasks[task].check(redraw())));
+    blocks.replaceChildren(form);
+    card.replaceChildren(tasks[i].text);
+    redraw();
+    say(false, tasks[i].opening);
+  };
+  const box = html`<div class="widget" id="w-ggplot">
+    ${taskTabs("Choose one of four activities:", tasks.map(t => t.name), pickTask)}
+    ${card}
+    <div class="tw-part"><span>1</span>Choose the blocks</div>${blocks}
+    <div class="tw-part"><span>2</span>Did you do it?</div>${status}
+    <div class="tw-part"><span>3</span>The code and what R draws</div>${view}
+  </div>`;
+  pickTask(0);
+  return box;
+
+  // ==== Draw the plot for one set of choices ====
+  function draw(gg) {
+  // ---- 1. Read the choices ----
+  const {x, extras} = gg;
+  const y = gg.y === "(none)" ? null : gg.y;
+  const byVar = gg.color.startsWith("by ") ? gg.color.slice(3) : null;
+  const fixed = gg.color.startsWith("steelblue");
+  const geom = gg.geom.startsWith("(") ? null : gg.geom.slice(5, gg.geom.indexOf("("));   // point, boxplot, bar
+  const dodge = gg.geom.includes("dodge");
+  const smooth = extras.some(e => e.startsWith("geom_smooth"));
+  const labs = extras.includes("labs()"), light = extras.includes("theme_light()");
+  // Like ggplot2, drop a tract only if a column on x or y is missing
+  const present = v => typeof v === "string" ? v !== "NA" : isFinite(v ?? NaN);
+  const rows = plotRows.filter(d => present(d[x]) && (!y || present(d[y])));
+  const isCat = x === "county" || x === "near_tri";
+  // Points and lines take color; bars and boxes take fill
+  const channel = geom === "bar" || geom === "boxplot" ? "fill" : "color";
+
+  // ---- 2. Write the code ----
+  const longName = {pov_pct: "Poverty rate (%)", med_inc: "Median income ($)", county: "City or county", near_tri: "TRI facility within 2 km"};
+  const title = y ? "Adult asthma in Baltimore tracts" : "Baltimore census tracts";
+  const yLong = y ? "Adult asthma (%)" : "Number of tracts";
+  const geomArgs = [dodge ? 'position = "dodge"' : null, fixed ? `${channel} = "steelblue"` : null].filter(d => d);
+  const aesCode = `aes(${[`x = ${x}`, y ? `y = ${y}` : null, byVar ? `${channel} = ${byVar}` : null].filter(d => d).join(", ")})`;
+  const code = [
+    // A long mapping goes on its own line, so the code fits the box
+    `ggplot(tracts,${aesCode.length > 28 ? "\n    " : " "}${aesCode})`,
+    geom ? `geom_${geom}(${geomArgs.join(", ")})` : null,
+    smooth ? 'geom_smooth(method = "lm")' : null,
+    labs ? `labs(\n    title = "${title}",\n    x = "${longName[x]}",\n    y = "${yLong}"\n  )` : null,
+    light ? "theme_light()" : null
+  ].filter(d => d).join(" +\n  ");
+
+  // ---- 3. What would R say? ----
+  // (geom_smooth() is checked before geom_point(), as in ggplot2: stats run first)
+  const error = geom === "bar" && y ? "stat_count() must only have an x or y aesthetic."
+    : smooth && !y ? "stat_smooth() requires the following missing aesthetics: y."
+    : geom === "point" && !y ? "geom_point() requires the following missing aesthetics: y." : null;
+  const notes = [];
+  if (!error) {
+    if (!geom && !smooth) notes.push(y ? "Data and axes, but no geom yet, so nothing is drawn." : "Data and an x axis, but no geom yet, so nothing is drawn.");
+    if (!geom && fixed) notes.push("A fixed color is set inside a geom, so it needs a geom first.");
+    if (geom === "point" && isCat) notes.push("Runs, but it's hard to read: x is categorical, so the points pile up in columns. Which geom shows a number by group?");
+    if (geom === "boxplot" && !isCat && y) notes.push(`Runs with a warning. A boxplot needs a categorical x; this lumps all the tracts into one box${byVar ? " per color" : ""}.`);
+    if (geom === "boxplot" && !y) notes.push(isCat ? "Runs, but there is no number to summarize: a boxplot needs a numeric variable." : "One boxplot of x on its own. Add a categorical variable to compare groups.");
+    if (geom === "bar" && !isCat) notes.push("Runs, but x is a number: you get one skinny bar for each different value. Bars are for categories; a number needs a histogram.");
+    if (dodge && !byVar) notes.push("Nothing to dodge: side-by-side bars need a second variable as fill.");
+    if (smooth && isCat) notes.push("No line appears: a trend line needs a numeric x.");
+  }
+
+  // Least-squares line with a 95% band for one color group
+  function fitLine(g) {
+    const n = g.rows.length, mx = d3.mean(g.rows, d => d[x]), my = d3.mean(g.rows, d => d.asthma);
+    const sxx = d3.sum(g.rows, d => (d[x] - mx) ** 2), b = d3.sum(g.rows, d => (d[x] - mx) * (d.asthma - my)) / sxx, a = my - b * mx;
+    const se = Math.sqrt(d3.sum(g.rows, d => (d.asthma - a - b * d[x]) ** 2) / (n - 2));
+    const [x0, x1] = d3.extent(g.rows, d => d[x]);
+    const pts = d3.range(0, 1.001, 0.02).map(t => x0 + t * (x1 - x0)).map(v => ({v, f: a + b * v, e: 1.97 * se * Math.sqrt(1 / n + (v - mx) ** 2 / sxx)}));
+    return {g, pts};
+  }
+
+  // ---- 4. Draw it, in ggplot2's default look ----
+  const W = 620, H = 380, m = {t: labs ? 34 : 12, r: byVar && (geom || smooth) ? 104 : 14, b: 46, l: 58};
+  const svg = d3.create("svg").attr("viewBox", [0, 0, W, H]).style("width", "100%").style("max-width", W + "px");
+  const hue = d3.scaleOrdinal(["City", "County", "no", "yes"], ["#F8766D", "#00BFC4", "#F8766D", "#00BFC4"]);
+  const levels = v => v === "county" ? ["City", "County"] : ["no", "yes"];
+  const groups = byVar ? levels(byVar).map(k => ({key: k, rows: rows.filter(d => d[byVar] === k)})) : [{key: null, rows}];
+
+  if (!error) {
+    const iw = [m.l, W - m.r], ih = [H - m.b, m.t];
+    svg.append("rect").attr("x", iw[0]).attr("y", ih[1]).attr("width", iw[1] - iw[0]).attr("height", ih[0] - ih[1])
+      .attr("fill", light ? "#fff" : "#ebebeb").attr("stroke", light ? "#b3b3b3" : "none");
+
+    // Scales: ggplot2 pads a numeric axis by 5% and a bar chart sits on zero
+    const pad = ([a, b]) => [a - 0.05 * (b - a), b + 0.05 * (b - a)];
+    const sx = isCat ? d3.scaleBand(levels(x), iw).paddingInner(0.1).paddingOuter(0.15)
+      : d3.scaleLinear(pad(d3.extent(rows, d => d[x])), iw);
+    const counts = d3.rollup(rows, v => v.length, d => d[x]);
+    const stackMax = dodge && byVar && isCat
+      ? d3.max(groups, g => d3.max(d3.rollup(g.rows, v => v.length, d => d[x]).values())) : d3.max(counts.values());
+    const hasY = y || geom === "bar";
+    // Trend lines are fitted first: a line that leaves the data's range
+    // stretches the y axis, as in ggplot2
+    const fits = smooth && !isCat ? groups.map(fitLine) : [];
+    const yVals = [...(fits.length && !geom ? [] : rows.map(d => d.asthma)), ...fits.flatMap(f => f.pts.flatMap(q => [q.f - q.e, q.f + q.e]))];
+    const sy = geom === "bar" ? d3.scaleLinear([-0.05 * stackMax, 1.05 * stackMax], ih) : d3.scaleLinear(pad(d3.extent(yVals)), ih);
+
+    // Grid lines, tick labels and axis titles
+    const grid = light ? "#dedede" : "#fff", txt = (tx, ty, s, a = "middle") =>
+      svg.append("text").attr("x", tx).attr("y", ty).attr("text-anchor", a).attr("font-size", 13).attr("fill", "#4d4d4d").text(s);
+    (isCat ? levels(x) : sx.ticks(6)).forEach(v => {
+      const px = isCat ? sx(v) + sx.bandwidth() / 2 : sx(v);
+      svg.append("line").attr("x1", px).attr("x2", px).attr("y1", ih[0]).attr("y2", ih[1]).attr("stroke", grid);
+      txt(px, ih[0] + 17, isCat ? v : d3.format(",")(v));
+    });
+    // y labels. With a trend line, use the label spacing ggplot2 picks
+    // for that plot (looked up in R: it depends on how far the line reaches)
+    const step = x === "med_inc" ? (geom ? 3 : byVar === "near_tri" ? 2 : 2.5) : byVar === "county" ? 2 : 2.5;
+    const [yLo, yHi] = sy.domain();
+    const yTicks = !fits.length ? sy.ticks(5)
+      : d3.range(0, 25, step).filter(v => v >= yLo && v <= yHi).map(v => step === 2.5 ? v.toFixed(1) : v);
+    if (hasY) yTicks.forEach(v => {
+      svg.append("line").attr("x1", iw[0]).attr("x2", iw[1]).attr("y1", sy(v)).attr("y2", sy(v)).attr("stroke", grid);
+      txt(iw[0] - 6, sy(v) + 4.5, v, "end");
+    });
+    txt((iw[0] + iw[1]) / 2, H - 8, labs ? longName[x] : x).attr("font-size", 14).attr("fill", "#111");
+    if (hasY || labs) svg.append("text").attr("transform", `translate(16,${(ih[0] + ih[1]) / 2}) rotate(-90)`)
+      .attr("text-anchor", "middle").attr("font-size", 14).attr("fill", "#111").text(labs ? yLong : y ?? "count");
+    if (labs) txt(iw[0], 21, title, "start").attr("font-size", 16).attr("fill", "#111");
+
+    // --- geoms ---
+    const mark = svg.append("g");
+    if (geom === "point") mark.selectAll("circle").data(rows).join("circle")
+      .attr("cx", d => isCat ? sx(d[x]) + sx.bandwidth() / 2 : sx(d[x])).attr("cy", d => sy(d.asthma)).attr("r", 2.6)
+      .attr("fill", d => byVar ? hue(d[byVar]) : fixed ? "steelblue" : "#111");
+
+    if (geom === "bar") {
+      const fillOf = g => g.key ? hue(g.key) : fixed ? "steelblue" : "#595959";
+      const below = new Map();                       // running height of each stack
+      // ggplot2 stacks the first group on top, so draw in reverse order
+      const order = dodge ? groups : [...groups].reverse();
+      const val = isCat ? levels(x) : [...counts.keys()];
+      for (const v of val) {
+        const here = order.map(g => ({g, n: g.rows.filter(d => d[x] === v).length})).filter(d => d.n > 0);
+        const full = isCat ? sx.bandwidth() : 1.2, left = isCat ? sx(v) : sx(v) - 0.6;
+        here.forEach(({g, n}, i) => {
+          const side = dodge && isCat, base = side ? 0 : below.get(v) ?? 0;
+          mark.append("rect").attr("x", side ? left + i * full / here.length : left).attr("width", side ? full / here.length : full)
+            .attr("y", sy(base + n)).attr("height", sy(base) - sy(base + n)).attr("fill", fillOf(g));
+          below.set(v, base + n);
+        });
+      }
+    }
+
+    if (geom === "boxplot" && !(isCat && !y)) {
+      // One box per x category (and per color group, side by side)
+      const sideways = !y, num = sideways ? x : "asthma", s = sideways ? sx : sy;
+      const slots = isCat ? levels(x).map(v => ({v, a: sx(v), w: sx.bandwidth()}))
+        : [{v: null, a: sideways ? ih[1] + 40 : iw[0] + 30, w: sideways ? ih[0] - ih[1] - 80 : iw[1] - iw[0] - 60}];
+      for (const slot of slots) {
+        const here = groups.map(g => ({g, vals: g.rows.filter(d => slot.v === null || d[x] === slot.v).map(d => d[num])})).filter(d => d.vals.length);
+        here.forEach(({g, vals}, i) => {
+          const w = slot.w * 0.83 / here.length, a = slot.a + slot.w * 0.085 + i * w + 3, b = a + w - 6;
+          const [q1, q2, q3] = [0.25, 0.5, 0.75].map(p => d3.quantile(vals, p));
+          const inside = vals.filter(v => v >= q1 - 1.5 * (q3 - q1) && v <= q3 + 1.5 * (q3 - q1));
+          const [lo, hi] = d3.extent(inside), mid = (a + b) / 2, ink = "#333";
+          // Draw in (across, value) coordinates; swap them when sideways
+          const line = (c1, v1, c2, v2, sw) => mark.append("line").attr("stroke", ink).attr("stroke-width", sw)
+            .attr(sideways ? "y1" : "x1", c1).attr(sideways ? "x1" : "y1", s(v1)).attr(sideways ? "y2" : "x2", c2).attr(sideways ? "x2" : "y2", s(v2));
+          line(mid, lo, mid, q1, 1.2); line(mid, q3, mid, hi, 1.2);
+          mark.append("rect").attr(sideways ? "y" : "x", a).attr(sideways ? "height" : "width", b - a)
+            .attr(sideways ? "x" : "y", Math.min(s(q1), s(q3))).attr(sideways ? "width" : "height", Math.abs(s(q1) - s(q3)))
+            .attr("fill", g.key ? hue(g.key) : fixed ? "steelblue" : "#fff").attr("stroke", ink).attr("stroke-width", 1.2);
+          line(a, q2, b, q2, 2.4);
+          vals.filter(v => v < lo || v > hi).forEach(v => mark.append("circle").attr("r", 2.4).attr("fill", ink)
+            .attr(sideways ? "cy" : "cx", mid).attr(sideways ? "cx" : "cy", s(v)));
+        });
+      }
+    }
+
+    // Least-squares line with a 95% band, one per color group
+    for (const {g, pts} of fits) {
+      mark.append("path").attr("d", d3.area(d => sx(d.v), d => sy(d.f - d.e), d => sy(d.f + d.e))(pts)).attr("fill", "#999").attr("fill-opacity", 0.4);
+      mark.append("path").attr("d", d3.line(d => sx(d.v), d => sy(d.f))(pts)).attr("fill", "none")
+        .attr("stroke", g.key && channel === "color" ? hue(g.key) : "#3366FF").attr("stroke-width", 2.5);
+    }
+
+    // Legend: appears only when a color is mapped to a column
+    if (byVar && (geom || smooth)) {
+      const lx = W - m.r + 14, ly = H / 2 - 30;
+      txt(lx, ly, byVar, "start").attr("font-size", 14).attr("fill", "#111");
+      levels(byVar).forEach((k, i) => {
+        svg.append("rect").attr("x", lx).attr("y", ly + 10 + i * 22).attr("width", 16).attr("height", 16).attr("fill", hue(k));
+        txt(lx + 22, ly + 23 + i * 22, k, "start");
+      });
+    }
+  } else {
+    svg.attr("viewBox", [0, 0, W, 60]);
+    svg.append("text").attr("x", W / 2).attr("y", 36).attr("text-anchor", "middle").attr("font-size", 15).attr("fill", col.muted).text("no plot");
+  }
+
+  const message = error ? html`<div style="color:${col.red};font-weight:600">Error: ${error}</div>`
+    : notes.length ? html`<div style="color:#8a5200;font-weight:600">${notes.map(n => html`<div>${n}</div>`)}</div>`
+    : html`<div style="color:#3d6b3c;font-weight:600">This runs without an error.</div>`;
+  return {
+    node: html`<div><pre class="tw-code"><code>${code}</code></pre>${message}<div style="margin-top:.4rem">${svg.node()}</div></div>`,
+    state: {x, y, geom, byVar, smooth, dodge, error}
+  };
+  }
+}
+```

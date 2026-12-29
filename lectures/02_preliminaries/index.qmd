@@ -1,0 +1,1126 @@
+---
+title: "Preliminaries"
+subtitle: "Session 2 · R refresher, functions, and data models"
+# Shows the collar line ("Sheet 2 of 28") in the title block
+session: 2
+order: 2
+# The example table, offered as a download in section 1
+resources:
+  - baltimore_tracts.csv
+---
+
+```{r}
+#| label: setup
+#| include: false
+
+# Instructor setup, hidden from the page.
+# Wider printed output, so data frames don't wrap on the page
+options(width = 90)
+# Unlike Sessions 4 and 5, code is NOT folded here: the code is the lesson.
+```
+
+{{< include _ojs_helpers.qmd >}}
+
+```{=html}
+<style>
+/* Function names in tables: don't split them mid-word on phones */
+main table code { overflow-wrap: break-word; }
+</style>
+```
+
+## Today
+
+- Work with a table using **`dplyr`**, and predict what comes out
+- Build a plot from **`ggplot2`** blocks, and spot why one fails
+- Talk about **functions** precisely: arguments, defaults, required, optional
+- Find what you need on a **help page**, and skip the rest
+- Tell **vector** from **raster** data, and ask each for its properties
+
+---
+
+## 1 R warm-up
+
+- You know most of this from the bootcamp, and everything after it depends on
+  it. Click an answer to check yourself
+- Questions 1–5 are about **vectors and types**; 6–8 are about **data frames**.
+  All of them use these two vectors:
+
+```{r}
+rainfall_mm <- c(12.5, 0, 31.2)
+stations    <- c("north", "harbor", "west")
+```
+
+{{< include _quiz_warmup.qmd >}}
+
+### Read in a table
+
+- **The task:** get a csv file into R as a **data frame**, then check that it
+  arrived the way you expect
+- Why check? A file can load **without an error** and still be wrong: missing
+  rows, or numbers stored as text. It's much easier to catch that now than
+  after an hour of analysis
+- Our file: **census tracts in Baltimore** City and County, one row per tract.
+  [Download `baltimore_tracts.csv`](baltimore_tracts.csv){download="baltimore_tracts.csv"}
+
+**Load it.** `read.csv()` reads the file and returns a data frame. Store it, or
+it's only printed:
+
+```{r}
+tracts <- read.csv("baltimore_tracts.csv")
+```
+
+**Did it all arrive?** `dim()` gives the number of rows, then columns:
+
+```{r}
+dim(tracts)
+```
+
+**Is each column the right type?** `str()` lists every column with its type:
+`int` and `num` are numbers, `chr` is text:
+
+```{r}
+str(tracts)
+```
+
+**Do the values look right?** `head()` shows the first 6 rows:
+
+```{r}
+head(tracts)
+```
+
+**Is anything missing?** `summary()` gives the range of a column and counts its
+missing values (`NA`). It works on a whole table too:
+
+```{r}
+summary(tracts$asthma)
+```
+
+- What each column means:
+
+| Column | Meaning |
+|---|---|
+| `GEOID` | Census tract ID |
+| `county` | `City` (Baltimore City) or `County` (Baltimore County) |
+| `pop` | People |
+| `med_inc` | Median household income ($) |
+| `pov_pct` | People below the poverty line (%) |
+| `asthma` | Adults with asthma (%). A CDC **model estimate**, not a count |
+| `imperv` | Average impervious cover: roofs, roads, parking (%) |
+| `near_tri` | Toxics Release Inventory facility within 2 km? `yes` or `no` |
+
+---
+
+## 2 dplyr: one verb per job
+
+- Data rarely arrives ready to use. You need only some of the rows, only some of
+  the columns, or a column that isn't there yet
+- `dplyr` has **one verb for each of those jobs**. You chain them together, and
+  the code reads like a list of steps
+
+```{r}
+#| message: false
+library(dplyr)
+```
+
+| Verb | What it does | Changes |
+|---|---|---|
+| `filter()` | Keep rows that meet a condition | Rows |
+| `arrange()` | Sort rows; `desc()` for high to low | Row order |
+| `select()` | Keep columns, or drop them with `-` | Columns |
+| `rename()` | `new_name = old_name` | A column's name |
+| `mutate()` | Add or change a column | Columns |
+
+### The pipe
+
+- **Why:** most jobs take several steps. The pipe lets you write them **in the
+  order they happen**, without naming a new object at each one
+- **`%>%`** sends what's on its left into the function on its right. Read it
+  as "**then**"
+- You'll also see **`|>`**, R's built-in pipe, especially in AI-written code.
+  For our purposes the two are the same
+
+```{r}
+# Take tracts, then keep the high-poverty ones
+high_poverty <- tracts %>%
+  filter(pov_pct > 40)
+
+nrow(high_poverty)
+```
+
+- `tracts` itself **hasn't changed**. The result is in the new object
+- Give each result a name that says what it holds
+
+### Conditions for filter()
+
+- `filter()` needs a **question with a `TRUE` or `FALSE` answer for each row**.
+  It keeps the rows where the answer is `TRUE`
+- These are the pieces for writing one:
+
+| Write | Means | | Write | Means |
+|---|---|---|---|---|
+| `==` | equal to | | `&` | **and**: both must be true |
+| `!=` | not equal to | | `|` | **or**: at least one is true |
+| `>` `<` | greater, less than | | `is.na(x)` | is missing |
+| `>=` `<=` | the same, or equal to | | `!is.na(x)` | is not missing |
+
+- **"And" or "or"?** The choice can change your answer a lot. Compare the
+  number of rows:
+
+```{r}
+# Both conditions
+city_high <- tracts %>%
+  filter(county == "City" & asthma > 14)
+nrow(city_high)
+
+# Either condition: always at least as many rows
+city_or_high <- tracts %>%
+  filter(county == "City" | asthma > 14)
+nrow(city_or_high)
+```
+
+- **Column names: no quotes. Text values: quotes.**
+- One `=` is the classic mistake, and dplyr catches it:
+
+```{r}
+#| error: true
+tracts %>%
+  filter(county = "City")
+```
+
+### Columns: select, rename, mutate
+
+- **Why:** a smaller table with clear names is easier to read and harder to
+  misuse. And the number you need often has to be **calculated** from the
+  columns you have
+- Here we keep four columns, then turn income into thousands of dollars:
+
+```{r}
+# Keep some columns
+tracts_small <- tracts %>%
+  select(GEOID, county, pop, med_inc)
+
+# Drop one, rename one, then add one
+tracts_new <- tracts_small %>%
+  select(-GEOID) %>%
+  rename(income = med_inc) %>%
+  mutate(income_k = income / 1000)
+
+head(tracts_new, n = 3)
+```
+
+- `mutate()` works **row by row**: each tract gets its own value
+- A column name with a space or symbol (like `income ($)`) needs **backticks**
+  around it. Better: rename it so it has no spaces or special characters
+
+### Pipelines: order matters
+
+- Each step gets **whatever the last step returned**, not the original table
+- **Why it matters:** the same steps in a different order can give a different
+  answer, or an error
+- Practice on `tracts8`, a table with just **8 of our tracts**. It's small
+  enough to work out every answer by looking at it
+- There are **three activities**. The buttons at the top of the box switch
+  between them; do all three
+
+{{< include _w_pipeline.qmd >}}
+
+```{r}
+#| echo: false
+# Instructor-only: hand the widgets real values from the table.
+# pipeCols: 8 tracts, 4 per county, spread from low to high asthma.
+# plotCols, buildCols: every tract, so counts and plots match R's own. The
+# widgets drop missing values themselves, as ggplot2 does.
+complete <- tracts %>%
+  filter(!is.na(med_inc), !is.na(pov_pct), !is.na(asthma))
+pipe_data <- complete %>%
+  mutate(tract = substr(format(GEOID, scientific = FALSE), 6, 11)) %>%
+  arrange(asthma) %>%
+  group_by(county) %>%
+  slice(round(seq(1, n(), length.out = 4))) %>%
+  ungroup() %>%
+  arrange(tract) %>%
+  select(tract, county, pop, med_inc, asthma)
+ojs_define(
+  pipeCols = pipe_data,
+  plotCols = select(tracts, pov_pct, med_inc, county, near_tri, asthma),
+  buildCols = select(tracts, pov_pct, county, asthma)
+)
+```
+
+- To work out a pipeline's size: **`filter()` changes the rows**;
+  **`select()` and `mutate()` change the columns**; `arrange()` and
+  `rename()` change neither
+- `median()` inside `mutate()` uses the rows that are **left**. Put a
+  `filter()` before it and the numbers change
+
+---
+
+## 3 ggplot2: building blocks
+
+- **Why plot?** You'll see patterns, odd values and mistakes that a table of 418
+  rows hides
+- **Why `ggplot2`?** Every plot is built from the same few blocks. Learn the
+  blocks once, and you can make a new kind of plot by swapping one
+
+```{r}
+library(ggplot2)
+```
+
+- Every plot needs **three blocks**, joined with **`+`**:
+  1. **Data**: `ggplot(tracts, ...)`
+  2. **Mapping**: `aes()` says which **column** goes to x, y, color...
+  3. **Geom**: the shape to draw, like `geom_point()`
+- Then, if you want: labels (`labs()`), a theme (`theme_light()`), more geoms
+
+### Watch one come together
+
+- Adding one block at a time shows what each one does. It's also how to find
+  the problem when a plot fails
+
+{{< include _w_ggbuild.qmd >}}
+
+### The same idea, all at once
+
+- You'll usually write the whole plot in one go. Look at the plot first, and see
+  if you can name the blocks in it:
+
+<!-- .tw-see puts the plot above its warnings -->
+::: {.tw-see}
+```{r}
+#| label: scatter
+#| message: false
+#| fig-width: 6.5
+#| fig-height: 4
+#| fig-alt: "Scatter plot of impervious cover by median income, with a downward trend line"
+#| echo: false
+# Runs the code in the next chunk (scatter-code), so the plot comes first on
+# the page and the code is written only once
+<<scatter-code>>
+```
+:::
+
+**The code behind it**
+
+```{r}
+#| label: scatter-code
+#| eval: false
+ggplot(tracts, aes(x = med_inc, y = imperv)) +
+  geom_point() +
+  geom_smooth(method = "lm") +
+  labs(
+    title = "Richer tracts have less pavement",
+    x = "Median household income ($)",
+    y = "Impervious cover (%)"
+  )
+```
+
+**What each part does**
+
+- `aes(x = med_inc, y = imperv)` puts income across and impervious cover up.
+  "Impervious cover **by** income" means **y by x**
+- `geom_point()` draws one dot per tract
+- `geom_smooth()` adds a trend line, and its gray band shows the uncertainty.
+  `method = "lm"` (for **l**inear **m**odel) makes it a **straight** line. Leave
+  it out and ggplot picks a **curve** for you
+- `labs()` replaces the column names with words a reader understands
+- The **warnings** count tracts left out because income is missing. You still
+  get a plot, so they're not errors
+
+### Which geom?
+
+- The geom depends on **what kind of variables** you have, and how many. So ask
+  first: is each one a **number** or a **category**?
+
+| Your variables | Geom | Example |
+|---|---|---|
+| Two numbers | `geom_point()` | Impervious cover by income |
+| One number (how is it spread?) | `geom_histogram()` | Income across tracts |
+| One category, one number | `geom_boxplot()` | Income by county |
+| One category (count the rows) | `geom_bar()` | Tracts in each county |
+| Two categories (count the rows) | `geom_bar()` with `fill` | Tracts by county and `near_tri` |
+
+- `geom_bar()` and `geom_histogram()` **count rows for you**: give them x, not y
+- **Bar chart**: one bar per **category**. **Histogram**: cuts a **number** into
+  bins first
+- Set the bins yourself with `binwidth`. If you don't, you get 30 bins and a
+  message suggesting you pick a better value
+- With `fill`, bars **stack**. `position = "dodge"` puts them **side by side**
+
+### Inside or outside aes()?
+
+- **Why it matters:** color can **show data**, or just be **decoration**. Where
+  you put it tells ggplot which one you mean
+- **Inside** `aes()`: the color **depends on the data in a column**, and you get
+  a legend
+- **Outside** `aes()`, in the geom: **one fixed** color for everything
+
+```{r}
+#| label: inside-outside
+#| layout-ncol: 2
+#| fig-width: 5
+#| fig-height: 3.6
+#| warning: false
+#| fig-alt:
+#|   - "Scatter plot with points shaded from dark to light blue by asthma, with a color scale as the legend"
+#|   - "The same scatter plot with every point purple"
+ggplot(tracts,
+       aes(x = med_inc, y = imperv, color = asthma)) +
+  geom_point()
+
+ggplot(tracts,
+       aes(x = med_inc, y = imperv)) +
+  geom_point(color = "purple")
+```
+
+- `asthma` is a **number**, so you get a smooth range of shades. A
+  **category**, like `county`, gets a separate color for each group
+- Points and lines take **`color`**. Bars and boxes take **`fill`** for the
+  inside
+
+### Now you choose the blocks
+
+- **Why:** in your own work you start from a **question** and choose the blocks,
+  or you repair a plot that isn't working. Here you do both
+- There are **four activities**. In the first two, you build a plot. In the last
+  two, we give you a plot with a problem and you fix it
+- The buttons at the top of the box switch between them. Each one starts fresh
+
+{{< include _w_ggplot.qmd >}}
+
+### When it breaks
+
+- **Why look at these now?** Everyone makes these mistakes. If you've seen one
+  before, it takes seconds to fix
+- Six common problems, one at a time. Before you read the fix, try to find the
+  mistake in the code. The part that changed is **highlighted** in each fix
+
+<!-- Carousel. Each slide runs its broken code for real, so the plots and
+     messages are R's own. The code is written once, in the "-code" chunk, and
+     the chunk below it runs that code by name. data-mark="before[changed]" on a
+     fix or an error message highlights the part in brackets (separate several with ;). The script below adds the
+     Previous/Next buttons; without JavaScript, all the slides simply show. -->
+
+:::::: {#w-breaks .widget .tw-carousel}
+
+::: {.tw-slide}
+::: {.tw-slide-title}
+The plot is empty, and there's an error about `+`
+:::
+
+:::: {.tw-cols}
+::: {.tw-see}
+[The code you ran]{.tw-label}
+
+```{r}
+#| label: brk-plus-code
+#| eval: false
+ggplot(tracts,
+       aes(x = med_inc,
+           y = imperv))
++ geom_point()
+```
+
+[What R shows you]{.tw-label}
+
+```{r}
+#| label: brk-plus
+#| echo: false
+#| error: true
+#| warning: false
+#| fig-width: 3.4
+#| fig-height: 2.4
+#| fig-alt: "An empty plot with axes and no points"
+<<brk-plus-code>>
+```
+:::
+
+::: {.tw-code-side}
+[The fix]{.tw-label}
+
+- The `+` is at the **start** of a line. R thought the plot was finished one
+  line earlier. Put it at the **end** of the line
+
+```{.r data-mark="imperv)) [+]"}
+ggplot(tracts,
+       aes(x = med_inc,
+           y = imperv)) +
+  geom_point()
+```
+:::
+::::
+:::
+
+::: {.tw-slide}
+::: {.tw-slide-title}
+The error asks if you used `%>%`
+:::
+
+:::: {.tw-cols}
+::: {.tw-see}
+[The code you ran]{.tw-label}
+
+```{r}
+#| label: brk-pipe-code
+#| eval: false
+ggplot(tracts,
+       aes(x = med_inc,
+           y = imperv)) %>%
+  geom_point()
+```
+
+[What R shows you]{.tw-label}
+
+::: {.tw-noplot}
+No plot
+:::
+
+```{r}
+#| label: brk-pipe
+#| echo: false
+#| error: true
+#| warning: false
+<<brk-pipe-code>>
+```
+:::
+
+::: {.tw-code-side}
+[The fix]{.tw-label}
+
+- Pipes pass **data** to the next step. `+` adds **blocks** to a plot
+
+```{.r data-mark="imperv)) [+]"}
+ggplot(tracts,
+       aes(x = med_inc,
+           y = imperv)) +
+  geom_point()
+```
+:::
+::::
+:::
+
+::: {.tw-slide}
+::: {.tw-slide-title}
+`object 'Med_Inc' not found`
+:::
+
+:::: {.tw-cols}
+::: {.tw-see}
+[The code you ran]{.tw-label}
+
+```{r}
+#| label: brk-name-code
+#| eval: false
+ggplot(tracts,
+       aes(x = Med_Inc,
+           y = imperv)) +
+  geom_point()
+```
+
+[What R shows you]{.tw-label}
+
+::: {.tw-noplot}
+No plot
+:::
+
+```{r}
+#| label: brk-name
+#| echo: false
+#| error: true
+#| warning: false
+<<brk-name-code>>
+```
+:::
+
+::: {.tw-code-side}
+[The fix]{.tw-label}
+
+- The column name is misspelled, or has the wrong capitals. `names(tracts)`
+  lists the real ones
+
+```{.r data-mark="x = [med_inc]"}
+ggplot(tracts,
+       aes(x = med_inc,
+           y = imperv)) +
+  geom_point()
+```
+:::
+::::
+:::
+
+::: {.tw-slide}
+::: {.tw-slide-title}
+There's only one dot
+:::
+
+:::: {.tw-cols}
+::: {.tw-see}
+[The code you ran]{.tw-label}
+
+```{r}
+#| label: brk-quotes-code
+#| eval: false
+ggplot(tracts,
+       aes(x = "med_inc",
+           y = "imperv")) +
+  geom_point()
+```
+
+[What R shows you]{.tw-label}
+
+```{r}
+#| label: brk-quotes
+#| echo: false
+#| error: true
+#| warning: true
+#| fig-width: 3.4
+#| fig-height: 2.4
+#| fig-alt: "A plot with a single dot in the middle; the axis labels are the column names"
+<<brk-quotes-code>>
+```
+:::
+
+::: {.tw-code-side}
+[The fix]{.tw-label}
+
+- The column names are in **quotes**, so ggplot plots the two **words**
+  instead of the columns. This is a warning, not an error, so look at the plot
+
+```{.r data-mark="x = [med_inc];y = [imperv]"}
+ggplot(tracts,
+       aes(x = med_inc,
+           y = imperv)) +
+  geom_point()
+```
+:::
+::::
+:::
+
+::: {.tw-slide}
+::: {.tw-slide-title}
+The error is about `data`
+:::
+
+:::: {.tw-cols}
+::: {.tw-see}
+[The code you ran]{.tw-label}
+
+```{r}
+#| label: brk-data-code
+#| eval: false
+ggplot(tracts$imperv,
+       aes(x = imperv)) +
+  geom_histogram(bins = 20)
+```
+
+[What R shows you]{.tw-label}
+
+::: {.tw-noplot}
+No plot
+:::
+
+::: {data-mark="! [`data` must be a <data.frame>]"}
+```{r}
+#| label: brk-data
+#| echo: false
+#| error: true
+#| warning: false
+<<brk-data-code>>
+```
+:::
+:::
+
+::: {.tw-code-side}
+[The fix]{.tw-label}
+
+- **Read the highlighted part first.** The rest is detail
+- You never typed `fortify()`. `ggplot()` calls it for you, to turn your data
+  into a data frame. It couldn't do that with a vector
+- The first argument must be the **whole data frame**. `tracts$imperv` is one
+  column, taken out as a vector
+
+```{.r data-mark="ggplot([tracts]"}
+ggplot(tracts,
+       aes(x = imperv)) +
+  geom_histogram(bins = 20)
+```
+:::
+::::
+:::
+
+::: {.tw-slide}
+::: {.tw-slide-title}
+The Console shows `+` and nothing happens
+:::
+
+:::: {.tw-cols}
+::: {.tw-see}
+[What you see in the Console]{.tw-label}
+
+<!-- Typed, not run: knitr can't show a waiting Console. Gray = R's prompts. -->
+
+```{=html}
+<div class="tw-console"><pre><code><i>&gt; </i>ggplot(tracts,
+<i>+ </i>       aes(x = med_inc,
+<i>+ </i>           y = imperv) +
+<i>+ </i>  geom_point()
+<mark>+ </mark></code></pre></div>
+```
+
+- No plot and **no error**: nothing has run yet
+- The gray `>` and `+` are R's **prompts**, not your code. A last line with
+  only `+` means R is **waiting for the rest**
+:::
+
+::: {.tw-code-side}
+[The fix]{.tw-label}
+
+- A `)` or a quote is missing. Click in the Console and press **Esc**, then
+  add it. Here, `ggplot(` was never closed
+
+```{.r data-mark="imperv)[)]"}
+ggplot(tracts,
+       aes(x = med_inc,
+           y = imperv)) +
+  geom_point()
+```
+:::
+::::
+:::
+
+::::::
+
+```{=html}
+<script>
+// Turn #w-breaks into a carousel: show one slide at a time, with Previous and
+// Next buttons and the position. Left and right arrow keys work too, once a
+// button in the box has been clicked or tabbed to. It never moves by itself.
+(() => {
+  const box = document.getElementById("w-breaks");
+  const slides = [...box.querySelectorAll(".tw-slide")];
+  const nav = document.createElement("div");
+  nav.className = "tw-nav";
+  nav.innerHTML = '<button type="button" class="tw-btn">← Previous</button>' +
+    '<span role="status"></span><button type="button" class="tw-btn main">Next →</button>';
+  const [prev, next] = nav.querySelectorAll("button"), where = nav.querySelector("span");
+  // Highlight what changed in each fix, or the key part of an error. The code is already split into colored
+  // pieces, so wrap the matching part of every piece it touches.
+  box.querySelectorAll("[data-mark]").forEach(block => {
+    const code = block.querySelector("code");
+    block.dataset.mark.split(";").forEach(m => {
+      const [before, changed] = m.replace("]", "").split("[");
+      const from = code.textContent.indexOf(before + changed) + before.length, to = from + changed.length;
+      const walk = document.createTreeWalker(code, NodeFilter.SHOW_TEXT), pieces = [];
+      while (walk.nextNode()) pieces.push(walk.currentNode);
+      let at = 0;
+      pieces.forEach(p => {
+        const start = at, end = at += p.length;
+        if (end <= from || start >= to) return;
+        const range = document.createRange();
+        range.setStart(p, Math.max(from - start, 0));
+        range.setEnd(p, Math.min(to, end) - start);
+        range.surroundContents(document.createElement("mark"));
+      });
+    });
+  });
+  let now = 0;
+  const show = i => {
+    now = (i + slides.length) % slides.length;        // after the last comes the first
+    slides.forEach((s, j) => s.hidden = j !== now);
+    where.textContent = `${now + 1} of ${slides.length}`;
+  };
+  prev.onclick = () => show(now - 1);
+  next.onclick = () => show(now + 1);
+  box.addEventListener("keydown", e => {
+    if (e.key === "ArrowLeft") show(now - 1);
+    if (e.key === "ArrowRight") show(now + 1);
+  });
+  box.setAttribute("role", "group");
+  box.setAttribute("aria-label", "Six common ggplot problems, one at a time");
+  box.prepend(nav);
+  show(0);
+})();
+</script>
+```
+
+---
+
+## 4 Functions
+
+- Every verb, geom and check so far is a **function**
+- **Why the vocabulary?** You need it to read a help page, to ask for help, and
+  to tell an AI assistant exactly what to change
+- Being able to **say what a function call does** is most of what "explaining
+  your code" means in this course
+
+### Anatomy of a call
+
+- Every call has the same parts, so once you can name them here, you can read
+  any call:
+
+```{=html}
+<div class="widget">
+<div class="swipe-hint">Swipe the figure sideways to see all of it →</div>
+<svg viewBox="0 0 640 208" role="img" aria-label="The call avg = mean of x = tracts asthma, na.rm = TRUE, with its parts labeled" style="width:100%;max-width:760px;min-width:470px">
+  <!-- Each piece of code is stretched to 13.5 units per character
+       (textLength), so labels line up in any monospace font -->
+  <g font-family="'IBM Plex Mono', Consolas, monospace" font-size="22" fill="#33414d" lengthAdjust="spacingAndGlyphs">
+    <text x="22" y="112" textLength="40">avg</text>
+    <text x="76" y="112" textLength="27">&lt;-</text>
+    <text x="116" y="112" textLength="54" fill="#1f5f8b" font-weight="600">mean</text>
+    <text x="170" y="112" textLength="13">(</text>
+    <text x="184" y="112" textLength="13" fill="#a85f00" font-weight="600">x</text>
+    <text x="211" y="112" textLength="13">=</text>
+    <text x="238" y="112" textLength="175">tracts$asthma</text>
+    <text x="414" y="112" textLength="13">,</text>
+    <text x="440" y="112" textLength="67" fill="#a85f00" font-weight="600">na.rm</text>
+    <text x="521" y="112" textLength="13">=</text>
+    <text x="548" y="112" textLength="54">TRUE</text>
+    <text x="602" y="112" textLength="13">)</text>
+  </g>
+  <g stroke="#6c7a86" stroke-width="1.3" fill="none">
+    <path d="M42 122v26M143 92V66M190 122v26M325 92V66M473 122v26M575 92V66"/>
+    <path d="M118 90h50M238 90h174M440 120h66M548 90h54M184 120h13M22 120h40"/>
+  </g>
+  <g font-size="14.5" text-anchor="middle" fill="#33414d">
+    <text x="48" y="165">variable</text><text x="48" y="182">(stores output)</text>
+    <text x="143" y="40" fill="#1f5f8b" font-weight="600">function</text><text x="143" y="57">(the verb)</text>
+    <text x="196" y="165" fill="#a85f00" font-weight="600">argument</text><text x="196" y="182">required</text>
+    <text x="325" y="40">value for x</text><text x="325" y="57">(the input)</text>
+    <text x="473" y="165" fill="#a85f00" font-weight="600">argument</text><text x="473" y="182">optional: default is FALSE</text>
+    <text x="575" y="40">value for</text><text x="575" y="57">na.rm</text>
+  </g>
+</svg>
+</div>
+```
+
+| Term | Meaning |
+|---|---|
+| **Function** | A named set of steps: inputs in, one output back |
+| **Argument** | A **named input slot** that the function defines, like `na.rm` |
+| **Value** | What you put in the slot: `TRUE`, `5`, or a variable |
+| **Variable** (object) | Something **you** named and stored, like `tracts` |
+| **Default** | The value an argument gets if you say nothing |
+| **Required** | No usable default: you must supply it |
+| **Optional** | Has a default: supply it only to change it |
+| **Return value** | What comes back. Store it with `<-` or it's only printed |
+
+### Defaults make decisions for you
+
+- **Why care?** When you leave an argument out, R doesn't ask. It uses the
+  default, and that can **change your answer**
+- What is the average asthma rate? Two calls, two answers:
+
+```{r}
+mean(x = tracts$asthma)
+mean(x = tracts$asthma, na.rm = TRUE)
+```
+
+- Three tracts have no asthma estimate. By default `na.rm` is `FALSE`, so one
+  missing value makes the whole answer `NA`
+- That default announces itself. This one **doesn't**:
+
+```{r}
+# Tracts with above-median asthma
+tracts %>%
+  filter(asthma > median(asthma)) %>%
+  nrow()
+
+tracts %>%
+  filter(asthma > median(asthma, na.rm = TRUE)) %>%
+  nrow()
+```
+
+- Zero rows, **no error, no warning**: `median()` returned `NA`, and nothing is
+  greater than `NA`
+
+### Matching by name or by position
+
+- **Why it matters:** R has to work out which value goes in which slot. If it
+  guesses differently from you, you may get a **wrong answer and no error**
+- **By name**: `argument = value`. Any order works
+- **By position**: no names, so R fills the slots **in order**
+
+```{r}
+# By name
+round(x = 38.93651, digits = 1)
+
+# By position: x first, then digits
+round(38.93651, 1)
+
+# By name again, so the order doesn't matter
+round(digits = 1, x = 38.93651)
+```
+
+::: {.callout-tip icon="false"}
+## Predict
+
+- What is `mean(3, 7, 1)`?
+:::
+
+```{r}
+mean(3, 7, 1)
+```
+
+- **Not** 3.67. The first value filled `x`; 7 and 1 went into **other slots**.
+  R read it as `mean(x = 3, trim = 7, na.rm = 1)`
+- `x` is **one** argument, so give it **one** vector:
+
+```{r}
+mean(c(3, 7, 1))
+```
+
+### What `...` means
+
+- **Why it matters:** many functions list `...` ("dots") as an argument. It's a
+  slot that takes **any number of extra values**, and what happens to them
+  depends on the function
+- **Some use them all.** The help page for `sum()` shows
+  `sum(..., na.rm = FALSE)`, so every number you list gets added:
+
+```{r}
+sum(3, 7, 1)
+```
+
+- **Some pass them along** to another function. `read.csv()` hands its extras to
+  `read.table()`. You'll use this below
+- **The catch:** a misspelled argument can fall into the `...` and be **ignored
+  without an error**. Here `na.rm` is typed wrong:
+
+```{r}
+mean(tracts$asthma, na.mr = TRUE)
+```
+
+- The answer is `NA`, as if you'd never asked to remove the missing values
+
+### Good habits
+
+- These make your code easier to read and mistakes easier to spot:
+- **Name your arguments**, except the obvious first one or two:
+  `mean(tracts$pop, na.rm = TRUE)`, `ggplot(tracts, aes(...))`
+- Always name anything **optional**. `read.csv("x.csv", TRUE, ",")` runs, but
+  nobody can read it
+- Write out `TRUE` and `FALSE`, not `T` and `F`
+- Put long calls on **several lines**, one argument per line
+- Two places where `=` is **not** naming an argument:
+  - **`mutate(income_k = income / 1000)`**: the left side is a **new column**.
+    The same goes for `rename()`
+  - **`filter(county == "City")`**: a **question** (is it equal?), so two
+    equals signs
+
+### Getting help
+
+- **Why not just ask an AI?** You can, but it may describe another version or
+  make up an argument. The help page matches **the version you have installed**
+- **`?read.csv`** in the Console, or click on the function's name and press
+  **F1**
+- **Tab** inside the parentheses lists the arguments
+- Don't know the name? `??raster`, or search the web
+- Two packages can share a name. `?filter` asks which one you mean;
+  `dplyr::filter()` says which one to run
+
+### Reading a help page without reading all of it
+
+- Help pages are **reference manuals**, written for people who already know
+  the function. **You're supposed to skim**
+- This is the page for `read.csv()`, cut down:
+
+```{=html}
+<style>
+.helppage{font-size:.95rem}
+.helppage>div{display:grid;grid-template-columns:7.5rem minmax(0,1fr);gap:.2rem 1rem;padding:.5rem .6rem;border-left:5px solid #5b8c5a;margin-bottom:.45rem;background:#fff}
+.helppage>div.skip{border-left-color:#b9b2a0;background:transparent;color:#5c574d}
+.helppage .tag{font-weight:600}
+.helppage pre,.helppage pre code{white-space:pre-wrap;overflow-wrap:anywhere}
+.helppage pre{margin:.2rem 0;background:transparent;padding:0;border:0}
+@media (max-width:575.98px){.helppage>div{grid-template-columns:1fr}}
+</style>
+<div class="widget helppage">
+<div><span class="tag">1 · Read<br>Description</span><span>"Reads a file in table format and creates a data frame from it…"<br><b>Is this the right function?</b></span></div>
+<div class="skip"><span class="tag">Skip<br>Usage: the relatives</span><span><code>read.table()</code>, <code>read.csv2()</code>, <code>read.delim()</code>, <code>read.delim2()</code>. Several functions share one page. Find yours</span></div>
+<div><span class="tag">2 · Read<br>Usage: your function</span><span><pre><code>read.csv(<b>file</b>, header = TRUE,
+  sep = ",", quote = "\"",
+  dec = ".", fill = TRUE,
+  comment.char = "", ...)</code></pre><b>No <code>=</code> means required</b>: only <code>file</code>. Everything after an <code>=</code> is a default</span></div>
+<div><span class="tag">3 · Look up<br>Arguments</span><span><code>file</code>: "the name of the file which the data are to be read from…"<br><b>Only the ones you're using or wondering about.</b> There are more than 20 here</span></div>
+<div class="skip"><span class="tag">Skip<br>Details, Note, References</span><span>Memory use, file encodings, history. Come back if something goes wrong</span></div>
+<div><span class="tag">4 · Glance at<br>Value</span><span>What you get back: "A data frame…"</span></div>
+<div><span class="tag">5 · Run<br>Examples</span><span>At the very bottom, and often the most useful part. Copy one, run it, change it</span></div>
+</div>
+```
+
+- **"No `=` means required"** is a good first rule, with exceptions. In
+  `sample(x, size, replace = FALSE, prob = NULL)`, `size` has no default but
+  is optional: the Details say what happens without it
+- **`...`** at the end of `read.csv()`'s usage: extras are passed along to
+  `read.table()`, so `read.table()`'s arguments work too
+- Lines like `## S4 method for signature 'SpatRaster'` mean "the version for
+  **this kind of object**". Find the one that matches your data
+
+### Putting it to work
+
+- **The task:** load the table again with `GEOID` as text
+- **Why:** `GEOID` came in as a **number**, but it's an **ID**: we'll never add two
+  together, and a leading zero would be lost
+- The help page has an argument for that, `colClasses`. It isn't in
+  `read.csv()`'s usage line. It goes through the `...`
+
+```{r}
+class(tracts$GEOID)
+
+tracts_fixed <- read.csv(
+  "baltimore_tracts.csv",
+  colClasses = c(GEOID = "character")
+)
+class(tracts_fixed$GEOID)
+```
+
+- This matters again in Session 5, when we join tables by `GEOID`
+
+---
+
+## 5 Two data models: vector and raster
+
+- **Why it matters:** the model decides which **package and functions** you use,
+  and which **questions** you can ask
+- Here is the same place in both:
+
+```{r}
+#| label: two-models
+#| echo: false
+#| message: false
+#| warning: false
+#| results: hide
+#| fig-width: 8.5
+#| fig-height: 4.6
+#| fig-alt: "Baltimore City as census tract polygons on the left, and as a grid of impervious cover cells on the right"
+# Instructor figure from the course's local Baltimore data (not on the site);
+# freeze keeps the result. One place, two data models.
+library(sf)
+library(terra)
+data_dir <- "../../../data/asthma_pbl/"
+city <- st_read(paste0(data_dir, "asthma_pbl.gpkg"), "tracts_analysis", quiet = TRUE) %>%
+  filter(COUNTYFP == "510") %>%
+  st_transform(5070)
+imperv <- rast(paste0(data_dir, "nlcd_imperv_2021_baltimore_pair.tif"))
+imperv <- crop(imperv, city)
+# Bigger cells (300 m), so that you can see they're cells
+imperv <- aggregate(imperv, fact = 10, fun = "mean", na.rm = TRUE)
+imperv <- mask(imperv, city)
+par(mfrow = c(1, 2), mar = c(1, 1, 2.5, 1), bg = "transparent")
+plot(st_geometry(city), col = "#D3E1E8", border = "#1B557E", main = "")
+title("Vector: census tracts")
+plot(imperv, col = hcl.colors(50, "YlOrBr", rev = TRUE), axes = FALSE, legend = FALSE,
+     mar = c(1, 1, 2.5, 1))
+title("Raster: impervious cover")
+```
+
+|  | Vector | Raster |
+|---|---|---|
+| **The world is** | Separate **things** with edges | A **grid** covering everything |
+| **Made of** | Points, lines, polygons | Rows and columns of **cells** |
+| **Holds** | A **table**: one row per feature | **Values**: usually one per cell, per layer |
+| **Good for** | Tracts, roads, facilities | Elevation, temperature, land cover |
+| **Detail depends on** | How finely edges are drawn | **Cell size** (resolution) |
+| **In R** | `sf`: an `sf` object | `terra`: a `SpatRaster` |
+
+- An `sf` object **is a data frame** with a geometry column, so section 2's
+  verbs and section 3's plots work on it
+- Left out here: a raster can also hold **categories**, like land cover types
+
+### Same question, different function
+
+- **The task** is the same as with the csv in section 1: load it, then **check
+  it before you use it**
+- Spatial data has more to check. Is it in the **place** and **CRS** you expect?
+  How big are the cells?
+- The questions are the same for both models. Only the functions change:
+
+```r
+library(sf)      # vector
+library(terra)   # raster
+```
+
+| Question | Vector (`sf`) | Raster (`terra`) |
+|---|---|---|
+| Load it | `x <- st_read("file.gpkg")` | `ras <- rast("file.tif")` |
+| What kind of object? | `class(x)` | `class(ras)` |
+| Show me a summary | `x` | `ras` |
+| How big? | `nrow(x)` features | `nrow(ras)`, `ncol(ras)`, `ncell(ras)` |
+| What's in it? | `names(x)`, `head(x)` | `names(ras)`, `minmax(ras)` |
+| How detailed? | (no single number) | `res(ras)`: cell size, in the **CRS's units** |
+| Where is it? | `st_crs(x)`, `st_bbox(x)` | `crs(ras)`, `ext(ras)` |
+| Average value | `mean(x$column)` | `global(ras, fun = "mean")` |
+| Map it | `plot(st_geometry(x))` | `plot(ras)` |
+
+- **Type the object's name first.** The printout answers most of these at once
+- `st_geometry(x)` is **just the shapes**. Without it, `plot(x)` draws one map
+  per column
+- To stack layers, plot the raster, then add the vector with
+  **`plot(..., add = TRUE)`**
+
+---
+
+## 6 Activity: a first look at Luxembourg
+
+- **Why:** these are the first steps with any new spatial data, and this time
+  you do them yourself
+- Load one vector and one raster, get their properties, map them, and use
+  `dplyr` and `ggplot2` on spatial data
+- The files come with `terra`: nothing to download but the script
+- [Get the script from the Session 2 page](../../sessions/02_preliminaries/index.qmd#materials)
+
+---
+
+## 7 Check yourself
+
+::: {.callout-note collapse="true"}
+## 1. A table has 50 rows and 6 columns. What size comes out of `select(-notes)`, then `mutate(ratio = a / b)`, then `arrange(ratio)`?
+
+- **50 × 6**: `select()` drops one column, `mutate()` adds one, `arrange()`
+  only changes the order
+:::
+
+::: {.callout-note collapse="true"}
+## 2. `tracts %>% select(GEOID, pop) %>% filter(county == "City")` fails. Why, and what's the fix?
+
+- `select()` already dropped `county`, so `filter()` can't find it
+- Swap the two steps
+:::
+
+::: {.callout-note collapse="true"}
+## 3. In `round(tracts$imperv, digits = 0)`, name the function, the arguments, a variable, and anything optional.
+
+- Function: `round`
+- Arguments: `x` (matched by **position**) and `digits` (matched by **name**)
+- Variable: `tracts`; we hand over its `imperv` column
+- Optional: `digits`. Its default is already 0, so leaving it out changes
+  nothing
+:::
+
+::: {.callout-note collapse="true"}
+## 4. You write `geom_point(aes(color = "purple"))` and the points come out red, with a legend that says "purple". What happened?
+
+- Inside `aes()`, ggplot treats "purple" as **data**: a category with one
+  value, which gets the first default color
+- For a fixed color, move it **outside**: `geom_point(color = "purple")`
+:::
+
+::: {.callout-note collapse="true"}
+## 5. Vector or raster: hourly air temperature across Maryland, bus routes, building footprints, satellite greenness?
+
+- Temperature and greenness: **raster**. Every location has a value
+- Bus routes (lines) and buildings (polygons): **vector**. Separate things with
+  edges
+- Temperature measured at 30 weather **stations** would be vector points. The
+  model depends on how it was recorded
+:::
+
+## Further reading
+
+- *Geocomputation with R*, [Chapter 2: Geographic data in
+  R](https://r.geocompx.org/spatial-class)
+- *R for Data Science*, [Data
+  transformation](https://r4ds.hadley.nz/data-transform) (`dplyr`) and [Data
+  visualization](https://r4ds.hadley.nz/data-visualize) (`ggplot2`)
+- Posit's one-page [cheat sheets](https://posit.co/resources/cheatsheets/) for
+  `dplyr`, `ggplot2` and `sf`

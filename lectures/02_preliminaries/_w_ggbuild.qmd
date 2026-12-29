@@ -1,0 +1,167 @@
+<!-- ggplot2 build-up: pick a plot, then add one piece of code at a time and
+     see what each piece adds. Drawn to match ggplot2 4.0.1 (axis ranges,
+     histogram bins and box statistics were checked in R). Needs `buildCols`
+     (every tract; missing values arrive as non-numbers) from the hidden
+     ojs_define() chunk in index.qmd. -->
+
+```{ojs}
+//| echo: false
+{
+  const all = transpose(buildCols), isNum = v => typeof v === "number" && isFinite(v);
+  const rows = all.filter(d => isNum(d.asthma));               // 415 tracts
+  const both = rows.filter(d => isNum(d.pov_pct));             // 414 tracts
+
+  // ---- The three plots. Each step: its short name, the code it adds,
+  // what appears, and what the piece does. ----
+  const first = [
+    {name: "ggplot()", adds: "a blank panel", why: "ggplot() on its own starts an empty plot."},
+    {name: "data", adds: "nothing yet, the panel is still blank", why: "R now knows which table to use, but not which columns."}
+  ];
+  const light = {name: "theme", code: " +\n  theme_light()", adds: "a white background with gray lines", why: "A theme changes the look, never the data."};
+  const plots = [
+    {name: "Scatter plot", aes: "x = pov_pct, y = asthma", kind: "point", labels: ["Asthma rises with poverty", "People in poverty (%)", "Adults with asthma (%)"], steps: [
+      {name: "aes()", adds: "two axes, with their numbers and names", why: "aes() says which column goes on x and which on y. ggplot sets the axis ranges from the data."},
+      {name: "geom", code: " +\n  geom_point()", adds: "one dot per tract", why: "The geom is the shape that shows the data. Two numbers: use points."},
+      {name: "trend line", code: ' +\n  geom_smooth(method = "lm")', adds: "a straight trend line with a gray band", why: "A second geom goes on top of the first. The band shows the uncertainty in the line."}]},
+    {name: "Histogram", aes: "x = asthma", kind: "hist", labels: ["Most tracts are between 10% and 14%", "Adults with asthma (%)", "Number of tracts"], steps: [
+      {name: "aes()", adds: "an x axis only", why: "A histogram needs one number. There is no y yet, because we didn't give one."},
+      {name: "geom", code: " +\n  geom_histogram(binwidth = 0.5)", adds: "bars, and a y axis called count", why: "geom_histogram() cuts x into bins and counts the tracts in each. binwidth = 0.5 makes each bin half a percentage point wide."}]},
+    {name: "Boxplot", aes: "x = county, y = asthma", kind: "box", labels: ["Asthma is higher in the City", "City or County", "Adults with asthma (%)"], steps: [
+      {name: "aes()", adds: "two axes: groups on x, numbers on y", why: "County is text, so x gets one slot per group instead of a number line."},
+      {name: "geom", code: " +\n  geom_boxplot()", adds: "one box per group", why: "The thick line is the median. The box holds the middle half of the tracts. Dots are unusually far from the rest."}]}
+  ].map(p => {
+    const labs = {name: "labels", code: ` +\n  labs(\n    title = "${p.labels[0]}",\n    x = "${p.labels[1]}",\n    y = "${p.labels[2]}"\n  )`,
+      adds: "a title and readable axis names", why: "labs() replaces column names with words a reader understands."};
+    return {...p, steps: [...first, ...p.steps, labs, light]};
+  });
+  let plot = plots[0], step = -1;               // -1: no code yet, so no plot at all
+
+  // ---- The code so far, with the newest piece marked ----
+  function codeSoFar() {
+    if (step < 0) return html`<pre class="tw-code"><code># no code yet</code></pre>`;
+    const bit = (text, at) => at > step ? "" : at === step ? html`<mark>${text}</mark>` : text;
+    return html`<pre class="tw-code"><code>${bit("ggplot(", 0)}${bit("tracts", 1)}${bit(`,\n       aes(${plot.aes})`, 2)}${bit(")", 0)}${plot.steps.map((s, i) => s.code ? bit(s.code, i) : "")}</code></pre>`;
+  }
+
+  // ---- The plot so far ----
+  function picture() {
+    // Before ggplot() there is no plot, only an empty space of the same size
+    if (step < 0) return html`<svg viewBox="0 0 560 340" role="img" aria-label="No plot yet" style="width:100%;max-width:560px;display:block">
+      <text x="280" y="170" text-anchor="middle" font-size="16" fill="#6c7a86">No plot yet</text></svg>`;
+    const has = n => plot.steps.findIndex(s => s.name === n) <= step && plot.steps.some(s => s.name === n);
+    const isNew = n => plot.steps[step].name === n;
+    const axes = has("aes()"), geom = has("geom"), line = has("trend line"), labs = has("labels"), white = has("theme");
+    const {kind} = plot, W = 560, H = 340;
+    const hasY = axes && (kind !== "hist" || geom);
+    const L = hasY ? 58 : 14, R = W - 14, T = labs ? 40 : 12, B = axes ? H - 48 : H - 12;
+    const svg = d3.create("svg").attr("viewBox", [0, 0, W, H]).attr("role", "img")
+      .attr("aria-label", `${plot.name}, step ${step + 1}: ${plot.steps[step].adds}`)
+      .style("width", "100%").style("max-width", W + "px").style("display", "block").style("background", "#fff");
+    const layer = n => svg.append("g").attr("class", isNew(n) ? "tw-new" : null);
+    svg.append("rect").attr("class", isNew("theme") || step === 0 ? "tw-new" : null).attr("x", L).attr("y", T).attr("width", R - L).attr("height", B - T)
+      .attr("fill", white ? "#fff" : "#ebebeb").attr("stroke", white ? "#b3b3b3" : "none");
+    if (!axes) {
+      if (step === 0) svg.append("rect").attr("class", "ring").attr("x", L + 2).attr("y", T + 2).attr("width", R - L - 4).attr("height", B - T - 4)
+        .attr("fill", "none").attr("stroke", "#e08a1e").attr("stroke-width", 2.5).attr("stroke-dasharray", "7 4");
+      return svg.node();
+    }
+
+    // Straight line and its 95% band (needed before the y range is set)
+    const n = both.length, mx = d3.mean(both, d => d.pov_pct), my = d3.mean(both, d => d.asthma);
+    const sxx = d3.sum(both, d => (d.pov_pct - mx) ** 2), b = d3.sum(both, d => (d.pov_pct - mx) * (d.asthma - my)) / sxx;
+    const se = Math.sqrt(d3.sum(both, d => (d.asthma - my - b * (d.pov_pct - mx)) ** 2) / (n - 2));
+    const band = d3.range(0, 1.001, 0.02).map(t => t * d3.max(both, d => d.pov_pct))
+      .map(x => ({x, f: my + b * (x - mx), e: 1.966 * se * Math.sqrt(1 / n + (x - mx) ** 2 / sxx)}));
+    // Bins half a point wide, centered on whole and half percents
+    const bins = d3.range(8.25, 17.5, 0.5).map(a => ({a, n: rows.filter(d => d.asthma > a && d.asthma <= a + 0.5).length}));
+
+    // Axis ranges: the data plus 5% on each side, as ggplot2 does
+    const pad = (lo, hi) => [lo - 0.05 * (hi - lo), hi + 0.05 * (hi - lo)];
+    const [aMin, aMax] = d3.extent(rows, d => d.asthma);
+    const sx = kind === "box" ? d3.scalePoint(["City", "County"], [L, R]).padding(0.6)
+      : d3.scaleLinear(kind === "point" ? pad(0, d3.max(all.filter(d => isNum(d.pov_pct)), d => d.pov_pct)) : geom ? pad(8.25, 17.75) : pad(aMin, aMax), [L, R]);
+    const sy = d3.scaleLinear(kind === "hist" ? pad(0, d3.max(bins, d => d.n)) : pad(aMin, line ? band.at(-1).f + band.at(-1).e : aMax), [B, T]);
+    const xt = kind === "box" ? ["City", "County"] : kind === "point" ? [0, 25, 50, 75, 100] : [10, 12, 14, 16, 18];
+    const yt = kind === "hist" ? [0, 10, 20, 30, 40, 50] : line ? ["10.0", "12.5", "15.0", "17.5", "20.0"].filter(v => +v <= sy.domain()[1]) : [10, 12, 14, 16, 18];
+
+    const grid = white ? "#dedede" : "#fff";
+    const text = (g, x, y, s, size = 14, anchor = "middle", fill = "#4d4d4d") =>
+      g.append("text").attr("x", x).attr("y", y).attr("text-anchor", anchor).attr("font-size", size).attr("fill", fill).text(s);
+    const gx = layer("aes()"), gy = kind === "hist" ? layer("geom") : gx;
+    xt.forEach(v => { gx.append("line").attr("x1", sx(v)).attr("x2", sx(v)).attr("y1", T).attr("y2", B).attr("stroke", grid); text(gx, sx(v), B + 18, v); });
+    if (hasY) yt.forEach(v => { gy.append("line").attr("x1", L).attr("x2", R).attr("y1", sy(v)).attr("y2", sy(v)).attr("stroke", grid); text(gy, L - 6, sy(v) + 5, v, 14, "end"); });
+
+    // Axis names: column names until labs() replaces them
+    const names = labs ? layer("labels") : gx, [title, xName, yName] = plot.labels;
+    text(names, (L + R) / 2, H - 9, labs ? xName : kind === "point" ? "pov_pct" : kind === "hist" ? "asthma" : "county", 15, "middle", "#111");
+    if (hasY) (labs ? names : gy).append("text").attr("transform", `translate(17,${(T + B) / 2}) rotate(-90)`).attr("text-anchor", "middle")
+      .attr("font-size", 15).attr("fill", "#111").text(labs ? yName : kind === "hist" ? "count" : "asthma");
+    if (labs) text(names, L, 26, title, 18, "start", "#111");
+
+    // The geom
+    if (geom) {
+      const g = layer("geom");
+      if (kind === "point") both.forEach(d => g.append("circle").attr("cx", sx(d.pov_pct)).attr("cy", sy(d.asthma)).attr("r", 2.6).attr("fill", "#111"));
+      if (kind === "hist") bins.forEach(d => g.append("rect").attr("class", "bin").attr("data-n", d.n).attr("x", sx(d.a)).attr("width", sx(d.a + 0.5) - sx(d.a) + 0.3)
+        .attr("y", sy(d.n)).attr("height", sy(0) - sy(d.n)).attr("fill", "#595959"));
+      if (kind === "box") for (const c of ["City", "County"]) {
+        const v = rows.filter(d => d.county === c).map(d => d.asthma), [q1, q2, q3] = [0.25, 0.5, 0.75].map(p => d3.quantile(v, p));
+        const [lo, hi] = d3.extent(v.filter(a => a >= q1 - 1.5 * (q3 - q1) && a <= q3 + 1.5 * (q3 - q1)));
+        const w = sx.step() * 0.375, x = sx(c), seg = (x1, y1, x2, y2, sw) => g.append("line").attr("x1", x1).attr("x2", x2).attr("y1", sy(y1)).attr("y2", sy(y2)).attr("stroke", "#333").attr("stroke-width", sw);
+        seg(x, lo, x, q1, 1.4); seg(x, q3, x, hi, 1.4);
+        g.append("rect").attr("class", "box").attr("data-stats", [lo, q1, q2, q3, hi].map(a => +a.toFixed(2)).join()).attr("x", x - w).attr("width", 2 * w)
+          .attr("y", sy(q3)).attr("height", sy(q1) - sy(q3)).attr("fill", "#fff").attr("stroke", "#333").attr("stroke-width", 1.4);
+        seg(x - w, q2, x + w, q2, 3);
+        v.filter(a => a < lo || a > hi).forEach(a => g.append("circle").attr("class", "far").attr("cx", x).attr("cy", sy(a)).attr("r", 2.8).attr("fill", "#333"));
+      }
+    }
+    if (line) {
+      const g = layer("trend line");
+      g.append("path").attr("d", d3.area(d => sx(d.x), d => sy(d.f - d.e), d => sy(d.f + d.e))(band)).attr("fill", "#999").attr("fill-opacity", 0.4);
+      g.append("path").attr("class", "fit").attr("data-slope", b).attr("d", d3.line(d => sx(d.x), d => sy(d.f))(band)).attr("fill", "none").attr("stroke", "#3366FF").attr("stroke-width", 3);
+    }
+
+    // Dashed orange outline around whatever is new
+    const ring = (x, y, w, h) => svg.append("rect").attr("class", "ring").attr("x", x).attr("y", y).attr("width", w).attr("height", h)
+      .attr("fill", "none").attr("stroke", "#e08a1e").attr("stroke-width", 2.5).attr("stroke-dasharray", "7 4");
+    if (isNew("aes()")) { ring(L - 8, B + 3, R - L + 14, H - B - 5); if (hasY) ring(3, T - 4, L - 6, B - T + 5); }
+    if (isNew("geom") || isNew("trend line") || isNew("theme")) ring(L + 2, T + 2, R - L - 4, B - T - 4);
+    if (isNew("geom") && kind === "hist") ring(3, T - 4, L - 6, B - T + 5);
+    if (isNew("labels")) { ring(L - 5, 7, R - L + 8, 27); ring(L + 40, H - 26, R - L - 80, 24); if (hasY) ring(3, T + 10, 21, B - T - 20); }
+    return svg.node();
+  }
+
+  // ---- Controls ----
+  const chips = html`<div class="tw-small" style="margin:0 0 .7rem"></div>`, view = html`<div></div>`;
+  const back = html`<button type="button" class="tw-btn">← Back</button>`, next = html`<button type="button" class="tw-btn main"></button>`;
+  back.onclick = () => go(step - 1);
+  next.onclick = () => go(step === plot.steps.length - 1 ? -1 : step + 1);
+  function go(i) {
+    step = i;
+    const s = plot.steps[step], last = step === plot.steps.length - 1;
+    chips.replaceChildren(...plot.steps.map((d, j) => {
+      const c = html`<button type="button" aria-label="Go to step ${j + 1}, ${d.name}">${j + 1} ${d.name}</button>`;
+      if (j === step) { c.style.background = "#ffd98a"; c.setAttribute("aria-current", "step"); }
+      if (j > step) c.style.opacity = 0.65;
+      c.onclick = () => go(j);
+      return c;
+    }));
+    back.disabled = step < 0;
+    next.textContent = last ? "Start over" : `Next: add ${plot.steps[step + 1].name}`;
+    view.replaceChildren(codeSoFar(),
+      html`<div class="tw-ok" role="status" style="border-color:#e08a1e;min-height:4.6em">${s
+        ? html`<b style="color:#8a4b00">New in the plot:</b> ${s.adds}.<br>${s.why}`
+        : html`<b style="color:#8a4b00">Starting from nothing.</b><br>What will <code>ggplot()</code> draw by itself?`}</div>`,
+      picture());
+  }
+  const box = html`<div class="widget" id="w-ggbuild">
+    <div class="tw-do"><b>Do this:</b> pick a plot, then press <b>Next</b> to add one piece of code at a time. Before each press, guess what will appear.</div>
+    ${taskTabs("Choose a plot to build:", plots.map(p => p.name), i => { plot = plots[i]; go(-1); })}
+    ${chips}
+    <div class="tw-guess" style="margin-bottom:.7rem">${back}${next}</div>
+    ${view}
+  </div>`;
+  go(-1);
+  return box;
+}
+```
