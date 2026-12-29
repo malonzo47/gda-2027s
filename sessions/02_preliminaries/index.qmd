@@ -14,8 +14,8 @@ landing: true
 motif: datamodels
 week: 1
 reading-assigned: "Geocomputation with R, ch. 2"
-# The activity is a download, copied into the site as-is. It is generated from
-# the master in course_planning/session_02/ (which has the key).
+# The activity is a download, copied into the site as-is. Don't edit
+# activity02.R here: it is a generated file.
 resources:
   - activity02.R
 ---

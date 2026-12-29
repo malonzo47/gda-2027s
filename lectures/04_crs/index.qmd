@@ -34,6 +34,14 @@ sf::sf_proj_network(TRUE)
 
 # Wider printed output, so data frames don't wrap on the page
 options(width = 90)
+
+# This page is public. st_read() prints the full path of the file it reads, so
+# shorten any path into the local R library to "...\terra\ex\lux.shp"
+show_output <- knitr::knit_hooks$get("output")
+knitr::knit_hooks$set(output = function(x, options) {
+  x <- gsub("[A-Z]:[^`]*win-library[^`]*(?=.terra.ex)", "...", x, perl = TRUE)
+  show_output(x, options)
+})
 ```
 
 {{< include _ojs_helpers.qmd >}}
