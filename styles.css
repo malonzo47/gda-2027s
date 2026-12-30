@@ -201,3 +201,130 @@ div.cell-output pre {
   .lecture-list td { border: 0; padding: 0.2rem 0; }
   .lecture-list td:has(> .lecture-none), .lecture-list .lecture-none { display: none; }
 }
+
+/* ---- Grouping (added 2026-12-30) -------------------------------------------
+   These live here, not in gda.scss, so decks can use the cards too. */
+
+/* Card: one per item in a set of parallel items (levels, checks, questions).
+   ::: {.ex}  >  ::: {.ex-head}  then content, then optional ::: {.ex-row}
+   Small gaps inside a card, a big gap between cards. */
+.ex { border: 1px solid #8f8774; background: #f8f6ec; margin: 0 0 2.2rem; padding: 0 1rem .9rem; }
+.ex > p, .ex > div { margin-bottom: .6rem; }
+.ex > :last-child { margin-bottom: 0; }
+.ex-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 .7rem;
+  background: #33414d; color: #fff; margin: 0 -1rem .8rem !important; padding: .35rem 1rem; }
+.ex-head p { display: contents; }
+/* Number + title: a long title wraps beside its number, not under it */
+.ex-head:not(:has(.who)) { flex-wrap: nowrap; }
+.ex-head strong { font-size: 1.15rem; }
+.ex-head .who { margin-left: auto; font-size: .95rem; }
+/* !important: the theme's inline-code colors would win otherwise */
+.ex-head code { color: inherit !important; background: transparent !important; padding: 0; }
+/* Header colors, only when they carry a meaning the header also puts in words.
+   Ochre takes dark text, because white on yellow is too faint to read. */
+.ex-go   .ex-head { background: #46622a; }
+.ex-care .ex-head { background: #dbb155; color: #1f1d1a; }
+.ex-stop .ex-head { background: #9a3324; }
+/* A result belongs to its code: no gap, and a smaller size */
+.ex div.sourceCode { margin: 0; }
+.ex .cell-output pre { margin: 0; padding: .4rem .6rem; font-size: .8rem; }
+/* Labeled row: first paragraph is the label, second the text */
+.ex-row { display: grid; grid-template-columns: 7.2rem minmax(0, 1fr); gap: 0 .8rem;
+  border-top: 1px solid #cfc8b2; padding-top: .5rem; margin-bottom: .5rem !important; }
+.ex-row p { margin: 0; }
+.ex-row p:first-child { font-weight: 600; color: #7a4a1e; }
+
+/* The one line to remember on a page, set large. At most one or two a page. */
+.big-q { display: block; font-size: 1.35rem; font-weight: 600; line-height: 1.35;
+  border-left: 6px solid #9a3324; padding: .3rem .9rem; margin: 1rem 0 1.3rem; }
+
+/* Spacing on lecture pages only (not decks, home or session pages): clearly
+   more space above a heading than below it, so it groups with what follows */
+main.content:not(:has(.is-landing)):not(:has(.kind-home)) {
+  & h2 { margin-top: 3.2rem; }
+  & h3 { margin-top: 2.6rem; margin-bottom: .5rem; }
+  /* h4 replaces bold text used as a heading */
+  & h4 { font-size: 1.1rem; font-weight: 600; margin-top: 1.7rem; margin-bottom: .35rem; }
+  & hr + section > h2, & section:first-of-type > h2 { margin-top: 1.6rem; }
+  & .cell > div.sourceCode { margin-bottom: .2rem; }
+  /* No general .cell margin: widget controls and figures are separate cells,
+     and extra space would pull them apart */
+  & .ex .cell { margin-bottom: .6rem; }
+  /* Quotes were pale gray: hard to read, and easy to miss */
+  & blockquote { color: #1f1d1a; border-left: 3px solid #b88a5a; }
+}
+@media (max-width: 575.98px) {
+  .ex { padding: 0 .7rem .7rem; }
+  .ex-head { margin: 0 -.7rem .7rem !important; padding: .35rem .7rem; }
+  .ex-row { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* Cards, the big line and the lab/AI grid on slides (first used in Session 3).
+   Sizes are in em because deck type is larger than page type. */
+.reveal .ex { font-size: .78em; margin: .4rem 0 0; }
+.reveal .ex-head { font-size: 1.1em; }
+.reveal .ex-head strong, .reveal .ex-head .who { font-size: 1em; }
+.reveal .ex p { margin: 0 0 .4rem; line-height: 1.3; }
+/* Cards without code have room for bigger text */
+.reveal .ex:not(:has(pre)) { font-size: 1em; }
+.reveal .ex pre.sourceCode, .reveal .ex .cell-output pre { font-size: .76em; line-height: 1.3; }
+.reveal .ex .cell-output, .reveal .ex .cell-output pre { border: 0; box-shadow: none; width: auto; background: transparent; }
+.reveal .ex-row { grid-template-columns: 9rem minmax(0, 1fr); }
+.reveal .ex-row p { margin: 0; }
+.reveal .big-q { font-size: 1.25em; margin: 1rem 0; }
+/* Grid: cells on the left, the clicked cell's details on the right */
+.reveal #w-matrix { display: grid; grid-template-columns: minmax(0, 1fr) 17rem; gap: 0 1rem; align-content: start; }
+.reveal #w-matrix > * { grid-column: 1; }
+.reveal #w-matrix > :first-child, .reveal #w-matrix > .tw-do { grid-column: 1 / -1; }
+.reveal #w-matrix > .mx-detail { grid-column: 2; grid-row: 4 / span 3; margin: 0; align-self: start; }
+.reveal #w-matrix .mx button { min-height: 4.4rem; }
+.reveal #w-matrix .tw-do { margin-bottom: .4rem; }
+/* Quarto adds its own button class on slides, which hides these states */
+.reveal #w-matrix .mx button { font-family: inherit; font-size: 1em; font-weight: 400; color: #1f1d1a; border-color: #8f8774; }
+.reveal #w-matrix .mx button[aria-pressed="true"] { border-color: #1b557e; }
+.reveal #w-matrix .mx button.off { color: #5c574d; }
+.reveal #w-matrix .tw-tabs button { font-size: 1em; }
+.reveal #w-matrix .tw-tabs button[aria-pressed="true"] { background: #1b557e; color: #fff; }
+
+/* ---- Slide building blocks, shared by all decks (2026-12-30) ----
+   Here rather than in deck.scss because this file's name doesn't change when
+   it's edited, so other decks don't need re-rendering.
+   Colors: green = fine / yours, ochre = take care, red = don't,
+   blue = neutral. */
+/* Code inside a sentence: gray, so it stands off the tan paper */
+.reveal .slides :not(pre) > code { background: #dcdcd8; color: #1f1d1a; }
+/* Side-by-side tiles. First paragraph of each = its title */
+.reveal .tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .8rem; margin: .7rem 0; }
+.reveal .tiles.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.reveal .tile { background: #f8f6ec; border: 1px solid #8f8774; border-top: 10px solid #1b557e; padding: .5rem .9rem .6rem; font-size: .85em; }
+.reveal .tile.green { border-top-color: #46622a; }
+.reveal .tile.ochre { border-top-color: #dbb155; }
+.reveal .tile.red { border-top-color: #9a3324; }
+.reveal .tile p { margin: .15rem 0; line-height: 1.3; }
+.reveal .tile p:first-child { font-weight: 600; font-size: 1.15em; }
+.reveal .tile svg { display: block; height: 6.2rem; margin: .3rem 0; }
+/* Tiles with a letter or number badge: first paragraph = the badge */
+.reveal .badged .tile { border-top-width: 1px; border-top-color: #8f8774; border-left: 0; padding: 0 .8rem 0 0; display: grid; grid-template-columns: 3.2rem 1fr; gap: .8rem; align-items: center; min-height: 6.2rem; }
+.reveal .badged .tile p:first-child { align-self: stretch; margin: 0; display: grid; place-items: center; background: #1b557e; color: #fff; font-size: 1.4em; }
+/* Horizontal bars on one shared scale */
+.reveal .bars { display: grid; grid-template-columns: 15rem 1fr; gap: .5rem .9rem; align-items: center; margin: .8rem 0; font-size: .8em; }
+.reveal .bars .bl { text-align: right; line-height: 1.15; }
+.reveal .bars .bt { position: relative; height: 2.2rem; background: #e8e1cb; }
+.reveal .bars .bt span { position: absolute; top: 0; bottom: 0; }
+.reveal .bars .bt b { position: absolute; top: 50%; transform: translateY(-50%); white-space: nowrap; }
+.reveal .b-green { background: #46622a; }
+.reveal .b-ochre { background: #dbb155; }
+.reveal .b-red { background: #9a3324; }
+/* Colored number in a table */
+.reveal .chip { display: inline-block; min-width: 1.9em; text-align: center; font-weight: 600; color: #fff; }
+.reveal .chip.go { background: #46622a; }
+.reveal .chip.care { background: #dbb155; color: #1f1d1a; }
+.reveal .chip.stop { background: #9a3324; }
+/* A card with a figure or code under it: smaller card, bold lead-in line */
+.reveal .with-fig .ex { font-size: .78em; }
+.reveal .with-fig .lead { margin: .9rem 0 .3rem; font-size: .85em; font-weight: 600; }
+.reveal .with-fig .columns pre.sourceCode { font-size: .58em; line-height: 1.3; }
+/* Session 5 cardinality slide: drawing at the left, text at the right */
+.reveal .card-slide .tile { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0 1.1rem; align-content: start; }
+.reveal .card-slide .tile p:first-child { grid-column: 1 / -1; }
+.reveal .card-slide .tile svg { height: 6rem; }

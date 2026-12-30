@@ -57,10 +57,24 @@ sids_long <- bind_rows(
 
 ## Today
 
-- How an **sf object** differs from a **data frame**, and why its geometry
-  is **sticky**
-- Organize an sf table: **`filter()`, `select()`, `rename()`, `mutate()`**
-- **Joins**: keys, inner vs. left, and **cardinality**
+::::: {.tiles .three}
+::: {.tile}
+sf objects
+
+How an **sf object** differs from a **data frame**, and why its geometry is
+**sticky**
+:::
+::: {.tile}
+Organizing
+
+`filter()`, `select()`, `rename()`, `mutate()`
+:::
+::: {.tile}
+Joins
+
+Keys, inner vs. left, and **cardinality**
+:::
+:::::
 
 ::: {.reading-note}
 The full lecture is the reading.
@@ -150,15 +164,42 @@ dim(no_sids)
 ## Joins: combining tables by a key
 
 - **Join**: add the columns of one table to another by **matching rows**
-- **Key** (linking field): the column whose values must match in both
-  tables, e.g. `FIPS`
-  - Rows match by **value**, not by **position**
-- **`inner_join()`**: only rows whose key is in **both** tables
-- **`left_join()`**: **every row of the left** table; **NA** where the right
-  had no match
-- `right_join()`, `full_join()`: also keep unmatched **right** rows, which
-  have **no polygon** (EMPTY)
-- With sf: **sf object on the left**, then **left** or **inner**
+- **Key** (linking field): the column whose values must match in both tables,
+  e.g. `FIPS`. Rows match by **value**, not by **position**
+- **Blue rows are kept.** With sf: **sf object on the left**, then **left** or
+  **inner**
+
+<!-- Each drawing: key values in two small tables. Blue rows are kept -->
+::::: {.tiles .three}
+::: {.tile .green}
+`inner_join()`
+
+```{=html}
+<svg viewBox="0 0 160 108" role="img" aria-label="Keys 1, 2, 3 on the left and 2, 3, 4 on the right. Kept: 2 and 3" font-family="IBM Plex Mono, monospace" font-size="15"><text x="23" y="14" text-anchor="middle" fill="#1f1d1a">left</text><text x="133" y="14" text-anchor="middle" fill="#1f1d1a">right</text><rect x="0" y="22" width="46" height="24" fill="#dcdcd8" stroke="#f8f6ec" stroke-width="2"/><text x="23" y="39" text-anchor="middle" fill="#5c574d">1</text><rect x="0" y="50" width="46" height="24" fill="#1b557e" stroke="#f8f6ec" stroke-width="2"/><text x="23" y="67" text-anchor="middle" fill="#fff">2</text><rect x="0" y="78" width="46" height="24" fill="#1b557e" stroke="#f8f6ec" stroke-width="2"/><text x="23" y="95" text-anchor="middle" fill="#fff">3</text><rect x="110" y="22" width="46" height="24" fill="#1b557e" stroke="#f8f6ec" stroke-width="2"/><text x="133" y="39" text-anchor="middle" fill="#fff">2</text><rect x="110" y="50" width="46" height="24" fill="#1b557e" stroke="#f8f6ec" stroke-width="2"/><text x="133" y="67" text-anchor="middle" fill="#fff">3</text><rect x="110" y="78" width="46" height="24" fill="#dcdcd8" stroke="#f8f6ec" stroke-width="2"/><text x="133" y="95" text-anchor="middle" fill="#5c574d">4</text><line x1="48" y1="62" x2="108" y2="34" stroke="#1f1d1a" stroke-width="2"/><line x1="48" y1="90" x2="108" y2="62" stroke="#1f1d1a" stroke-width="2"/></svg>
+```
+
+Only rows whose key is in **both** tables
+:::
+::: {.tile .green}
+`left_join()`
+
+```{=html}
+<svg viewBox="0 0 160 108" role="img" aria-label="Same keys. Kept: 1, 2 and 3 from the left, with their matches" font-family="IBM Plex Mono, monospace" font-size="15"><text x="23" y="14" text-anchor="middle" fill="#1f1d1a">left</text><text x="133" y="14" text-anchor="middle" fill="#1f1d1a">right</text><rect x="0" y="22" width="46" height="24" fill="#1b557e" stroke="#f8f6ec" stroke-width="2"/><text x="23" y="39" text-anchor="middle" fill="#fff">1</text><rect x="0" y="50" width="46" height="24" fill="#1b557e" stroke="#f8f6ec" stroke-width="2"/><text x="23" y="67" text-anchor="middle" fill="#fff">2</text><rect x="0" y="78" width="46" height="24" fill="#1b557e" stroke="#f8f6ec" stroke-width="2"/><text x="23" y="95" text-anchor="middle" fill="#fff">3</text><rect x="110" y="22" width="46" height="24" fill="#1b557e" stroke="#f8f6ec" stroke-width="2"/><text x="133" y="39" text-anchor="middle" fill="#fff">2</text><rect x="110" y="50" width="46" height="24" fill="#1b557e" stroke="#f8f6ec" stroke-width="2"/><text x="133" y="67" text-anchor="middle" fill="#fff">3</text><rect x="110" y="78" width="46" height="24" fill="#dcdcd8" stroke="#f8f6ec" stroke-width="2"/><text x="133" y="95" text-anchor="middle" fill="#5c574d">4</text><line x1="48" y1="62" x2="108" y2="34" stroke="#1f1d1a" stroke-width="2"/><line x1="48" y1="90" x2="108" y2="62" stroke="#1f1d1a" stroke-width="2"/></svg>
+```
+
+**Every row of the left** table; **NA** where the right had no match
+:::
+::: {.tile .ochre}
+`right_join()`, `full_join()`
+
+```{=html}
+<svg viewBox="0 0 160 108" role="img" aria-label="Same keys, full join. Kept: every row of both tables" font-family="IBM Plex Mono, monospace" font-size="15"><text x="23" y="14" text-anchor="middle" fill="#1f1d1a">left</text><text x="133" y="14" text-anchor="middle" fill="#1f1d1a">right</text><rect x="0" y="22" width="46" height="24" fill="#1b557e" stroke="#f8f6ec" stroke-width="2"/><text x="23" y="39" text-anchor="middle" fill="#fff">1</text><rect x="0" y="50" width="46" height="24" fill="#1b557e" stroke="#f8f6ec" stroke-width="2"/><text x="23" y="67" text-anchor="middle" fill="#fff">2</text><rect x="0" y="78" width="46" height="24" fill="#1b557e" stroke="#f8f6ec" stroke-width="2"/><text x="23" y="95" text-anchor="middle" fill="#fff">3</text><rect x="110" y="22" width="46" height="24" fill="#1b557e" stroke="#f8f6ec" stroke-width="2"/><text x="133" y="39" text-anchor="middle" fill="#fff">2</text><rect x="110" y="50" width="46" height="24" fill="#1b557e" stroke="#f8f6ec" stroke-width="2"/><text x="133" y="67" text-anchor="middle" fill="#fff">3</text><rect x="110" y="78" width="46" height="24" fill="#1b557e" stroke="#f8f6ec" stroke-width="2"/><text x="133" y="95" text-anchor="middle" fill="#fff">4</text><line x1="48" y1="62" x2="108" y2="34" stroke="#1f1d1a" stroke-width="2"/><line x1="48" y1="90" x2="108" y2="62" stroke="#1f1d1a" stroke-width="2"/></svg>
+```
+
+Also keep unmatched **right** rows, which have **no polygon** (EMPTY).
+Drawn: full
+:::
+:::::
 
 ## Which join keeps which county? {.predict-slide}
 
@@ -233,15 +274,52 @@ ojs_define(lf3json = paste(readLines(lf_file), collapse = ""))
 }
 ```
 
-## Cardinality: how many matches per key?
+## Cardinality: how many matches per key? {.card-slide}
 
-- **One-to-one**: each key once on each side → rows out = rows in
-- **One-to-many**: a key repeats in the right table → **rows multiply**, and
-  each polygon **repeats**
-- **Many-to-one**: many left rows share one right row (tracts + a county
-  table, by county code) → rows out = rows in; this one is **normal**
-- **Many-to-many**: keys repeat on **both** sides → rows multiply
-- `dplyr` **warns only for many-to-many**; one-to-many is **silent**
+<!-- Each drawing: key values on the left and right; one line = one row out -->
+::::: {.tiles}
+::: {.tile .green}
+One-to-one
+
+```{=html}
+<svg viewBox="0 0 160 86" role="img" aria-label="Three keys, each matched once: three lines" font-family="IBM Plex Mono, monospace" font-size="15"><rect x="0" y="2" width="46" height="24" fill="#1b557e" stroke="#f8f6ec" stroke-width="2"/><text x="23" y="19" text-anchor="middle" fill="#fff">1</text><rect x="0" y="30" width="46" height="24" fill="#1b557e" stroke="#f8f6ec" stroke-width="2"/><text x="23" y="47" text-anchor="middle" fill="#fff">2</text><rect x="0" y="58" width="46" height="24" fill="#1b557e" stroke="#f8f6ec" stroke-width="2"/><text x="23" y="75" text-anchor="middle" fill="#fff">3</text><rect x="110" y="2" width="46" height="24" fill="#1b557e" stroke="#f8f6ec" stroke-width="2"/><text x="133" y="19" text-anchor="middle" fill="#fff">1</text><rect x="110" y="30" width="46" height="24" fill="#1b557e" stroke="#f8f6ec" stroke-width="2"/><text x="133" y="47" text-anchor="middle" fill="#fff">2</text><rect x="110" y="58" width="46" height="24" fill="#1b557e" stroke="#f8f6ec" stroke-width="2"/><text x="133" y="75" text-anchor="middle" fill="#fff">3</text><line x1="48" y1="14" x2="108" y2="14" stroke="#1f1d1a" stroke-width="2"/><line x1="48" y1="42" x2="108" y2="42" stroke="#1f1d1a" stroke-width="2"/><line x1="48" y1="70" x2="108" y2="70" stroke="#1f1d1a" stroke-width="2"/></svg>
+```
+
+Each key once on each side → **rows out = rows in**
+:::
+::: {.tile .ochre}
+One-to-many
+
+```{=html}
+<svg viewBox="0 0 160 86" role="img" aria-label="Key 1 repeats on the right: three lines from two left rows" font-family="IBM Plex Mono, monospace" font-size="15"><rect x="0" y="2" width="46" height="24" fill="#1b557e" stroke="#f8f6ec" stroke-width="2"/><text x="23" y="19" text-anchor="middle" fill="#fff">1</text><rect x="0" y="30" width="46" height="24" fill="#1b557e" stroke="#f8f6ec" stroke-width="2"/><text x="23" y="47" text-anchor="middle" fill="#fff">2</text><rect x="110" y="2" width="46" height="24" fill="#1b557e" stroke="#f8f6ec" stroke-width="2"/><text x="133" y="19" text-anchor="middle" fill="#fff">1</text><rect x="110" y="30" width="46" height="24" fill="#1b557e" stroke="#f8f6ec" stroke-width="2"/><text x="133" y="47" text-anchor="middle" fill="#fff">1</text><rect x="110" y="58" width="46" height="24" fill="#1b557e" stroke="#f8f6ec" stroke-width="2"/><text x="133" y="75" text-anchor="middle" fill="#fff">2</text><line x1="48" y1="14" x2="108" y2="14" stroke="#1f1d1a" stroke-width="2"/><line x1="48" y1="14" x2="108" y2="42" stroke="#1f1d1a" stroke-width="2"/><line x1="48" y1="42" x2="108" y2="70" stroke="#1f1d1a" stroke-width="2"/></svg>
+```
+
+A key repeats in the right table → **rows multiply**, and each polygon
+**repeats**
+:::
+::: {.tile .green}
+Many-to-one
+
+```{=html}
+<svg viewBox="0 0 160 86" role="img" aria-label="Key 1 repeats on the left: three lines from three left rows" font-family="IBM Plex Mono, monospace" font-size="15"><rect x="0" y="2" width="46" height="24" fill="#1b557e" stroke="#f8f6ec" stroke-width="2"/><text x="23" y="19" text-anchor="middle" fill="#fff">1</text><rect x="0" y="30" width="46" height="24" fill="#1b557e" stroke="#f8f6ec" stroke-width="2"/><text x="23" y="47" text-anchor="middle" fill="#fff">1</text><rect x="0" y="58" width="46" height="24" fill="#1b557e" stroke="#f8f6ec" stroke-width="2"/><text x="23" y="75" text-anchor="middle" fill="#fff">2</text><rect x="110" y="2" width="46" height="24" fill="#1b557e" stroke="#f8f6ec" stroke-width="2"/><text x="133" y="19" text-anchor="middle" fill="#fff">1</text><rect x="110" y="30" width="46" height="24" fill="#1b557e" stroke="#f8f6ec" stroke-width="2"/><text x="133" y="47" text-anchor="middle" fill="#fff">2</text><line x1="48" y1="14" x2="108" y2="14" stroke="#1f1d1a" stroke-width="2"/><line x1="48" y1="42" x2="108" y2="14" stroke="#1f1d1a" stroke-width="2"/><line x1="48" y1="70" x2="108" y2="42" stroke="#1f1d1a" stroke-width="2"/></svg>
+```
+
+Tracts + a county table, by county code → **rows out = rows in**. This one is
+**normal**
+:::
+::: {.tile .red}
+Many-to-many
+
+```{=html}
+<svg viewBox="0 0 160 86" role="img" aria-label="Key 1 repeats on both sides: five lines from three left rows" font-family="IBM Plex Mono, monospace" font-size="15"><rect x="0" y="2" width="46" height="24" fill="#1b557e" stroke="#f8f6ec" stroke-width="2"/><text x="23" y="19" text-anchor="middle" fill="#fff">1</text><rect x="0" y="30" width="46" height="24" fill="#1b557e" stroke="#f8f6ec" stroke-width="2"/><text x="23" y="47" text-anchor="middle" fill="#fff">1</text><rect x="0" y="58" width="46" height="24" fill="#1b557e" stroke="#f8f6ec" stroke-width="2"/><text x="23" y="75" text-anchor="middle" fill="#fff">2</text><rect x="110" y="2" width="46" height="24" fill="#1b557e" stroke="#f8f6ec" stroke-width="2"/><text x="133" y="19" text-anchor="middle" fill="#fff">1</text><rect x="110" y="30" width="46" height="24" fill="#1b557e" stroke="#f8f6ec" stroke-width="2"/><text x="133" y="47" text-anchor="middle" fill="#fff">1</text><rect x="110" y="58" width="46" height="24" fill="#1b557e" stroke="#f8f6ec" stroke-width="2"/><text x="133" y="75" text-anchor="middle" fill="#fff">2</text><line x1="48" y1="14" x2="108" y2="14" stroke="#1f1d1a" stroke-width="2"/><line x1="48" y1="14" x2="108" y2="42" stroke="#1f1d1a" stroke-width="2"/><line x1="48" y1="42" x2="108" y2="14" stroke="#1f1d1a" stroke-width="2"/><line x1="48" y1="42" x2="108" y2="42" stroke="#1f1d1a" stroke-width="2"/><line x1="48" y1="70" x2="108" y2="70" stroke="#1f1d1a" stroke-width="2"/></svg>
+```
+
+Keys repeat on **both** sides → **rows multiply**
+:::
+:::::
+
+- **Each line is a row out.** `dplyr` **warns only for many-to-many**;
+  one-to-many is **silent**
 
 ## How many rows come out? {.predict-slide}
 
@@ -326,9 +404,24 @@ class(flipped)
 
 ## Wrap-up
 
-- A join that runs is **not** a join that worked
-- Most problems **don't error**: they show up as **NAs** or **extra rows**,
-  so check `nrow()` before and after
+::: {.big-q}
+A join that runs is **not** a join that worked
+:::
+
+- Most problems **don't error**. They show up as:
+
+::::: {.tiles}
+::: {.tile .ochre}
+NAs
+
+Some keys found no match. Count them: `sum(is.na(x))`
+:::
+::: {.tile .ochre}
+Extra rows
+
+A key repeats in the right table. Check `nrow()` before and after
+:::
+:::::
 
 ::: {.reading-note}
 The reading (with the "In your code" checklist and linking-field rules):

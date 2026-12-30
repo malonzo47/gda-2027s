@@ -1,0 +1,21 @@
+<!-- Level 5 card, shared by index.qmd and slides.qmd -->
+
+::: {.ex .ex-stop}
+::: {.ex-head}
+**Level 5** [Write the whole script]{} [AI writes · Don't do this]{.who}
+:::
+
+You have a file and a question, and you hand over both.
+
+::: {.ex-row}
+You ask
+
+"Write a script that reads my file, cleans it, compares asthma in the City and County, and makes the figures."
+:::
+
+::: {.ex-row}
+You explain
+
+**Everything**, including what "cleans it" meant. By the time you can explain it all, you could have built it in steps
+:::
+:::

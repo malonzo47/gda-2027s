@@ -1,0 +1,1557 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.10.18">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>How will we use AI? – Geospatial Data Analysis</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+
+<script src="../../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../../site_libs/quarto-nav/headroom.min.js"></script>
+<script src="../../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../../">
+<script src="../../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../../site_libs/quarto-html/popper.min.js"></script>
+<script src="../../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-7cad1bf811a5bbb5926d3ac695355fe6.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="../../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../../site_libs/bootstrap/bootstrap-3c1530fa6a08127f26688815cf4eda57.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "navbar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "end",
+  "type": "overlay",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+<script type="module" src="../../site_libs/quarto-ojs/quarto-ojs-runtime.js"></script>
+<link href="../../site_libs/quarto-ojs/quarto-ojs.css" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Crimson+Pro:ital,wght@0,400;0,600;1,400;1,600&amp;family=Barlow+Semi+Condensed:wght@500;600&amp;family=IBM+Plex+Mono:wght@400;500&amp;display=swap">
+
+
+<link rel="stylesheet" href="../../styles.css">
+<link rel="stylesheet" href="../../motifs.css">
+<link rel="stylesheet" href="../../landing.css">
+</head>
+
+<body class="floating nav-fixed quarto-light">
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+    <nav class="navbar navbar-expand-lg " data-bs-theme="dark">
+      <div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a class="navbar-brand" href="../../index.html">
+    <span class="navbar-title">Geospatial Data Analysis</span>
+    </a>
+  </div>
+            <div id="quarto-search" class="" title="Search"></div>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" role="menu" aria-expanded="false" aria-label="Toggle navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+  <span class="navbar-toggler-icon"></span>
+</button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav navbar-nav-scroll me-auto">
+  <li class="nav-item">
+    <a class="nav-link" href="../../index.html"> 
+<span class="menu-text">Sessions</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../lectures.html"> 
+<span class="menu-text">All lectures</span></a>
+  </li>  
+</ul>
+          </div> <!-- /navcollapse -->
+            <div class="quarto-navbar-tools">
+</div>
+      </div> <!-- /container-fluid -->
+    </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation floating overflow-auto">
+    <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">On this page</h2>
+   
+  <ul>
+  <li><a href="#today" id="toc-today" class="nav-link active" data-scroll-target="#today">Today</a></li>
+  <li><a href="#finishing-or-learning" id="toc-finishing-or-learning" class="nav-link" data-scroll-target="#finishing-or-learning">1 Finishing or learning?</a></li>
+  <li><a href="#five-levels-of-asking" id="toc-five-levels-of-asking" class="nav-link" data-scroll-target="#five-levels-of-asking">2 Five levels of asking</a>
+  <ul class="collapse">
+  <li><a href="#one-task-five-ways-to-ask" id="toc-one-task-five-ways-to-ask" class="nav-link" data-scroll-target="#one-task-five-ways-to-ask">One task, five ways to ask</a></li>
+  <li><a href="#what-about-fix-my-code" id="toc-what-about-fix-my-code" class="nav-link" data-scroll-target="#what-about-fix-my-code">What about “fix my code”?</a></li>
+  <li><a href="#sort-these-requests" id="toc-sort-these-requests" class="nav-link" data-scroll-target="#sort-these-requests">Sort these requests</a></li>
+  </ul></li>
+  <li><a href="#choosing-your-spot" id="toc-choosing-your-spot" class="nav-link" data-scroll-target="#choosing-your-spot">3 Choosing your spot</a></li>
+  <li><a href="#a-starter-prompt" id="toc-a-starter-prompt" class="nav-link" data-scroll-target="#a-starter-prompt">4 A starter prompt</a>
+  <ul class="collapse">
+  <li><a href="#does-it-work" id="toc-does-it-work" class="nav-link" data-scroll-target="#does-it-work">Does it work?</a></li>
+  </ul></li>
+  <li><a href="#what-the-research-says" id="toc-what-the-research-says" class="nav-link" data-scroll-target="#what-the-research-says">5 What the research says</a></li>
+  <li><a href="#check-yourself" id="toc-check-yourself" class="nav-link" data-scroll-target="#check-yourself">6 Check yourself</a></li>
+  </ul>
+</nav>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar zindex-bottom">
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content">
+
+<!--
+  Title block for the design drafts (replaces Quarto's default partial).
+  Adds three things, all driven by front matter so lecture content is untouched:
+    - a collar line ("Sheet 5 of 28") when the page has `session:`
+    - the session motif SVG (inlined by _filters/motif.lua) when present
+    - a metadata rail (week, reading) on session landing pages
+  The wording of the collar comes from `collar-label`, set per draft profile.
+-->
+<header id="title-block-header" class="quarto-title-block default has-session">
+<div class="collar">
+  <span class="collar-course">Geospatial Data Analysis, Spring 2027</span>
+  <span class="collar-sheet">Sheet 3 of 28</span>
+</div>
+<div class="title-grid">
+<div class="quarto-title">
+<h1 class="title">How will we use AI?</h1>
+<p class="subtitle lead">Session 3 · Five levels of asking, and how to choose</p>
+</div>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<!-- Shared by the widgets, quiz and carousel on this page: colors (same palette as
+     Sessions 4 and 5) and the activity look (labeled buttons, a "Do this" card,
+     numbered parts, a check line). -->
+<style>
+.tw-pick { font-weight: 600; margin: 0 0 .3rem; }
+.tw-tabs { display: flex; flex-wrap: wrap; gap: .4rem; margin: 0 0 .6rem; }
+.tw-tabs button, .tw-btn, .tw-small button {
+  font: inherit; font-weight: 600; line-height: 1.3; padding: .35rem .8rem; cursor: pointer;
+  color: #1b557e; background: #fff; border: 2px solid #1b557e; border-radius: 0;
+}
+.tw-tabs button[aria-pressed="true"], .tw-btn.main { background: #1b557e; color: #fff; }
+.tw-btn:disabled { opacity: .35; cursor: default; }
+.tw-tabs button:focus-visible, .tw-btn:focus-visible, .tw-small button:focus-visible { outline: 3px solid #a85f00; outline-offset: 2px; }
+.tw-do { border-left: 6px solid #46622a; background: #dce4c4; padding: .5rem .8rem; margin: 0 0 .8rem; }
+.tw-part { font-weight: 600; margin: .9rem 0 .3rem; }
+.tw-part span { display: inline-block; min-width: 1.5em; text-align: center; margin-right: .4em; background: #33414d; color: #fff; }
+.tw-ok   { border-left: 6px solid #46622a; padding: .2rem .7rem; margin: .6rem 0; }
+.tw-no   { border-left: 6px solid #a85f00; padding: .2rem .7rem; margin: .6rem 0; }
+.tw-ok b { color: #3d5a22; } .tw-no b { color: #8a4b00; }
+.tw-err  { color: #b3303f; font-weight: 600; }
+.tw-table { overflow-x: auto; }
+.tw-table table { font-family: "IBM Plex Mono", Consolas, monospace; font-size: .85rem; margin: 0; width: auto; }
+.tw-table th, .tw-table td { padding: .12rem .7rem .12rem .2rem; }
+.tw-step { display: flex; flex-wrap: wrap; align-items: center; gap: .2rem .5rem; margin: .25rem 0; font-family: "IBM Plex Mono", Consolas, monospace; font-size: .88rem; }
+.tw-step label { font-weight: 600; min-width: 4em; }
+.tw-step select { font: inherit; max-width: 100%; padding: .25rem; border: 2px solid #1b557e; background: #fff; }
+.tw-guess { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
+.tw-guess input { font: inherit; width: 4.2em; padding: .25rem .4rem; border: 2px solid #1b557e; }
+.tw-small { display: flex; flex-wrap: wrap; gap: .35rem; margin-top: .4rem; }
+.tw-small button { padding: .15rem .55rem; font-size: .9rem; }
+.tw-log { font-size: .9rem; margin: .3rem 0 .6rem; padding-left: 1.3rem; }
+.widget pre.tw-code { margin: 0 0 .6rem; overflow-x: auto; font-size: .88rem; }
+.widget pre.tw-code mark { background: #ffd98a; color: inherit; padding: .05em 0; }
+/* Phones: all five table columns must fit (asthma is the last one), and
+   each %>% stays beside its dropdown */
+@media (max-width: 600px) {
+  /* !important: the site's own phone rules for tables would win otherwise */
+  .tw-table table { font-size: .74rem !important; }
+  .tw-table th, .tw-table td { font-size: inherit !important; padding: .12rem .45rem .12rem 0 !important; }
+  .tw-step { flex-wrap: nowrap; font-size: .76rem; }
+  .tw-step label { min-width: 0; white-space: nowrap; }
+  .tw-step select { flex: 1 1 0; min-width: 0; }
+  .tw-guess { gap: .35rem; }
+  .tw-guess input { width: 2.6em; }
+}
+/* Click-to-answer quiz */
+.tw-q { border-top: 1px solid #c9c2ad; padding: .8rem 0 .5rem; }
+.tw-q:first-of-type { border-top: 0; padding-top: .2rem; }
+.tw-q p { margin: 0 0 .45rem; font-weight: 600; }
+.tw-q p .n { color: #6c7a86; margin-right: .3em; }
+.tw-choices { display: grid; gap: .35rem; }
+.tw-choices button {
+  font: inherit; text-align: left; padding: .4rem .7rem; cursor: pointer; overflow-wrap: anywhere;
+  color: #33414d; background: #fff; border: 2px solid #1b557e; border-radius: 0;
+}
+.tw-choices button:hover { background: #eaf1f5; }
+.tw-choices button:focus-visible { outline: 3px solid #a85f00; outline-offset: 2px; }
+.tw-choices button.right { border-color: #46622a; background: #dce4c4; font-weight: 600; }
+.tw-choices button.wrong { border-color: #a85f00; background: #f8e8cf; }
+/* Carousel: one common ggplot problem per slide */
+.tw-nav { display: flex; align-items: center; gap: .7rem; margin-bottom: .8rem; }
+.tw-slide-title p, p.tw-slide-title { font-weight: 600; font-size: 1.1rem; margin: 0 0 .6rem; }
+.tw-label { font-weight: 600; color: #46622a; }
+.tw-label p { margin: 0 0 .2rem; }
+.tw-cols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 1.2rem; }
+.tw-carousel pre, .tw-carousel pre code { white-space: pre-wrap !important; overflow-wrap: anywhere; }
+.tw-carousel pre { font-size: .82rem; }
+/* Small enough that no code line wraps: a wrapped line would put its + at the
+   start of the next one, which is one of the mistakes shown */
+.tw-code-side pre, .tw-see pre.sourceCode { font-size: .75rem !important; padding-right: .3rem !important; }
+.tw-see pre.sourceCode code { font-size: inherit !important; }
+.tw-see div.sourceCode, .tw-see pre.sourceCode { margin-top: 0 !important; }
+.tw-carousel img { max-width: 100% !important; height: auto; }
+/* Plot first, then its warning or error */
+.tw-see .cell { display: flex; flex-direction: column; }
+.tw-see .cell-output-stderr, .tw-see .cell-output-error { order: 2; }
+.tw-noplot { border: 2px dashed #b9b2a0; color: #5c574d; text-align: center; padding: 1.6rem .5rem; margin-bottom: .7rem; }
+.tw-noplot p { margin: 0; }
+.tw-console pre { background: #fff; border: 1px solid #b9b2a0; padding: .5rem .5rem; font-size: .7rem; }
+.tw-console i { color: #767676; font-style: normal; }
+.tw-carousel mark { background: #ffd98a; color: inherit; padding: .1em .05em; }
+@media (max-width: 767.98px) { .tw-cols { grid-template-columns: minmax(0, 1fr); } }
+/* New pieces of a plot fade in. The resting state is fully visible, so
+   nothing depends on the animation running. */
+@media (prefers-reduced-motion: no-preference) {
+  .tw-new { animation: tw-in .7s ease; }
+  @keyframes tw-in { from { opacity: 0; } to { opacity: 1; } }
+}
+</style>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code hidden" id="cb1" data-startfrom="139" data-source-offset="0"><pre class="sourceCode js code-with-copy"><code class="sourceCode javascript" style="counter-reset: source-line 138;"><span id="cb1-139"><a href="#cb1-139" aria-hidden="true" tabindex="-1"></a>col <span class="op">=</span> ({<span class="dt">ink</span><span class="op">:</span> <span class="st">"#33414d"</span><span class="op">,</span> <span class="dt">muted</span><span class="op">:</span> <span class="st">"#6c7a86"</span><span class="op">,</span> <span class="dt">red</span><span class="op">:</span> <span class="st">"#b3303f"</span><span class="op">,</span> <span class="dt">blue</span><span class="op">:</span> <span class="st">"#1f5f8b"</span><span class="op">,</span> <span class="dt">orange</span><span class="op">:</span> <span class="st">"#a85f00"</span><span class="op">,</span> <span class="dt">green</span><span class="op">:</span> <span class="st">"#5b8c5a"</span>})</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display">
+<div id="ojs-cell-1" data-nodetype="declaration">
+
+</div>
+</div>
+</div>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code hidden" id="cb2" data-startfrom="0" data-source-offset="0"><pre class="sourceCode js code-with-copy"><code class="sourceCode javascript" style="counter-reset: source-line -1;"><span id="cb2-0"><a href="#cb2-0" aria-hidden="true" tabindex="-1"></a><span class="co">// A labeled row of buttons to choose from. onPick(i) runs when button i is</span></span>
+<span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="co">// chosen. The names aren't numbered: the parts inside each box are.</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="kw">function</span> <span class="fu">taskTabs</span>(label<span class="op">,</span> names<span class="op">,</span> onPick) {</span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>  <span class="kw">const</span> buttons <span class="op">=</span> names<span class="op">.</span><span class="fu">map</span>((n<span class="op">,</span> i) <span class="kw">=&gt;</span> <span class="fu">html</span><span class="vs">`&lt;button type="button" aria-pressed="</span><span class="sc">${</span>i <span class="op">===</span> <span class="dv">0</span><span class="sc">}</span><span class="vs">"&gt;</span><span class="sc">${</span>n<span class="sc">}</span><span class="vs">&lt;/button&gt;`</span>)<span class="op">;</span></span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>  buttons<span class="op">.</span><span class="fu">forEach</span>((b<span class="op">,</span> i) <span class="kw">=&gt;</span> b<span class="op">.</span><span class="at">onclick</span> <span class="op">=</span> () <span class="kw">=&gt;</span> {</span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>    buttons<span class="op">.</span><span class="fu">forEach</span>((o<span class="op">,</span> j) <span class="kw">=&gt;</span> o<span class="op">.</span><span class="fu">setAttribute</span>(<span class="st">"aria-pressed"</span><span class="op">,</span> i <span class="op">===</span> j))<span class="op">;</span></span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>    <span class="fu">onPick</span>(i)<span class="op">;</span></span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a>  })<span class="op">;</span></span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a>  <span class="cf">return</span> <span class="fu">html</span><span class="vs">`&lt;div class="tw-pick"&gt;</span><span class="sc">${</span>label<span class="sc">}</span><span class="vs">&lt;/div&gt;&lt;div class="tw-tabs" role="group" aria-label="</span><span class="sc">${</span>label<span class="sc">}</span><span class="vs">"&gt;</span><span class="sc">${</span>buttons<span class="sc">}</span><span class="vs">&lt;/div&gt;`</span><span class="op">;</span></span>
+<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a>}</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display">
+<div id="ojs-cell-2" data-nodetype="declaration">
+
+</div>
+</div>
+</div>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code hidden" id="cb3" data-startfrom="0" data-source-offset="0"><pre class="sourceCode js code-with-copy"><code class="sourceCode javascript" style="counter-reset: source-line -1;"><span id="cb3-0"><a href="#cb3-0" aria-hidden="true" tabindex="-1"></a><span class="co">// A click-to-answer quiz. `questions` is a list of {q, choices}; each choice is</span></span>
+<span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="co">// {a: answer text, ok: true for the right one, why: feedback}. Any choice can</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="co">// be clicked, in any order, so students can also read why the others are wrong.</span></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a><span class="kw">function</span> <span class="fu">warmupQuiz</span>(id<span class="op">,</span> questions) {</span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>  <span class="kw">const</span> done <span class="op">=</span> questions<span class="op">.</span><span class="fu">map</span>(() <span class="kw">=&gt;</span> <span class="kw">false</span>)<span class="op">;</span></span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>  <span class="kw">const</span> tally <span class="op">=</span> <span class="fu">html</span><span class="vs">`&lt;div role="status" style="font-weight:600"&gt;&lt;/div&gt;`</span><span class="op">;</span></span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a>  <span class="kw">const</span> count <span class="op">=</span> () <span class="kw">=&gt;</span> tally<span class="op">.</span><span class="at">textContent</span> <span class="op">=</span> <span class="vs">`</span><span class="sc">${</span>done<span class="op">.</span><span class="fu">filter</span>(d <span class="kw">=&gt;</span> d)<span class="op">.</span><span class="at">length</span><span class="sc">}</span><span class="vs"> of </span><span class="sc">${</span>questions<span class="op">.</span><span class="at">length</span><span class="sc">}</span><span class="vs"> answered correctly`</span><span class="op">;</span></span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a>  <span class="kw">const</span> cards <span class="op">=</span> questions<span class="op">.</span><span class="fu">map</span>(({q<span class="op">,</span> choices}<span class="op">,</span> i) <span class="kw">=&gt;</span> {</span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a>    <span class="kw">const</span> reply <span class="op">=</span> <span class="fu">html</span><span class="vs">`&lt;div role="status"&gt;&lt;/div&gt;`</span><span class="op">;</span></span>
+<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a>    <span class="kw">const</span> buttons <span class="op">=</span> choices<span class="op">.</span><span class="fu">map</span>(c <span class="kw">=&gt;</span> {</span>
+<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a>      <span class="kw">const</span> b <span class="op">=</span> <span class="fu">html</span><span class="vs">`&lt;button type="button"&gt;</span><span class="sc">${</span>c<span class="op">.</span><span class="at">a</span><span class="sc">}</span><span class="vs">&lt;/button&gt;`</span><span class="op">;</span></span>
+<span id="cb3-11"><a href="#cb3-11" aria-hidden="true" tabindex="-1"></a>      b<span class="op">.</span><span class="at">onclick</span> <span class="op">=</span> () <span class="kw">=&gt;</span> {</span>
+<span id="cb3-12"><a href="#cb3-12" aria-hidden="true" tabindex="-1"></a>        buttons<span class="op">.</span><span class="fu">forEach</span>(o <span class="kw">=&gt;</span> { <span class="cf">if</span> (<span class="op">!</span>o<span class="op">.</span><span class="at">classList</span><span class="op">.</span><span class="fu">contains</span>(<span class="st">"right"</span>)) o<span class="op">.</span><span class="at">className</span> <span class="op">=</span> <span class="st">""</span><span class="op">;</span> })<span class="op">;</span></span>
+<span id="cb3-13"><a href="#cb3-13" aria-hidden="true" tabindex="-1"></a>        b<span class="op">.</span><span class="at">className</span> <span class="op">=</span> c<span class="op">.</span><span class="at">ok</span> <span class="op">?</span> <span class="st">"right"</span> <span class="op">:</span> <span class="st">"wrong"</span><span class="op">;</span></span>
+<span id="cb3-14"><a href="#cb3-14" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> (c<span class="op">.</span><span class="at">ok</span>) done[i] <span class="op">=</span> <span class="kw">true</span><span class="op">;</span></span>
+<span id="cb3-15"><a href="#cb3-15" aria-hidden="true" tabindex="-1"></a>        reply<span class="op">.</span><span class="fu">replaceChildren</span>(<span class="fu">html</span><span class="vs">`&lt;div class="</span><span class="sc">${</span>c<span class="op">.</span><span class="at">ok</span> <span class="op">?</span> <span class="st">"tw-ok"</span> <span class="op">:</span> <span class="st">"tw-no"</span><span class="sc">}</span><span class="vs">"&gt;&lt;b&gt;</span><span class="sc">${</span>c<span class="op">.</span><span class="at">ok</span> <span class="op">?</span> <span class="st">"Correct."</span> <span class="op">:</span> <span class="st">"Not this one."</span><span class="sc">}</span><span class="vs">&lt;/b&gt; </span><span class="sc">${</span>c<span class="op">.</span><span class="at">why</span><span class="sc">}</span><span class="vs">&lt;/div&gt;`</span>)<span class="op">;</span></span>
+<span id="cb3-16"><a href="#cb3-16" aria-hidden="true" tabindex="-1"></a>        <span class="fu">count</span>()<span class="op">;</span></span>
+<span id="cb3-17"><a href="#cb3-17" aria-hidden="true" tabindex="-1"></a>      }<span class="op">;</span></span>
+<span id="cb3-18"><a href="#cb3-18" aria-hidden="true" tabindex="-1"></a>      <span class="cf">return</span> b<span class="op">;</span></span>
+<span id="cb3-19"><a href="#cb3-19" aria-hidden="true" tabindex="-1"></a>    })<span class="op">;</span></span>
+<span id="cb3-20"><a href="#cb3-20" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="fu">html</span><span class="vs">`&lt;div class="tw-q"&gt;&lt;p&gt;&lt;span class="n"&gt;</span><span class="sc">${</span>i <span class="op">+</span> <span class="dv">1</span><span class="sc">}</span><span class="vs">&lt;/span&gt;</span><span class="sc">${</span>q<span class="sc">}</span><span class="vs">&lt;/p&gt;&lt;div class="tw-choices"&gt;</span><span class="sc">${</span>buttons<span class="sc">}</span><span class="vs">&lt;/div&gt;</span><span class="sc">${</span>reply<span class="sc">}</span><span class="vs">&lt;/div&gt;`</span><span class="op">;</span></span>
+<span id="cb3-21"><a href="#cb3-21" aria-hidden="true" tabindex="-1"></a>  })<span class="op">;</span></span>
+<span id="cb3-22"><a href="#cb3-22" aria-hidden="true" tabindex="-1"></a>  <span class="fu">count</span>()<span class="op">;</span></span>
+<span id="cb3-23"><a href="#cb3-23" aria-hidden="true" tabindex="-1"></a>  <span class="cf">return</span> <span class="fu">html</span><span class="vs">`&lt;div class="widget" id="</span><span class="sc">${</span>id<span class="sc">}</span><span class="vs">"&gt;</span><span class="sc">${</span>cards<span class="sc">}${</span>tally<span class="sc">}</span><span class="vs">&lt;/div&gt;`</span><span class="op">;</span></span>
+<span id="cb3-24"><a href="#cb3-24" aria-hidden="true" tabindex="-1"></a>}</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display">
+<div id="ojs-cell-3" data-nodetype="declaration">
+
+</div>
+</div>
+</div>
+<style>
+/* Phones: the research table must fit without sideways scrolling, because
+   its last column (the caveats) is the part that would be cut off */
+@media (max-width: 767.98px) {
+  .evidence table { display: table; table-layout: fixed; width: 100%; font-size: .8rem; }
+  .evidence th, .evidence td { padding: .4rem .3rem; overflow-wrap: break-word; }
+}
+</style>
+<section id="today" class="level2">
+<h2 class="anchored" data-anchor-id="today">Today</h2>
+<ul>
+<li>See what research says about AI and <strong>learning to code</strong></li>
+<li>Name how much you’re asking for, on a scale of <strong>five levels</strong></li>
+<li>Choose how much help you want, from the <strong>lab</strong> and from the <strong>AI</strong></li>
+<li>Get a <strong>starter prompt</strong> that keeps the AI at the level you asked for</li>
+</ul>
+<hr>
+</section>
+<section id="finishing-or-learning" class="level2">
+<h2 class="anchored" data-anchor-id="finishing-or-learning">1 Finishing or learning?</h2>
+<ul>
+<li>AI assistants are <strong>allowed</strong> in this course, and you’ll probably use them at work</li>
+<li><strong>The problem:</strong> AI can help you finish a task without learning how to do it, and from the inside those can feel the same</li>
+</ul>
+<div class="callout callout-style-default callout-tip no-icon callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Predict
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<ul>
+<li>52 programmers learned a coding library that was new to them. Some could use AI, some couldn’t. Then everyone took a quiz, <strong>without AI</strong></li>
+<li>Who scored higher, and by how much?</li>
+</ul>
+</div>
+</div>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-2-contents" aria-controls="callout-2" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>See the result
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-2" class="callout-2-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th></th>
+<th>Average quiz score</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Learned <strong>with</strong> AI</td>
+<td><strong>50%</strong></td>
+</tr>
+<tr class="even">
+<td>Learned <strong>without</strong> AI</td>
+<td><strong>67%</strong></td>
+</tr>
+</tbody>
+</table>
+<p><a href="https://arxiv.org/abs/2601.20245">Shen &amp; Tamkin (2026)</a></p>
+</div>
+</div>
+</div>
+<ul>
+<li><strong>How</strong> people used AI seemed to matter as much as whether they used it:</li>
+</ul>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>What they did with AI</th>
+<th>Quiz scores</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Asked conceptual questions, or generated code and then worked to understand it</td>
+<td>65–86%</td>
+</tr>
+<tr class="even">
+<td>Handed over the writing, or had AI debug again and again</td>
+<td>24–39%</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>Note on that second table:</strong> the groups were tiny, and people chose their own approach, so it can’t show that the approach <em>caused</em> the score</li>
+<li>The study is also a preprint, from a research program run by Anthropic, a company that sells an AI assistant</li>
+<li><a href="#what-the-research-says">Section 5</a> has more studies, and what each one can’t tell you</li>
+</ul>
+<hr>
+</section>
+<section id="five-levels-of-asking" class="level2">
+<h2 class="anchored" data-anchor-id="five-levels-of-asking">2 Five levels of asking</h2>
+<ul>
+<li><strong>Why a scale?</strong> “Use AI responsibly” doesn’t tell you what to do. A level describes <strong>one request</strong>: how much are you asking the AI to do?</li>
+</ul>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>Level</th>
+<th>You ask the AI to…</th>
+<th></th>
+<th>In this course</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>1</strong></td>
+<td>Explain an error</td>
+<td>AI explains</td>
+<td>From today</td>
+</tr>
+<tr class="even">
+<td><strong>2</strong></td>
+<td>Explain code</td>
+<td>AI explains</td>
+<td>From today</td>
+</tr>
+<tr class="odd">
+<td><strong>3</strong></td>
+<td>Write a line, or one function call</td>
+<td>AI writes</td>
+<td>From today</td>
+</tr>
+<tr class="even">
+<td><strong>4</strong></td>
+<td>Write a chunk</td>
+<td>AI writes</td>
+<td>Later</td>
+</tr>
+<tr class="odd">
+<td><strong>5</strong></td>
+<td>Write the whole script</td>
+<td>AI writes</td>
+<td>Don’t do this</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>The big step is from 2 to 3.</strong> Below it, the code is yours. Above it, some of the code isn’t, and you still have to explain it</li>
+<li>One question works at every level:</li>
+</ul>
+<p><span class="big-q">How much code did I not write that I now have to explain?</span></p>
+<ul>
+<li>This scale is <strong>ours</strong>. It fits the research, but no study we found has tested it. Tell us where it doesn’t work</li>
+</ul>
+<section id="one-task-five-ways-to-ask" class="level3">
+<h3 class="anchored" data-anchor-id="one-task-five-ways-to-ask">One task, five ways to ask</h3>
+<ul>
+<li><strong>The task:</strong> compare average asthma rates in Baltimore City and Baltimore County, using the tracts table from Session 2</li>
+</ul>
+<!-- One file per card, shared with the deck -->
+<!-- Level 1 card, shared by index.qmd and slides.qmd -->
+<div class="ex ex-go">
+<div class="ex-head">
+<p><strong>Level 1</strong> <span>Explain an error</span> <span class="who">AI explains</span></p>
+</div>
+<p>You wrote this, and it failed:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>tracts <span class="sc">%&gt;%</span></span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(county) <span class="sc">%&gt;%</span></span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarize</span>(<span class="at">mean_asthma =</span> <span class="fu">mean</span>(Asthma))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-error">
+<pre><code>Error in `summarize()`:
+ℹ In argument: `mean_asthma = mean(Asthma)`.
+ℹ In group 1: `county = "City"`.
+Caused by error in `mean()`:
+! object 'Asthma' not found</code></pre>
+</div>
+</div>
+<div class="ex-row">
+<p>You ask</p>
+<p>“What does this error mean? Don’t fix it for me.”</p>
+</div>
+<div class="ex-row">
+<p>You explain</p>
+<p><strong>Nothing new.</strong> You learn that R cares about capital letters, and you make the fix</p>
+</div>
+</div>
+<!-- Level 2 card, shared by index.qmd and slides.qmd -->
+<div class="ex ex-go">
+<div class="ex-head">
+<p><strong>Level 2</strong> <span>Explain code</span> <span class="who">AI explains</span></p>
+</div>
+<p>You’re not sure what one line in that code does.</p>
+<div class="ex-row">
+<p>You ask</p>
+<p>“What does <code>group_by(county)</code> change about the line after it?”</p>
+</div>
+<div class="ex-row">
+<p>You explain</p>
+<p><strong>Nothing new.</strong> The code was already there</p>
+</div>
+</div>
+<!-- Level 3 card, shared by index.qmd and slides.qmd -->
+<div class="ex ex-care">
+<div class="ex-head">
+<p><strong>Level 3</strong> <span>Write a line</span> <span class="who">AI writes</span></p>
+</div>
+<p>You fixed the capital letter, and now both averages are <code>NA</code>.</p>
+<div class="ex-row">
+<p>You ask</p>
+<p>“How do I make <code>mean(asthma)</code> ignore missing values?”</p>
+</div>
+<p>You get back <code>na.rm = TRUE</code>, and add it:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb6"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>tracts <span class="sc">%&gt;%</span></span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(county) <span class="sc">%&gt;%</span></span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarize</span>(</span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a>    <span class="at">mean_asthma =</span> <span class="fu">mean</span>(asthma, <span class="at">na.rm =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a>  )</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code># A tibble: 2 × 2
+  county mean_asthma
+  &lt;chr&gt;        &lt;dbl&gt;
+1 City          13.0
+2 County        11.1</code></pre>
+</div>
+</div>
+<div class="ex-row">
+<p>You explain</p>
+<p><strong>One argument.</strong> Is it OK to drop those tracts? How many are there?</p>
+</div>
+</div>
+<!-- Level 4 card, shared by index.qmd and slides.qmd -->
+<div class="ex ex-care">
+<div class="ex-head">
+<p><strong>Level 4</strong> <span>Write a chunk</span> <span class="who">AI writes</span></p>
+</div>
+<p>You want the averages and a figure, and you haven’t written anything yet.</p>
+<div class="ex-row">
+<p>You ask</p>
+<p>“Using <code>tracts</code>, write dplyr code for the mean asthma rate in each county, and a bar chart of the result.”</p>
+</div>
+<div class="ex-row">
+<p>You explain</p>
+<p><strong>Every line</strong>, and choices you didn’t make. Did it drop the missing values? Did it tell you?</p>
+</div>
+</div>
+<!-- Level 5 card, shared by index.qmd and slides.qmd -->
+<div class="ex ex-stop">
+<div class="ex-head">
+<p><strong>Level 5</strong> <span>Write the whole script</span> <span class="who">AI writes · Don’t do this</span></p>
+</div>
+<p>You have a file and a question, and you hand over both.</p>
+<div class="ex-row">
+<p>You ask</p>
+<p>“Write a script that reads my file, cleans it, compares asthma in the City and County, and makes the figures.”</p>
+</div>
+<div class="ex-row">
+<p>You explain</p>
+<p><strong>Everything</strong>, including what “cleans it” meant. By the time you can explain it all, you could have built it in steps</p>
+</div>
+</div>
+</section>
+<section id="what-about-fix-my-code" class="level3">
+<h3 class="anchored" data-anchor-id="what-about-fix-my-code">What about “fix my code”?</h3>
+<ul>
+<li><strong>A fix counts at the level of the code you get back.</strong> A corrected line is Level 3. A rewritten chunk is Level 4</li>
+<li>So “fix this” can take you from Level 1 to Level 4 without your noticing. <strong>“Explain this error”</strong> keeps you at Level 1</li>
+</ul>
+</section>
+<section id="sort-these-requests" class="level3">
+<h3 class="anchored" data-anchor-id="sort-these-requests">Sort these requests</h3>
+<ul>
+<li>What level is each one? Some are easy, and some are worth arguing about</li>
+</ul>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code hidden" id="cb8" data-startfrom="0" data-source-offset="0"><pre class="sourceCode js code-with-copy"><code class="sourceCode javascript" style="counter-reset: source-line -1;"><span id="cb8-0"><a href="#cb8-0" aria-hidden="true" tabindex="-1"></a><span class="co">// Requests avoid Lab 1's data and steps on purpose.</span></span>
+<span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="fu">warmupQuiz</span>(<span class="st">"quiz-levels"</span><span class="op">,</span> [</span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>  {<span class="dt">q</span><span class="op">:</span> <span class="fu">html</span><span class="vs">`"What does &lt;code&gt;object 'income' not found&lt;/code&gt; mean?"`</span><span class="op">,</span></span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a>   <span class="dt">choices</span><span class="op">:</span> [</span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a>     {<span class="dt">a</span><span class="op">:</span> <span class="st">"Level 1"</span><span class="op">,</span> <span class="dt">ok</span><span class="op">:</span> <span class="kw">true</span><span class="op">,</span> <span class="dt">why</span><span class="op">:</span> <span class="fu">html</span><span class="vs">`The AI explains the error, and you make the fix.`</span>}<span class="op">,</span></span>
+<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a>     {<span class="dt">a</span><span class="op">:</span> <span class="st">"Level 3"</span><span class="op">,</span> <span class="dt">why</span><span class="op">:</span> <span class="fu">html</span><span class="vs">`It would be Level 3 if you asked for the corrected line. This only asks what the message means.`</span>}]}<span class="op">,</span></span>
+<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a>  {<span class="dt">q</span><span class="op">:</span> <span class="fu">html</span><span class="vs">`"Here's my script. It doesn't work. Fix it."`</span><span class="op">,</span></span>
+<span id="cb8-7"><a href="#cb8-7" aria-hidden="true" tabindex="-1"></a>   <span class="dt">choices</span><span class="op">:</span> [</span>
+<span id="cb8-8"><a href="#cb8-8" aria-hidden="true" tabindex="-1"></a>     {<span class="dt">a</span><span class="op">:</span> <span class="st">"Level 1, because it's about an error"</span><span class="op">,</span> <span class="dt">why</span><span class="op">:</span> <span class="fu">html</span><span class="vs">`It starts with an error, but it asks for &lt;b&gt;code&lt;/b&gt;, not an explanation.`</span>}<span class="op">,</span></span>
+<span id="cb8-9"><a href="#cb8-9" aria-hidden="true" tabindex="-1"></a>     {<span class="dt">a</span><span class="op">:</span> <span class="st">"Level 3"</span><span class="op">,</span> <span class="dt">why</span><span class="op">:</span> <span class="fu">html</span><span class="vs">`Only if one line comes back. Nothing in this request limits it to that.`</span>}<span class="op">,</span></span>
+<span id="cb8-10"><a href="#cb8-10" aria-hidden="true" tabindex="-1"></a>     {<span class="dt">a</span><span class="op">:</span> <span class="st">"It depends on what comes back"</span><span class="op">,</span> <span class="dt">ok</span><span class="op">:</span> <span class="kw">true</span><span class="op">,</span> <span class="dt">why</span><span class="op">:</span> <span class="fu">html</span><span class="vs">`One corrected line is Level 3. A rewritten script is &lt;b&gt;Level 5&lt;/b&gt;. If you can't tell the level from your request, the AI is choosing it for you.`</span>}]}<span class="op">,</span></span>
+<span id="cb8-11"><a href="#cb8-11" aria-hidden="true" tabindex="-1"></a>  {<span class="dt">q</span><span class="op">:</span> <span class="fu">html</span><span class="vs">`"What's the argument that puts a &lt;code&gt;geom_histogram()&lt;/code&gt; into 20 bins?"`</span><span class="op">,</span></span>
+<span id="cb8-12"><a href="#cb8-12" aria-hidden="true" tabindex="-1"></a>   <span class="dt">choices</span><span class="op">:</span> [</span>
+<span id="cb8-13"><a href="#cb8-13" aria-hidden="true" tabindex="-1"></a>     {<span class="dt">a</span><span class="op">:</span> <span class="st">"Level 2"</span><span class="op">,</span> <span class="dt">why</span><span class="op">:</span> <span class="fu">html</span><span class="vs">`Close: it's a question about a function. But the answer is code you'll paste in, &lt;code&gt;bins = 20&lt;/code&gt;.`</span>}<span class="op">,</span></span>
+<span id="cb8-14"><a href="#cb8-14" aria-hidden="true" tabindex="-1"></a>     {<span class="dt">a</span><span class="op">:</span> <span class="st">"Level 3"</span><span class="op">,</span> <span class="dt">ok</span><span class="op">:</span> <span class="kw">true</span><span class="op">,</span> <span class="dt">why</span><span class="op">:</span> <span class="fu">html</span><span class="vs">`You get part of one function call. You chose the plot, the function and the number of bins.`</span>}<span class="op">,</span></span>
+<span id="cb8-15"><a href="#cb8-15" aria-hidden="true" tabindex="-1"></a>     {<span class="dt">a</span><span class="op">:</span> <span class="st">"Level 4"</span><span class="op">,</span> <span class="dt">why</span><span class="op">:</span> <span class="fu">html</span><span class="vs">`A chunk is several lines that work together. This is one argument.`</span>}]}<span class="op">,</span></span>
+<span id="cb8-16"><a href="#cb8-16" aria-hidden="true" tabindex="-1"></a>  {<span class="dt">q</span><span class="op">:</span> <span class="fu">html</span><span class="vs">`"Explain this 40-line script, one line at a time."`</span><span class="op">,</span></span>
+<span id="cb8-17"><a href="#cb8-17" aria-hidden="true" tabindex="-1"></a>   <span class="dt">choices</span><span class="op">:</span> [</span>
+<span id="cb8-18"><a href="#cb8-18" aria-hidden="true" tabindex="-1"></a>     {<span class="dt">a</span><span class="op">:</span> <span class="st">"Level 2, whoever wrote the script"</span><span class="op">,</span> <span class="dt">ok</span><span class="op">:</span> <span class="kw">true</span><span class="op">,</span> <span class="dt">why</span><span class="op">:</span> <span class="fu">html</span><span class="vs">`The request is Level 2, even though the script is long. But if an AI wrote the script, &lt;b&gt;that earlier request&lt;/b&gt; was Level 4 or 5, and you still have to explain the code.`</span>}<span class="op">,</span></span>
+<span id="cb8-19"><a href="#cb8-19" aria-hidden="true" tabindex="-1"></a>     {<span class="dt">a</span><span class="op">:</span> <span class="st">"Level 5, because it's a whole script"</span><span class="op">,</span> <span class="dt">why</span><span class="op">:</span> <span class="fu">html</span><span class="vs">`The level is about what the AI &lt;b&gt;writes&lt;/b&gt;. Here it explains code that already exists.`</span>}]}<span class="op">,</span></span>
+<span id="cb8-20"><a href="#cb8-20" aria-hidden="true" tabindex="-1"></a>  {<span class="dt">q</span><span class="op">:</span> <span class="fu">html</span><span class="vs">`"What steps would I need to compare tree cover in rich and poor neighborhoods? No code."`</span><span class="op">,</span></span>
+<span id="cb8-21"><a href="#cb8-21" aria-hidden="true" tabindex="-1"></a>   <span class="dt">choices</span><span class="op">:</span> [</span>
+<span id="cb8-22"><a href="#cb8-22" aria-hidden="true" tabindex="-1"></a>     {<span class="dt">a</span><span class="op">:</span> <span class="st">"Level 2"</span><span class="op">,</span> <span class="dt">why</span><span class="op">:</span> <span class="fu">html</span><span class="vs">`It's closest to Level 2, since you get words and no code. But there's no code to explain, and the AI is doing your planning.`</span>}<span class="op">,</span></span>
+<span id="cb8-23"><a href="#cb8-23" aria-hidden="true" tabindex="-1"></a>     {<span class="dt">a</span><span class="op">:</span> <span class="st">"Level 4"</span><span class="op">,</span> <span class="dt">why</span><span class="op">:</span> <span class="fu">html</span><span class="vs">`No code comes back, so there's none to explain. But you're right that the AI is doing real work here.`</span>}<span class="op">,</span></span>
+<span id="cb8-24"><a href="#cb8-24" aria-hidden="true" tabindex="-1"></a>     {<span class="dt">a</span><span class="op">:</span> <span class="st">"It doesn't fit the scale well"</span><span class="op">,</span> <span class="dt">ok</span><span class="op">:</span> <span class="kw">true</span><span class="op">,</span> <span class="dt">why</span><span class="op">:</span> <span class="fu">html</span><span class="vs">`The scale measures &lt;b&gt;code&lt;/b&gt;, and this asks for a &lt;b&gt;plan&lt;/b&gt;. Planning is thinking too, so try your own plan first, then ask the AI what it's missing.`</span>}]}<span class="op">,</span></span>
+<span id="cb8-25"><a href="#cb8-25" aria-hidden="true" tabindex="-1"></a>  {<span class="dt">q</span><span class="op">:</span> <span class="fu">html</span><span class="vs">`You ask for one line. You get the line, plus 25 more you didn't ask for.`</span><span class="op">,</span></span>
+<span id="cb8-26"><a href="#cb8-26" aria-hidden="true" tabindex="-1"></a>   <span class="dt">choices</span><span class="op">:</span> [</span>
+<span id="cb8-27"><a href="#cb8-27" aria-hidden="true" tabindex="-1"></a>     {<span class="dt">a</span><span class="op">:</span> <span class="st">"Level 3, because that's what you asked for"</span><span class="op">,</span> <span class="dt">why</span><span class="op">:</span> <span class="fu">html</span><span class="vs">`True only if you &lt;b&gt;use&lt;/b&gt; just that line and leave the rest.`</span>}<span class="op">,</span></span>
+<span id="cb8-28"><a href="#cb8-28" aria-hidden="true" tabindex="-1"></a>     {<span class="dt">a</span><span class="op">:</span> <span class="st">"Level 4, if you paste it all in"</span><span class="op">,</span> <span class="dt">ok</span><span class="op">:</span> <span class="kw">true</span><span class="op">,</span> <span class="dt">why</span><span class="op">:</span> <span class="fu">html</span><span class="vs">`What counts is the code you keep. The starter prompt in section 4 makes this happen less often.`</span>}]}</span>
+<span id="cb8-29"><a href="#cb8-29" aria-hidden="true" tabindex="-1"></a>])</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display">
+<div id="ojs-cell-4" data-nodetype="expression">
+
+</div>
+</div>
+</div>
+<hr>
+</section>
+</section>
+<section id="choosing-your-spot" class="level2">
+<h2 class="anchored" data-anchor-id="choosing-your-spot">3 Choosing your spot</h2>
+<ul>
+<li>AI isn’t your only source of help. Each lab comes in <strong>three versions</strong> that give you different amounts of structure: <strong>Guided</strong>, <strong>Outlined</strong> and <strong>Brief</strong></li>
+<li>So you make <strong>two choices</strong>: how much help from the <strong>lab</strong>, and how much from the <strong>AI</strong></li>
+</ul>
+<!-- The 3x3 grid: lab version (columns) by AI help (rows). The page's anchoring
+     graphic, so it's written to be reused in a deck: everything it says is in
+     the arrays below.
+     Orientation: least AI on TOP and least structure on the RIGHT, so moving up
+     or right means more of the work is the student's. Shading follows that
+     (row steps up + column steps right, 0 to 4).
+     Uses taskTabs() from ../02_preliminaries/_ojs_helpers.qmd. -->
+<style>
+.mx-axis { font-weight: 600; margin: .2rem 0 .3rem; }
+.mx { display: grid; grid-template-columns: 6.6rem repeat(3, minmax(0, 1fr)); gap: .35rem; }
+.mx-col { font-weight: 600; text-align: center; line-height: 1.2; }
+.mx-col small, .mx-row small { display: block; font-weight: 400; font-size: .85rem; }
+.mx-row { font-weight: 600; line-height: 1.2; align-self: center; }
+.mx button {
+  font: inherit; font-size: .95rem; line-height: 1.25; text-align: left; cursor: pointer;
+  color: #1f1d1a; border: 2px solid #8f8774; border-radius: 0; padding: .45rem .5rem;
+  min-height: 5.6rem; display: flex; flex-direction: column; justify-content: space-between; gap: .3rem;
+}
+.mx button[aria-pressed="true"] { border-color: #1b557e; box-shadow: 0 0 0 2px #1b557e; }
+.mx button:focus-visible { outline: 3px solid #a85f00; outline-offset: 3px; }
+/* Cells outside the current view: paler and dashed, still readable and clickable */
+.mx button.off { background: transparent !important; border-style: dashed; color: #5c574d; }
+.mx-chip { align-self: flex-start; background: #9a3324; color: #fff; font-weight: 600; padding: 0 .45rem; }
+.mx-key { display: flex; align-items: center; gap: .5rem; font-size: .92rem; margin: .6rem 0; }
+.mx-key span.bar { flex: 0 0 7rem; height: .8rem; border: 1px solid #8f8774;
+  background: linear-gradient(90deg, #f8f6ec, #e6ebd2, #cfdcae, #b0c585, #93ae64); }
+.mx-detail { border-left: 6px solid #1b557e; background: #fff; padding: .5rem .8rem; margin-top: .6rem; }
+.mx-detail p { margin: 0 0 .35rem; } .mx-detail p:last-child { margin: 0; }
+/* Phones: row names sit above their row, so the cells get the full width */
+@media (max-width: 600px) {
+  .mx { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .3rem; }
+  .mx-corner { display: none; }
+  .mx-row { grid-column: 1 / -1; margin-top: .35rem; }
+  .mx-row small { display: inline; }
+  .mx button { font-size: .84rem; padding: .35rem; min-height: 5.8rem; }
+  .mx-col small { font-size: .78rem; }
+}
+</style>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code hidden" id="cb9" data-startfrom="0" data-source-offset="0"><pre class="sourceCode js code-with-copy"><code class="sourceCode javascript" style="counter-reset: source-line -1;"><span id="cb9-0"><a href="#cb9-0" aria-hidden="true" tabindex="-1"></a>{</span>
+<span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a>  <span class="kw">const</span> versions <span class="op">=</span> [</span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a>    {<span class="dt">name</span><span class="op">:</span> <span class="st">"Guided"</span><span class="op">,</span>   <span class="dt">sub</span><span class="op">:</span> <span class="st">"steps and functions given"</span>}<span class="op">,</span></span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a>    {<span class="dt">name</span><span class="op">:</span> <span class="st">"Outlined"</span><span class="op">,</span> <span class="dt">sub</span><span class="op">:</span> <span class="st">"step goals given"</span>}<span class="op">,</span></span>
+<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a>    {<span class="dt">name</span><span class="op">:</span> <span class="st">"Brief"</span><span class="op">,</span>    <span class="dt">sub</span><span class="op">:</span> <span class="st">"only the request given"</span>}]<span class="op">;</span></span>
+<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a>  <span class="kw">const</span> helps <span class="op">=</span> [</span>
+<span id="cb9-6"><a href="#cb9-6" aria-hidden="true" tabindex="-1"></a>    {<span class="dt">name</span><span class="op">:</span> <span class="st">"AI explains"</span><span class="op">,</span>       <span class="dt">sub</span><span class="op">:</span> <span class="st">"Levels 1–2"</span>}<span class="op">,</span></span>
+<span id="cb9-7"><a href="#cb9-7" aria-hidden="true" tabindex="-1"></a>    {<span class="dt">name</span><span class="op">:</span> <span class="st">"AI writes a line"</span><span class="op">,</span>  <span class="dt">sub</span><span class="op">:</span> <span class="st">"Level 3"</span>}<span class="op">,</span></span>
+<span id="cb9-8"><a href="#cb9-8" aria-hidden="true" tabindex="-1"></a>    {<span class="dt">name</span><span class="op">:</span> <span class="st">"AI writes a chunk"</span><span class="op">,</span> <span class="dt">sub</span><span class="op">:</span> <span class="st">"Level 4"</span>}]<span class="op">;</span></span>
+<span id="cb9-9"><a href="#cb9-9" aria-hidden="true" tabindex="-1"></a>  <span class="co">// cells[row][column]: short = text in the cell; the rest shows on click</span></span>
+<span id="cb9-10"><a href="#cb9-10" aria-hidden="true" tabindex="-1"></a>  <span class="kw">const</span> cells <span class="op">=</span> [</span>
+<span id="cb9-11"><a href="#cb9-11" aria-hidden="true" tabindex="-1"></a>    [{<span class="dt">short</span><span class="op">:</span> <span class="st">"Follow the steps, write the code"</span><span class="op">,</span></span>
+<span id="cb9-12"><a href="#cb9-12" aria-hidden="true" tabindex="-1"></a>      <span class="dt">good</span><span class="op">:</span> <span class="st">"Getting started, or working without AI. The handout does the planning, so your effort goes into the code."</span><span class="op">,</span></span>
+<span id="cb9-13"><a href="#cb9-13" aria-hidden="true" tabindex="-1"></a>      <span class="dt">ask</span><span class="op">:</span> <span class="st">"Do I know why each step is there, or only how to do it?"</span>}<span class="op">,</span></span>
+<span id="cb9-14"><a href="#cb9-14" aria-hidden="true" tabindex="-1"></a>     {<span class="dt">short</span><span class="op">:</span> <span class="st">"Work out each step, write the code"</span><span class="op">,</span></span>
+<span id="cb9-15"><a href="#cb9-15" aria-hidden="true" tabindex="-1"></a>      <span class="dt">good</span><span class="op">:</span> <span class="st">"Practicing how to turn a goal into functions."</span><span class="op">,</span></span>
+<span id="cb9-16"><a href="#cb9-16" aria-hidden="true" tabindex="-1"></a>      <span class="dt">ask</span><span class="op">:</span> <span class="st">"Could I have written this step's goal myself?"</span>}<span class="op">,</span></span>
+<span id="cb9-17"><a href="#cb9-17" aria-hidden="true" tabindex="-1"></a>     {<span class="dt">short</span><span class="op">:</span> <span class="st">"Plan it, write it"</span><span class="op">,</span></span>
+<span id="cb9-18"><a href="#cb9-18" aria-hidden="true" tabindex="-1"></a>      <span class="dt">good</span><span class="op">:</span> <span class="st">"Finding out what you can do on your own. This is the most independent spot on the grid."</span><span class="op">,</span></span>
+<span id="cb9-19"><a href="#cb9-19" aria-hidden="true" tabindex="-1"></a>      <span class="dt">ask</span><span class="op">:</span> <span class="st">"Is this a useful struggle, or have I been stuck long enough to ask for more help?"</span>}]<span class="op">,</span></span>
+<span id="cb9-20"><a href="#cb9-20" aria-hidden="true" tabindex="-1"></a>    [{<span class="dt">short</span><span class="op">:</span> <span class="st">"Follow the steps, get help with a line"</span><span class="op">,</span></span>
+<span id="cb9-21"><a href="#cb9-21" aria-hidden="true" tabindex="-1"></a>      <span class="dt">good</span><span class="op">:</span> <span class="st">"Learning new functions. You know which one you need; AI shows you how to call it."</span><span class="op">,</span></span>
+<span id="cb9-22"><a href="#cb9-22" aria-hidden="true" tabindex="-1"></a>      <span class="dt">ask</span><span class="op">:</span> <span class="st">"Could I change this line without asking again?"</span>}<span class="op">,</span></span>
+<span id="cb9-23"><a href="#cb9-23" aria-hidden="true" tabindex="-1"></a>     {<span class="dt">short</span><span class="op">:</span> <span class="st">"Work out each step, get help with a line"</span><span class="op">,</span></span>
+<span id="cb9-24"><a href="#cb9-24" aria-hidden="true" tabindex="-1"></a>      <span class="dt">good</span><span class="op">:</span> <span class="st">"Keeping the thinking while getting past syntax."</span><span class="op">,</span></span>
+<span id="cb9-25"><a href="#cb9-25" aria-hidden="true" tabindex="-1"></a>      <span class="dt">ask</span><span class="op">:</span> <span class="st">"Did I choose the function, or did the AI?"</span>}<span class="op">,</span></span>
+<span id="cb9-26"><a href="#cb9-26" aria-hidden="true" tabindex="-1"></a>     {<span class="dt">short</span><span class="op">:</span> <span class="st">"Plan it, get help with a line"</span><span class="op">,</span></span>
+<span id="cb9-27"><a href="#cb9-27" aria-hidden="true" tabindex="-1"></a>      <span class="dt">good</span><span class="op">:</span> <span class="st">"Practicing planning, when syntax is what slows you down."</span><span class="op">,</span></span>
+<span id="cb9-28"><a href="#cb9-28" aria-hidden="true" tabindex="-1"></a>      <span class="dt">ask</span><span class="op">:</span> <span class="st">"Does this line fit my plan, or did my plan change to fit the line?"</span>}]<span class="op">,</span></span>
+<span id="cb9-29"><a href="#cb9-29" aria-hidden="true" tabindex="-1"></a>    [{<span class="dt">short</span><span class="op">:</span> <span class="st">"Steps given, code given"</span><span class="op">,</span></span>
+<span id="cb9-30"><a href="#cb9-30" aria-hidden="true" tabindex="-1"></a>      <span class="dt">good</span><span class="op">:</span> <span class="st">"Getting through something that's far too hard today. This is the most support you can get, so there's little left for you to practice."</span><span class="op">,</span></span>
+<span id="cb9-31"><a href="#cb9-31" aria-hidden="true" tabindex="-1"></a>      <span class="dt">ask</span><span class="op">:</span> <span class="st">"What part of this is mine? If the answer is “nothing”, move up or right."</span>}<span class="op">,</span></span>
+<span id="cb9-32"><a href="#cb9-32" aria-hidden="true" tabindex="-1"></a>     {<span class="dt">short</span><span class="op">:</span> <span class="st">"Direct each step, check the code"</span><span class="op">,</span></span>
+<span id="cb9-33"><a href="#cb9-33" aria-hidden="true" tabindex="-1"></a>      <span class="dt">good</span><span class="op">:</span> <span class="st">"Practicing reading and checking code you didn't write."</span><span class="op">,</span></span>
+<span id="cb9-34"><a href="#cb9-34" aria-hidden="true" tabindex="-1"></a>      <span class="dt">ask</span><span class="op">:</span> <span class="st">"Can I explain every line, and what would go wrong without it?"</span>}<span class="op">,</span></span>
+<span id="cb9-35"><a href="#cb9-35" aria-hidden="true" tabindex="-1"></a>     {<span class="dt">short</span><span class="op">:</span> <span class="st">"Plan it, direct the AI, check it all"</span><span class="op">,</span></span>
+<span id="cb9-36"><a href="#cb9-36" aria-hidden="true" tabindex="-1"></a>      <span class="dt">good</span><span class="op">:</span> <span class="st">"Practicing breaking down a problem and judging the results. There's a lot of code to explain."</span><span class="op">,</span></span>
+<span id="cb9-37"><a href="#cb9-37" aria-hidden="true" tabindex="-1"></a>      <span class="dt">ask</span><span class="op">:</span> <span class="st">"How would I know if this were wrong?"</span>}]]<span class="op">;</span></span>
+<span id="cb9-38"><a href="#cb9-38" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-39"><a href="#cb9-39" aria-hidden="true" tabindex="-1"></a>  <span class="co">// Views. on: which cells are lit, as "row,column". tags: labels on cells.</span></span>
+<span id="cb9-40"><a href="#cb9-40" aria-hidden="true" tabindex="-1"></a>  <span class="kw">const</span> all <span class="op">=</span> cells<span class="op">.</span><span class="fu">flatMap</span>((r<span class="op">,</span> i) <span class="kw">=&gt;</span> r<span class="op">.</span><span class="fu">map</span>((_<span class="op">,</span> j) <span class="kw">=&gt;</span> <span class="vs">`</span><span class="sc">${</span>i<span class="sc">}</span><span class="vs">,</span><span class="sc">${</span>j<span class="sc">}</span><span class="vs">`</span>))<span class="op">;</span></span>
+<span id="cb9-41"><a href="#cb9-41" aria-hidden="true" tabindex="-1"></a>  <span class="kw">const</span> views <span class="op">=</span> [</span>
+<span id="cb9-42"><a href="#cb9-42" aria-hidden="true" tabindex="-1"></a>    {<span class="dt">name</span><span class="op">:</span> <span class="st">"The whole grid"</span><span class="op">,</span> <span class="dt">on</span><span class="op">:</span> all<span class="op">,</span> <span class="dt">tags</span><span class="op">:</span> {}<span class="op">,</span></span>
+<span id="cb9-43"><a href="#cb9-43" aria-hidden="true" tabindex="-1"></a>     <span class="dt">say</span><span class="op">:</span> <span class="fu">html</span><span class="vs">`&lt;b&gt;Click any cell&lt;/b&gt; to see what it's good for.`</span>}<span class="op">,</span></span>
+<span id="cb9-44"><a href="#cb9-44" aria-hidden="true" tabindex="-1"></a>    {<span class="dt">name</span><span class="op">:</span> <span class="st">"Lab 1"</span><span class="op">,</span> <span class="dt">on</span><span class="op">:</span> [<span class="st">"0,0"</span><span class="op">,</span> <span class="st">"0,1"</span><span class="op">,</span> <span class="st">"1,0"</span><span class="op">,</span> <span class="st">"1,1"</span>]<span class="op">,</span> <span class="dt">tags</span><span class="op">:</span> {}<span class="op">,</span></span>
+<span id="cb9-45"><a href="#cb9-45" aria-hidden="true" tabindex="-1"></a>     <span class="dt">say</span><span class="op">:</span> <span class="fu">html</span><span class="vs">`&lt;b&gt;For Lab 1, choose from these four&lt;/b&gt;: Guided or Outlined, at Levels 1–3. You'll get the Brief version too, to see where the labs are heading. Level 4 comes later.`</span>}<span class="op">,</span></span>
+<span id="cb9-46"><a href="#cb9-46" aria-hidden="true" tabindex="-1"></a>    {<span class="dt">name</span><span class="op">:</span> <span class="st">"Student A"</span><span class="op">,</span> <span class="dt">on</span><span class="op">:</span> [<span class="st">"1,0"</span><span class="op">,</span> <span class="st">"1,1"</span><span class="op">,</span> <span class="st">"0,2"</span>]<span class="op">,</span> <span class="dt">tags</span><span class="op">:</span> {<span class="st">"1,0"</span><span class="op">:</span> <span class="st">"Early"</span><span class="op">,</span> <span class="st">"1,1"</span><span class="op">:</span> <span class="st">"Middle"</span><span class="op">,</span> <span class="st">"0,2"</span><span class="op">:</span> <span class="st">"Late"</span>}<span class="op">,</span></span>
+<span id="cb9-47"><a href="#cb9-47" aria-hidden="true" tabindex="-1"></a>     <span class="dt">say</span><span class="op">:</span> <span class="fu">html</span><span class="vs">`&lt;b&gt;Student A needs less help over time&lt;/b&gt;: less from the handout, then less from AI.`</span>}<span class="op">,</span></span>
+<span id="cb9-48"><a href="#cb9-48" aria-hidden="true" tabindex="-1"></a>    {<span class="dt">name</span><span class="op">:</span> <span class="st">"Student B"</span><span class="op">,</span> <span class="dt">on</span><span class="op">:</span> [<span class="st">"0,0"</span><span class="op">,</span> <span class="st">"1,1"</span><span class="op">,</span> <span class="st">"2,2"</span>]<span class="op">,</span> <span class="dt">tags</span><span class="op">:</span> {<span class="st">"0,0"</span><span class="op">:</span> <span class="st">"Early"</span><span class="op">,</span> <span class="st">"1,1"</span><span class="op">:</span> <span class="st">"Middle"</span><span class="op">,</span> <span class="st">"2,2"</span><span class="op">:</span> <span class="st">"Late"</span>}<span class="op">,</span></span>
+<span id="cb9-49"><a href="#cb9-49" aria-hidden="true" tabindex="-1"></a>     <span class="dt">say</span><span class="op">:</span> <span class="fu">html</span><span class="vs">`&lt;b&gt;Student B uses more AI over time&lt;/b&gt;, but on work with less structure. What grows is the planning, directing and checking.`</span>}]<span class="op">;</span></span>
+<span id="cb9-50"><a href="#cb9-50" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-51"><a href="#cb9-51" aria-hidden="true" tabindex="-1"></a>  <span class="kw">const</span> ramp <span class="op">=</span> [<span class="st">"#f8f6ec"</span><span class="op">,</span> <span class="st">"#e6ebd2"</span><span class="op">,</span> <span class="st">"#cfdcae"</span><span class="op">,</span> <span class="st">"#b0c585"</span><span class="op">,</span> <span class="st">"#93ae64"</span>]<span class="op">;</span></span>
+<span id="cb9-52"><a href="#cb9-52" aria-hidden="true" tabindex="-1"></a>  <span class="kw">const</span> say <span class="op">=</span> <span class="fu">html</span><span class="vs">`&lt;div class="tw-do" role="status"&gt;&lt;/div&gt;`</span><span class="op">;</span></span>
+<span id="cb9-53"><a href="#cb9-53" aria-hidden="true" tabindex="-1"></a>  <span class="kw">const</span> detail <span class="op">=</span> <span class="fu">html</span><span class="vs">`&lt;div class="mx-detail" role="status"&gt;&lt;/div&gt;`</span><span class="op">;</span></span>
+<span id="cb9-54"><a href="#cb9-54" aria-hidden="true" tabindex="-1"></a>  <span class="kw">const</span> grid <span class="op">=</span> <span class="fu">html</span><span class="vs">`&lt;div class="mx"&gt;&lt;/div&gt;`</span><span class="op">;</span></span>
+<span id="cb9-55"><a href="#cb9-55" aria-hidden="true" tabindex="-1"></a>  <span class="kw">const</span> buttons <span class="op">=</span> {}<span class="op">;</span></span>
+<span id="cb9-56"><a href="#cb9-56" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-57"><a href="#cb9-57" aria-hidden="true" tabindex="-1"></a>  grid<span class="op">.</span><span class="fu">append</span>(<span class="fu">html</span><span class="vs">`&lt;div class="mx-corner"&gt;&lt;/div&gt;`</span>)<span class="op">;</span></span>
+<span id="cb9-58"><a href="#cb9-58" aria-hidden="true" tabindex="-1"></a>  versions<span class="op">.</span><span class="fu">forEach</span>(v <span class="kw">=&gt;</span> grid<span class="op">.</span><span class="fu">append</span>(<span class="fu">html</span><span class="vs">`&lt;div class="mx-col"&gt;</span><span class="sc">${</span>v<span class="op">.</span><span class="at">name</span><span class="sc">}</span><span class="vs">&lt;small&gt;</span><span class="sc">${</span>v<span class="op">.</span><span class="at">sub</span><span class="sc">}</span><span class="vs">&lt;/small&gt;&lt;/div&gt;`</span>))<span class="op">;</span></span>
+<span id="cb9-59"><a href="#cb9-59" aria-hidden="true" tabindex="-1"></a>  helps<span class="op">.</span><span class="fu">forEach</span>((h<span class="op">,</span> i) <span class="kw">=&gt;</span> {</span>
+<span id="cb9-60"><a href="#cb9-60" aria-hidden="true" tabindex="-1"></a>    grid<span class="op">.</span><span class="fu">append</span>(<span class="fu">html</span><span class="vs">`&lt;div class="mx-row"&gt;</span><span class="sc">${</span>h<span class="op">.</span><span class="at">name</span><span class="sc">}</span><span class="vs"> &lt;small&gt;</span><span class="sc">${</span>h<span class="op">.</span><span class="at">sub</span><span class="sc">}</span><span class="vs">&lt;/small&gt;&lt;/div&gt;`</span>)<span class="op">;</span></span>
+<span id="cb9-61"><a href="#cb9-61" aria-hidden="true" tabindex="-1"></a>    versions<span class="op">.</span><span class="fu">forEach</span>((v<span class="op">,</span> j) <span class="kw">=&gt;</span> {</span>
+<span id="cb9-62"><a href="#cb9-62" aria-hidden="true" tabindex="-1"></a>      <span class="kw">const</span> b <span class="op">=</span> <span class="fu">html</span><span class="vs">`&lt;button type="button" aria-pressed="false"&gt;&lt;/button&gt;`</span><span class="op">;</span></span>
+<span id="cb9-63"><a href="#cb9-63" aria-hidden="true" tabindex="-1"></a>      b<span class="op">.</span><span class="at">style</span><span class="op">.</span><span class="at">background</span> <span class="op">=</span> ramp[(<span class="dv">2</span> <span class="op">-</span> i) <span class="op">+</span> j]<span class="op">;</span></span>
+<span id="cb9-64"><a href="#cb9-64" aria-hidden="true" tabindex="-1"></a>      b<span class="op">.</span><span class="at">onclick</span> <span class="op">=</span> () <span class="kw">=&gt;</span> <span class="fu">pick</span>(i<span class="op">,</span> j)<span class="op">;</span></span>
+<span id="cb9-65"><a href="#cb9-65" aria-hidden="true" tabindex="-1"></a>      buttons[<span class="vs">`</span><span class="sc">${</span>i<span class="sc">}</span><span class="vs">,</span><span class="sc">${</span>j<span class="sc">}</span><span class="vs">`</span>] <span class="op">=</span> b<span class="op">;</span></span>
+<span id="cb9-66"><a href="#cb9-66" aria-hidden="true" tabindex="-1"></a>      grid<span class="op">.</span><span class="fu">append</span>(b)<span class="op">;</span></span>
+<span id="cb9-67"><a href="#cb9-67" aria-hidden="true" tabindex="-1"></a>    })<span class="op">;</span></span>
+<span id="cb9-68"><a href="#cb9-68" aria-hidden="true" tabindex="-1"></a>  })<span class="op">;</span></span>
+<span id="cb9-69"><a href="#cb9-69" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-70"><a href="#cb9-70" aria-hidden="true" tabindex="-1"></a>  <span class="kw">function</span> <span class="fu">pick</span>(i<span class="op">,</span> j) {</span>
+<span id="cb9-71"><a href="#cb9-71" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> (<span class="kw">const</span> [k<span class="op">,</span> b] <span class="kw">of</span> <span class="bu">Object</span><span class="op">.</span><span class="fu">entries</span>(buttons)) b<span class="op">.</span><span class="fu">setAttribute</span>(<span class="st">"aria-pressed"</span><span class="op">,</span> k <span class="op">===</span> <span class="vs">`</span><span class="sc">${</span>i<span class="sc">}</span><span class="vs">,</span><span class="sc">${</span>j<span class="sc">}</span><span class="vs">`</span>)<span class="op">;</span></span>
+<span id="cb9-72"><a href="#cb9-72" aria-hidden="true" tabindex="-1"></a>    <span class="kw">const</span> c <span class="op">=</span> cells[i][j]<span class="op">;</span></span>
+<span id="cb9-73"><a href="#cb9-73" aria-hidden="true" tabindex="-1"></a>    detail<span class="op">.</span><span class="fu">replaceChildren</span>(</span>
+<span id="cb9-74"><a href="#cb9-74" aria-hidden="true" tabindex="-1"></a>      <span class="fu">html</span><span class="vs">`&lt;p&gt;&lt;b&gt;</span><span class="sc">${</span>versions[j]<span class="op">.</span><span class="at">name</span><span class="sc">}</span><span class="vs"> + </span><span class="sc">${</span>helps[i]<span class="op">.</span><span class="at">name</span><span class="sc">}</span><span class="vs">&lt;/b&gt; (</span><span class="sc">${</span>helps[i]<span class="op">.</span><span class="at">sub</span><span class="sc">}</span><span class="vs">)&lt;/p&gt;`</span><span class="op">,</span></span>
+<span id="cb9-75"><a href="#cb9-75" aria-hidden="true" tabindex="-1"></a>      <span class="fu">html</span><span class="vs">`&lt;p&gt;&lt;b&gt;Good for:&lt;/b&gt; </span><span class="sc">${</span>c<span class="op">.</span><span class="at">good</span><span class="sc">}</span><span class="vs">&lt;/p&gt;`</span><span class="op">,</span></span>
+<span id="cb9-76"><a href="#cb9-76" aria-hidden="true" tabindex="-1"></a>      <span class="fu">html</span><span class="vs">`&lt;p&gt;&lt;b&gt;Ask yourself:&lt;/b&gt; </span><span class="sc">${</span>c<span class="op">.</span><span class="at">ask</span><span class="sc">}</span><span class="vs">&lt;/p&gt;`</span>)<span class="op">;</span></span>
+<span id="cb9-77"><a href="#cb9-77" aria-hidden="true" tabindex="-1"></a>  }</span>
+<span id="cb9-78"><a href="#cb9-78" aria-hidden="true" tabindex="-1"></a>  <span class="kw">function</span> <span class="fu">show</span>(n) {</span>
+<span id="cb9-79"><a href="#cb9-79" aria-hidden="true" tabindex="-1"></a>    <span class="kw">const</span> v <span class="op">=</span> views[n]<span class="op">;</span></span>
+<span id="cb9-80"><a href="#cb9-80" aria-hidden="true" tabindex="-1"></a>    say<span class="op">.</span><span class="fu">replaceChildren</span>(v<span class="op">.</span><span class="at">say</span><span class="op">.</span><span class="fu">cloneNode</span>(<span class="kw">true</span>))<span class="op">;</span></span>
+<span id="cb9-81"><a href="#cb9-81" aria-hidden="true" tabindex="-1"></a>    helps<span class="op">.</span><span class="fu">forEach</span>((h<span class="op">,</span> i) <span class="kw">=&gt;</span> versions<span class="op">.</span><span class="fu">forEach</span>((w<span class="op">,</span> j) <span class="kw">=&gt;</span> {</span>
+<span id="cb9-82"><a href="#cb9-82" aria-hidden="true" tabindex="-1"></a>      <span class="kw">const</span> k <span class="op">=</span> <span class="vs">`</span><span class="sc">${</span>i<span class="sc">}</span><span class="vs">,</span><span class="sc">${</span>j<span class="sc">}</span><span class="vs">`</span><span class="op">,</span> b <span class="op">=</span> buttons[k]<span class="op">;</span></span>
+<span id="cb9-83"><a href="#cb9-83" aria-hidden="true" tabindex="-1"></a>      b<span class="op">.</span><span class="at">className</span> <span class="op">=</span> v<span class="op">.</span><span class="at">on</span><span class="op">.</span><span class="fu">includes</span>(k) <span class="op">?</span> <span class="st">""</span> <span class="op">:</span> <span class="st">"off"</span><span class="op">;</span></span>
+<span id="cb9-84"><a href="#cb9-84" aria-hidden="true" tabindex="-1"></a>      b<span class="op">.</span><span class="fu">setAttribute</span>(<span class="st">"aria-label"</span><span class="op">,</span> <span class="vs">`</span><span class="sc">${</span>w<span class="op">.</span><span class="at">name</span><span class="sc">}</span><span class="vs">, </span><span class="sc">${</span>h<span class="op">.</span><span class="at">name</span><span class="sc">}</span><span class="vs">: </span><span class="sc">${</span>cells[i][j]<span class="op">.</span><span class="at">short</span><span class="sc">}${</span>v<span class="op">.</span><span class="at">tags</span>[k] <span class="op">?</span> <span class="vs">`. </span><span class="sc">${</span>v<span class="op">.</span><span class="at">tags</span>[k]<span class="sc">}</span><span class="vs"> in the semester`</span> <span class="op">:</span> <span class="st">""</span><span class="sc">}</span><span class="vs">`</span>)<span class="op">;</span></span>
+<span id="cb9-85"><a href="#cb9-85" aria-hidden="true" tabindex="-1"></a>      b<span class="op">.</span><span class="fu">replaceChildren</span>(<span class="fu">html</span><span class="vs">`&lt;span&gt;</span><span class="sc">${</span>cells[i][j]<span class="op">.</span><span class="at">short</span><span class="sc">}</span><span class="vs">&lt;/span&gt;`</span>)<span class="op">;</span></span>
+<span id="cb9-86"><a href="#cb9-86" aria-hidden="true" tabindex="-1"></a>      <span class="cf">if</span> (v<span class="op">.</span><span class="at">tags</span>[k]) b<span class="op">.</span><span class="fu">append</span>(<span class="fu">html</span><span class="vs">`&lt;span class="mx-chip"&gt;</span><span class="sc">${</span>v<span class="op">.</span><span class="at">tags</span>[k]<span class="sc">}</span><span class="vs">&lt;/span&gt;`</span>)<span class="op">;</span></span>
+<span id="cb9-87"><a href="#cb9-87" aria-hidden="true" tabindex="-1"></a>    }))<span class="op">;</span></span>
+<span id="cb9-88"><a href="#cb9-88" aria-hidden="true" tabindex="-1"></a>    <span class="kw">const</span> [i<span class="op">,</span> j] <span class="op">=</span> v<span class="op">.</span><span class="at">on</span>[<span class="dv">0</span>]<span class="op">.</span><span class="fu">split</span>(<span class="st">","</span>)<span class="op">.</span><span class="fu">map</span>(<span class="bu">Number</span>)<span class="op">;</span></span>
+<span id="cb9-89"><a href="#cb9-89" aria-hidden="true" tabindex="-1"></a>    <span class="fu">pick</span>(i<span class="op">,</span> j)<span class="op">;</span></span>
+<span id="cb9-90"><a href="#cb9-90" aria-hidden="true" tabindex="-1"></a>  }</span>
+<span id="cb9-91"><a href="#cb9-91" aria-hidden="true" tabindex="-1"></a>  <span class="kw">const</span> tabs <span class="op">=</span> <span class="fu">taskTabs</span>(<span class="st">"Show:"</span><span class="op">,</span> views<span class="op">.</span><span class="fu">map</span>(v <span class="kw">=&gt;</span> v<span class="op">.</span><span class="at">name</span>)<span class="op">,</span> show)<span class="op">;</span></span>
+<span id="cb9-92"><a href="#cb9-92" aria-hidden="true" tabindex="-1"></a>  <span class="fu">show</span>(<span class="dv">0</span>)<span class="op">;</span></span>
+<span id="cb9-93"><a href="#cb9-93" aria-hidden="true" tabindex="-1"></a>  <span class="cf">return</span> <span class="fu">html</span><span class="vs">`&lt;div class="widget" id="w-matrix"&gt;</span><span class="sc">${</span>tabs<span class="sc">}${</span>say<span class="sc">}</span></span>
+<span id="cb9-94"><a href="#cb9-94" aria-hidden="true" tabindex="-1"></a><span class="vs">    &lt;div class="mx-axis"&gt;Across: how much structure the lab gives you. Down: how much the AI writes.&lt;/div&gt;</span></span>
+<span id="cb9-95"><a href="#cb9-95" aria-hidden="true" tabindex="-1"></a><span class="vs">    </span><span class="sc">${</span>grid<span class="sc">}</span></span>
+<span id="cb9-96"><a href="#cb9-96" aria-hidden="true" tabindex="-1"></a><span class="vs">    &lt;div class="mx-key"&gt;&lt;span class="bar" aria-hidden="true"&gt;&lt;/span&gt;&lt;span&gt;Darker = more of the work is yours&lt;/span&gt;&lt;/div&gt;</span></span>
+<span id="cb9-97"><a href="#cb9-97" aria-hidden="true" tabindex="-1"></a><span class="vs">    </span><span class="sc">${</span>detail<span class="sc">}</span><span class="vs">&lt;/div&gt;`</span><span class="op">;</span></span>
+<span id="cb9-98"><a href="#cb9-98" aria-hidden="true" tabindex="-1"></a>}</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display">
+<div id="ojs-cell-5" data-nodetype="expression">
+
+</div>
+</div>
+</div>
+<ul>
+<li>No spot is wrong, using <strong>no AI</strong> is always fine, and your choice <strong>doesn’t affect your grade</strong></li>
+<li>Whatever you choose, you’ll <strong>explain your lab code in class, without AI</strong></li>
+</ul>
+<hr>
+</section>
+<section id="a-starter-prompt" class="level2">
+<h2 class="anchored" data-anchor-id="a-starter-prompt">4 A starter prompt</h2>
+<ul>
+<li><strong>Why:</strong> AI assistants tend to give you more than you asked for. This prompt tells them who you are and to stay at your level</li>
+<li><strong>Paste it at the start of every new chat</strong>, then ask your question. Start a new chat for each task, because instructions fade in long ones</li>
+</ul>
+<!-- Exact text of the tested prompt. If the prompt changes in the planning
+     docs, change it here too: the counts below belong to this wording. -->
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb10"><pre class="sourceCode markdown prompt-box code-with-copy"><code class="sourceCode markdown"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a>I'm a graduate student learning geospatial data analysis in R. I know basic R and the tidyverse, but I'm still learning, and I need to be able to understand and explain every line of code I use. For this whole conversation, please:</span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a><span class="ss">1. </span>Do only what I ask. If I ask about one line or one error, answer about that. Don't rewrite the rest of my code. If I ask for a whole script, suggest working through it in steps instead.</span>
+<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a><span class="ss">2. </span>Write the simplest code that works: one step per line, using common functions, without shortcuts or advanced tricks unless I ask for them.</span>
+<span id="cb10-5"><a href="#cb10-5" aria-hidden="true" tabindex="-1"></a><span class="ss">3. </span>Use sf for vector data, terra for raster data, and the tidyverse if needed. Ask before adding any other package.</span>
+<span id="cb10-6"><a href="#cb10-6" aria-hidden="true" tabindex="-1"></a><span class="ss">4. </span>Briefly explain each function you use and its arguments, including which arguments are required, and any defaults that matter.</span>
+<span id="cb10-7"><a href="#cb10-7" aria-hidden="true" tabindex="-1"></a><span class="ss">5. </span>For errors, explain what caused the error before showing a fix.</span>
+<span id="cb10-8"><a href="#cb10-8" aria-hidden="true" tabindex="-1"></a><span class="ss">6. </span>For spatial operations, say what coordinate reference system (CRS) and units the code assumes.</span>
+<span id="cb10-9"><a href="#cb10-9" aria-hidden="true" tabindex="-1"></a><span class="ss">7. </span>Suggest one quick way to check that the result is correct.</span>
+<span id="cb10-10"><a href="#cb10-10" aria-hidden="true" tabindex="-1"></a><span class="ss">8. </span>If you're unsure a function or argument exists, or if my approach seems wrong, tell me.</span>
+<span id="cb10-11"><a href="#cb10-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-12"><a href="#cb10-12" aria-hidden="true" tabindex="-1"></a>Keep answers short.</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<style>
+/* The prompt is prose in a code block (for the copy button), so wrap it */
+.prompt-box, .prompt-box code { white-space: pre-wrap !important; overflow-wrap: anywhere; }
+/* One color: the highlighter would tint the numbers as if they were code */
+.prompt-box code span { color: inherit !important; }
+</style>
+<ul>
+<li><strong>Rules 1–3</strong> keep the code small and familiar</li>
+<li><strong>Rules 4–6</strong> get you the explanation, not only the code</li>
+<li><strong>Rules 7–8</strong> help you catch mistakes</li>
+<li>It’s yours to edit. An undergraduate? Say so. Want less explanation? Cut rule 4</li>
+</ul>
+<section id="does-it-work" class="level3">
+<h3 class="anchored" data-anchor-id="does-it-work">Does it work?</h3>
+<ul>
+<li>We sent six student-style requests to three Claude models, with and without the prompt:</li>
+</ul>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th></th>
+<th>With the prompt</th>
+<th>Without</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Lines of code when asked for a <strong>chunk</strong></td>
+<td>7–11</td>
+<td>24–39</td>
+</tr>
+<tr class="even">
+<td>Lines of code when asked for a <strong>whole script</strong></td>
+<td>0–6</td>
+<td>108–174</td>
+</tr>
+<tr class="odd">
+<td>Suggested a way to <strong>check</strong> the result</td>
+<td>18 of 18</td>
+<td>11 of 18</td>
+</tr>
+<tr class="even">
+<td>Used <strong>R packages we don’t use</strong></td>
+<td>0 of 18</td>
+<td>8 of 18</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>Asked for a whole script, all three offered a step-by-step plan instead</li>
+<li>Without the prompt, all three answered the chunk request in <strong>Python</strong>. Nobody had told them we use R</li>
+<li><strong>What this doesn’t show:</strong> we tried each combination once, only with Claude, and not through the app you’d use. ChatGPT and others may behave differently. It also shows shorter answers, not more learning</li>
+</ul>
+<hr>
+</section>
+</section>
+<section id="what-the-research-says" class="level2">
+<h2 class="anchored" data-anchor-id="what-the-research-says">5 What the research says</h2>
+<ul>
+<li>No single study settles this, so the last column matters as much as the others</li>
+</ul>
+<div class="evidence">
+<table class="caption-top table">
+<colgroup>
+<col style="width: 30%">
+<col style="width: 42%">
+<col style="width: 28%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Finding</th>
+<th>Study</th>
+<th>Note</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Unrestricted AI can <strong>hurt</strong> learning</td>
+<td><a href="https://ideas.repec.org/a/nas/journl/v122y2025pe2422633122.html">Bastani et al.&nbsp;(2025)</a>: about 1,000 students. With a plain chatbot, 17% worse on a later exam without AI. With a tutor that had guardrails, about the same as no AI</td>
+<td>High school math</td>
+</tr>
+<tr class="even">
+<td>It can happen with <strong>coding</strong> too</td>
+<td><a href="https://arxiv.org/abs/2601.20245">Shen &amp; Tamkin (2026)</a>: 52 programmers. Quiz average 50% with AI, 67% without</td>
+<td>Preprint, from an AI company’s program. Usage groups are tiny</td>
+</tr>
+<tr class="odd">
+<td><strong>Explanations</strong> may beat solutions</td>
+<td><a href="https://arxiv.org/abs/2409.09047">Lehmann et al.&nbsp;(2024)</a>: asking for explanations went with better understanding. Asking for solutions covered more topics, less deeply</td>
+<td>Exploratory. No overall effect of AI</td>
+</tr>
+<tr class="even">
+<td>It’s easy to <strong>misjudge</strong> what you know</td>
+<td><a href="https://arxiv.org/abs/2405.17739">Prather et al.&nbsp;(2024)</a>: struggling students finished with an “illusion of competence”</td>
+<td>21 students</td>
+</tr>
+<tr class="odd">
+<td>AI can help as a <strong>tutor</strong></td>
+<td><a href="https://arxiv.org/abs/2607.08849">Contractor &amp; Reyes (2026)</a>: gains lasted a week with tutor-style use, and faded when AI did the writing</td>
+<td>Essays, not code</td>
+</tr>
+<tr class="even">
+<td><strong>Mixing</strong> your code with AI’s may beat one big prompt</td>
+<td><a href="https://arxiv.org/abs/2309.14049">Kazemitabaar et al.&nbsp;(2023)</a>: a positive trend for mixing, a negative one for a single prompt</td>
+<td>33 learners aged 10–17. Not statistically significant</td>
+</tr>
+<tr class="odd">
+<td><strong>Better prompting</strong> isn’t enough</td>
+<td><a href="https://arxiv.org/abs/2602.16033">A 2026 classroom trial</a>: 431 programming students. Four ways of teaching prompting all improved it, but final exam scores didn’t differ</td>
+<td>Preprint. No group went untaught</td>
+</tr>
+</tbody>
+</table>
+</div>
+<ul>
+<li><strong>Our reading:</strong> ask for explanations first, hand over less, and check what you know without AI. That’s what the levels, the starter prompt and the in-class work are for</li>
+</ul>
+<hr>
+</section>
+<section id="check-yourself" class="level2">
+<h2 class="anchored" data-anchor-id="check-yourself">6 Check yourself</h2>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-3-contents" aria-controls="callout-3" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>1. You ask an AI to “debug” 12 lines, and it returns 12 new ones. What level is that?
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-3" class="callout-3-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<ul>
+<li><strong>Level 4.</strong> A fix counts at the level of the code you get back</li>
+<li>To stay at Level 1, ask what the error <strong>means</strong></li>
+</ul>
+</div>
+</div>
+</div>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-4-contents" aria-controls="callout-4" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>2. A classmate avoids AI and picks Guided. Another uses Level 4 and picks Brief. Who’s doing it right?
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-4" class="callout-4-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<ul>
+<li>Both can be. One gets the plan from the handout. The other does the planning and has more code to explain</li>
+<li>What matters is whether they can each explain what they turned in</li>
+</ul>
+</div>
+</div>
+</div>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-5-contents" aria-controls="callout-5" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>3. An AI gives you a line that runs without an error. Name two ways to check it.
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-5" class="callout-5-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<ul>
+<li>Try it on a case where you <strong>already know the answer</strong></li>
+<li>Look up the function’s <strong>help page</strong> for the version you have</li>
+<li>Compare before and after: rows, missing values, the range</li>
+</ul>
+</div>
+</div>
+</div>
+
+
+</section>
+
+</main> <!-- /main -->
+<!-- Landscape = full screen (phones).
+     Included at the end of each page (include-after-body). When a phone turns
+     to landscape, the next tap anywhere puts the page into full screen, hiding
+     the browser's URL bar and toolbars. Turning back to portrait leaves full
+     screen.
+
+     Why "next tap" and not automatic: browsers only allow full screen as the
+     direct result of a user action (a tap or click). Rotating the phone isn't
+     one, so a request made on rotation is refused. Leaving full screen needs
+     no tap, so that part is automatic.
+
+     Scope: touch devices whose browser supports the Fullscreen API (Chrome and
+     others on Android). iPhone Safari doesn't allow full screen for pages, so
+     there the script does nothing. Desktops are skipped (no coarse pointer). -->
+<style>
+  /* Small "Tap for full screen" note, bottom center, shown for a few seconds
+     after the phone turns sideways */
+  #fs-hint {
+    position: fixed; left: 50%; bottom: 14px; transform: translateX(-50%);
+    z-index: 2000; pointer-events: none;
+    background: rgba(29, 39, 51, 0.88); color: #fff;
+    font: 600 14px/1.2 system-ui, -apple-system, "Segoe UI", sans-serif;
+    padding: 8px 14px; border-radius: 999px;
+    opacity: 0; transition: opacity .3s ease;
+  }
+  #fs-hint.show { opacity: 1; }
+</style>
+<script>
+(() => {
+  const root = document.documentElement;
+  const coarse = matchMedia("(pointer: coarse)");        // touch screen
+  const landscape = matchMedia("(orientation: landscape)");
+  // Only phones/tablets whose browser can do full screen
+  if (!coarse.matches || !root.requestFullscreen) return;
+
+  // The hint element
+  const hint = document.createElement("div");
+  hint.id = "fs-hint";
+  hint.textContent = "Tap for full screen";
+  document.body.appendChild(hint);
+  let hintTimer = null;
+  const showHint = () => {
+    hint.classList.add("show");
+    clearTimeout(hintTimer);
+    hintTimer = setTimeout(() => hint.classList.remove("show"), 3000);
+  };
+  const hideHint = () => { clearTimeout(hintTimer); hint.classList.remove("show"); };
+
+  // "Armed" = the next tap should enter full screen. Armed only by turning to
+  // landscape (or loading in landscape), so if the reader leaves full screen
+  // by hand (back gesture), we don't grab their next tap again.
+  let armed = false;
+
+  function onOrientation() {
+    if (landscape.matches) {
+      if (!document.fullscreenElement) { armed = true; showHint(); }
+    } else {
+      armed = false;
+      hideHint();
+      if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+    }
+  }
+
+  // The tap. "click" fires for taps but not for scrolling, so swiping through
+  // the page never triggers it. The tap still does whatever it normally does
+  // (follows a link, moves a slider): we don't block it.
+  document.addEventListener("click", () => {
+    if (!armed || !landscape.matches || document.fullscreenElement) return;
+    armed = false;
+    hideHint();
+    // navigationUI: "hide" asks the browser to hide its own bars too
+    root.requestFullscreen({navigationUI: "hide"}).catch(() => {});
+  }, true);   // capture phase: runs even if a widget stops the click
+
+  landscape.addEventListener("change", onOrientation);
+  onOrientation();   // page opened while already sideways
+})();
+</script>
+<script type="ojs-module-contents">
+eyJjb250ZW50cyI6W3sibWV0aG9kTmFtZSI6ImludGVycHJldCIsImNlbGxOYW1lIjoib2pzLWNlbGwtMSIsImlubGluZSI6ZmFsc2UsInNvdXJjZSI6ImNvbCA9ICh7aW5rOiBcIiMzMzQxNGRcIiwgbXV0ZWQ6IFwiIzZjN2E4NlwiLCByZWQ6IFwiI2IzMzAzZlwiLCBibHVlOiBcIiMxZjVmOGJcIiwgb3JhbmdlOiBcIiNhODVmMDBcIiwgZ3JlZW46IFwiIzViOGM1YVwifSlcbiJ9LHsibWV0aG9kTmFtZSI6ImludGVycHJldCIsImNlbGxOYW1lIjoib2pzLWNlbGwtMiIsImlubGluZSI6ZmFsc2UsInNvdXJjZSI6Ii8vIEEgbGFiZWxlZCByb3cgb2YgYnV0dG9ucyB0byBjaG9vc2UgZnJvbS4gb25QaWNrKGkpIHJ1bnMgd2hlbiBidXR0b24gaSBpc1xuLy8gY2hvc2VuLiBUaGUgbmFtZXMgYXJlbid0IG51bWJlcmVkOiB0aGUgcGFydHMgaW5zaWRlIGVhY2ggYm94IGFyZS5cbmZ1bmN0aW9uIHRhc2tUYWJzKGxhYmVsLCBuYW1lcywgb25QaWNrKSB7XG4gIGNvbnN0IGJ1dHRvbnMgPSBuYW1lcy5tYXAoKG4sIGkpID0+IGh0bWxgPGJ1dHRvbiB0eXBlPVwiYnV0dG9uXCIgYXJpYS1wcmVzc2VkPVwiJHtpID09PSAwfVwiPiR7bn08L2J1dHRvbj5gKTtcbiAgYnV0dG9ucy5mb3JFYWNoKChiLCBpKSA9PiBiLm9uY2xpY2sgPSAoKSA9PiB7XG4gICAgYnV0dG9ucy5mb3JFYWNoKChvLCBqKSA9PiBvLnNldEF0dHJpYnV0ZShcImFyaWEtcHJlc3NlZFwiLCBpID09PSBqKSk7XG4gICAgb25QaWNrKGkpO1xuICB9KTtcbiAgcmV0dXJuIGh0bWxgPGRpdiBjbGFzcz1cInR3LXBpY2tcIj4ke2xhYmVsfTwvZGl2PjxkaXYgY2xhc3M9XCJ0dy10YWJzXCIgcm9sZT1cImdyb3VwXCIgYXJpYS1sYWJlbD1cIiR7bGFiZWx9XCI+JHtidXR0b25zfTwvZGl2PmA7XG59XG4ifSx7Im1ldGhvZE5hbWUiOiJpbnRlcnByZXQiLCJjZWxsTmFtZSI6Im9qcy1jZWxsLTMiLCJpbmxpbmUiOmZhbHNlLCJzb3VyY2UiOiIvLyBBIGNsaWNrLXRvLWFuc3dlciBxdWl6LiBgcXVlc3Rpb25zYCBpcyBhIGxpc3Qgb2Yge3EsIGNob2ljZXN9OyBlYWNoIGNob2ljZSBpc1xuLy8ge2E6IGFuc3dlciB0ZXh0LCBvazogdHJ1ZSBmb3IgdGhlIHJpZ2h0IG9uZSwgd2h5OiBmZWVkYmFja30uIEFueSBjaG9pY2UgY2FuXG4vLyBiZSBjbGlja2VkLCBpbiBhbnkgb3JkZXIsIHNvIHN0dWRlbnRzIGNhbiBhbHNvIHJlYWQgd2h5IHRoZSBvdGhlcnMgYXJlIHdyb25nLlxuZnVuY3Rpb24gd2FybXVwUXVpeihpZCwgcXVlc3Rpb25zKSB7XG4gIGNvbnN0IGRvbmUgPSBxdWVzdGlvbnMubWFwKCgpID0+IGZhbHNlKTtcbiAgY29uc3QgdGFsbHkgPSBodG1sYDxkaXYgcm9sZT1cInN0YXR1c1wiIHN0eWxlPVwiZm9udC13ZWlnaHQ6NjAwXCI+PC9kaXY+YDtcbiAgY29uc3QgY291bnQgPSAoKSA9PiB0YWxseS50ZXh0Q29udGVudCA9IGAke2RvbmUuZmlsdGVyKGQgPT4gZCkubGVuZ3RofSBvZiAke3F1ZXN0aW9ucy5sZW5ndGh9IGFuc3dlcmVkIGNvcnJlY3RseWA7XG4gIGNvbnN0IGNhcmRzID0gcXVlc3Rpb25zLm1hcCgoe3EsIGNob2ljZXN9LCBpKSA9PiB7XG4gICAgY29uc3QgcmVwbHkgPSBodG1sYDxkaXYgcm9sZT1cInN0YXR1c1wiPjwvZGl2PmA7XG4gICAgY29uc3QgYnV0dG9ucyA9IGNob2ljZXMubWFwKGMgPT4ge1xuICAgICAgY29uc3QgYiA9IGh0bWxgPGJ1dHRvbiB0eXBlPVwiYnV0dG9uXCI+JHtjLmF9PC9idXR0b24+YDtcbiAgICAgIGIub25jbGljayA9ICgpID0+IHtcbiAgICAgICAgYnV0dG9ucy5mb3JFYWNoKG8gPT4geyBpZiAoIW8uY2xhc3NMaXN0LmNvbnRhaW5zKFwicmlnaHRcIikpIG8uY2xhc3NOYW1lID0gXCJcIjsgfSk7XG4gICAgICAgIGIuY2xhc3NOYW1lID0gYy5vayA/IFwicmlnaHRcIiA6IFwid3JvbmdcIjtcbiAgICAgICAgaWYgKGMub2spIGRvbmVbaV0gPSB0cnVlO1xuICAgICAgICByZXBseS5yZXBsYWNlQ2hpbGRyZW4oaHRtbGA8ZGl2IGNsYXNzPVwiJHtjLm9rID8gXCJ0dy1va1wiIDogXCJ0dy1ub1wifVwiPjxiPiR7Yy5vayA/IFwiQ29ycmVjdC5cIiA6IFwiTm90IHRoaXMgb25lLlwifTwvYj4gJHtjLndoeX08L2Rpdj5gKTtcbiAgICAgICAgY291bnQoKTtcbiAgICAgIH07XG4gICAgICByZXR1cm4gYjtcbiAgICB9KTtcbiAgICByZXR1cm4gaHRtbGA8ZGl2IGNsYXNzPVwidHctcVwiPjxwPjxzcGFuIGNsYXNzPVwiblwiPiR7aSArIDF9PC9zcGFuPiR7cX08L3A+PGRpdiBjbGFzcz1cInR3LWNob2ljZXNcIj4ke2J1dHRvbnN9PC9kaXY+JHtyZXBseX08L2Rpdj5gO1xuICB9KTtcbiAgY291bnQoKTtcbiAgcmV0dXJuIGh0bWxgPGRpdiBjbGFzcz1cIndpZGdldFwiIGlkPVwiJHtpZH1cIj4ke2NhcmRzfSR7dGFsbHl9PC9kaXY+YDtcbn1cbiJ9LHsibWV0aG9kTmFtZSI6ImludGVycHJldCIsImNlbGxOYW1lIjoib2pzLWNlbGwtNCIsImlubGluZSI6ZmFsc2UsInNvdXJjZSI6Ii8vIFJlcXVlc3RzIGF2b2lkIExhYiAxJ3MgZGF0YSBhbmQgc3RlcHMgb24gcHVycG9zZS5cbndhcm11cFF1aXooXCJxdWl6LWxldmVsc1wiLCBbXG4gIHtxOiBodG1sYFwiV2hhdCBkb2VzIDxjb2RlPm9iamVjdCAnaW5jb21lJyBub3QgZm91bmQ8L2NvZGU+IG1lYW4/XCJgLFxuICAgY2hvaWNlczogW1xuICAgICB7YTogXCJMZXZlbCAxXCIsIG9rOiB0cnVlLCB3aHk6IGh0bWxgVGhlIEFJIGV4cGxhaW5zIHRoZSBlcnJvciwgYW5kIHlvdSBtYWtlIHRoZSBmaXguYH0sXG4gICAgIHthOiBcIkxldmVsIDNcIiwgd2h5OiBodG1sYEl0IHdvdWxkIGJlIExldmVsIDMgaWYgeW91IGFza2VkIGZvciB0aGUgY29ycmVjdGVkIGxpbmUuIFRoaXMgb25seSBhc2tzIHdoYXQgdGhlIG1lc3NhZ2UgbWVhbnMuYH1dfSxcbiAge3E6IGh0bWxgXCJIZXJlJ3MgbXkgc2NyaXB0LiBJdCBkb2Vzbid0IHdvcmsuIEZpeCBpdC5cImAsXG4gICBjaG9pY2VzOiBbXG4gICAgIHthOiBcIkxldmVsIDEsIGJlY2F1c2UgaXQncyBhYm91dCBhbiBlcnJvclwiLCB3aHk6IGh0bWxgSXQgc3RhcnRzIHdpdGggYW4gZXJyb3IsIGJ1dCBpdCBhc2tzIGZvciA8Yj5jb2RlPC9iPiwgbm90IGFuIGV4cGxhbmF0aW9uLmB9LFxuICAgICB7YTogXCJMZXZlbCAzXCIsIHdoeTogaHRtbGBPbmx5IGlmIG9uZSBsaW5lIGNvbWVzIGJhY2suIE5vdGhpbmcgaW4gdGhpcyByZXF1ZXN0IGxpbWl0cyBpdCB0byB0aGF0LmB9LFxuICAgICB7YTogXCJJdCBkZXBlbmRzIG9uIHdoYXQgY29tZXMgYmFja1wiLCBvazogdHJ1ZSwgd2h5OiBodG1sYE9uZSBjb3JyZWN0ZWQgbGluZSBpcyBMZXZlbCAzLiBBIHJld3JpdHRlbiBzY3JpcHQgaXMgPGI+TGV2ZWwgNTwvYj4uIElmIHlvdSBjYW4ndCB0ZWxsIHRoZSBsZXZlbCBmcm9tIHlvdXIgcmVxdWVzdCwgdGhlIEFJIGlzIGNob29zaW5nIGl0IGZvciB5b3UuYH1dfSxcbiAge3E6IGh0bWxgXCJXaGF0J3MgdGhlIGFyZ3VtZW50IHRoYXQgcHV0cyBhIDxjb2RlPmdlb21faGlzdG9ncmFtKCk8L2NvZGU+IGludG8gMjAgYmlucz9cImAsXG4gICBjaG9pY2VzOiBbXG4gICAgIHthOiBcIkxldmVsIDJcIiwgd2h5OiBodG1sYENsb3NlOiBpdCdzIGEgcXVlc3Rpb24gYWJvdXQgYSBmdW5jdGlvbi4gQnV0IHRoZSBhbnN3ZXIgaXMgY29kZSB5b3UnbGwgcGFzdGUgaW4sIDxjb2RlPmJpbnMgPSAyMDwvY29kZT4uYH0sXG4gICAgIHthOiBcIkxldmVsIDNcIiwgb2s6IHRydWUsIHdoeTogaHRtbGBZb3UgZ2V0IHBhcnQgb2Ygb25lIGZ1bmN0aW9uIGNhbGwuIFlvdSBjaG9zZSB0aGUgcGxvdCwgdGhlIGZ1bmN0aW9uIGFuZCB0aGUgbnVtYmVyIG9mIGJpbnMuYH0sXG4gICAgIHthOiBcIkxldmVsIDRcIiwgd2h5OiBodG1sYEEgY2h1bmsgaXMgc2V2ZXJhbCBsaW5lcyB0aGF0IHdvcmsgdG9nZXRoZXIuIFRoaXMgaXMgb25lIGFyZ3VtZW50LmB9XX0sXG4gIHtxOiBodG1sYFwiRXhwbGFpbiB0aGlzIDQwLWxpbmUgc2NyaXB0LCBvbmUgbGluZSBhdCBhIHRpbWUuXCJgLFxuICAgY2hvaWNlczogW1xuICAgICB7YTogXCJMZXZlbCAyLCB3aG9ldmVyIHdyb3RlIHRoZSBzY3JpcHRcIiwgb2s6IHRydWUsIHdoeTogaHRtbGBUaGUgcmVxdWVzdCBpcyBMZXZlbCAyLCBldmVuIHRob3VnaCB0aGUgc2NyaXB0IGlzIGxvbmcuIEJ1dCBpZiBhbiBBSSB3cm90ZSB0aGUgc2NyaXB0LCA8Yj50aGF0IGVhcmxpZXIgcmVxdWVzdDwvYj4gd2FzIExldmVsIDQgb3IgNSwgYW5kIHlvdSBzdGlsbCBoYXZlIHRvIGV4cGxhaW4gdGhlIGNvZGUuYH0sXG4gICAgIHthOiBcIkxldmVsIDUsIGJlY2F1c2UgaXQncyBhIHdob2xlIHNjcmlwdFwiLCB3aHk6IGh0bWxgVGhlIGxldmVsIGlzIGFib3V0IHdoYXQgdGhlIEFJIDxiPndyaXRlczwvYj4uIEhlcmUgaXQgZXhwbGFpbnMgY29kZSB0aGF0IGFscmVhZHkgZXhpc3RzLmB9XX0sXG4gIHtxOiBodG1sYFwiV2hhdCBzdGVwcyB3b3VsZCBJIG5lZWQgdG8gY29tcGFyZSB0cmVlIGNvdmVyIGluIHJpY2ggYW5kIHBvb3IgbmVpZ2hib3Job29kcz8gTm8gY29kZS5cImAsXG4gICBjaG9pY2VzOiBbXG4gICAgIHthOiBcIkxldmVsIDJcIiwgd2h5OiBodG1sYEl0J3MgY2xvc2VzdCB0byBMZXZlbCAyLCBzaW5jZSB5b3UgZ2V0IHdvcmRzIGFuZCBubyBjb2RlLiBCdXQgdGhlcmUncyBubyBjb2RlIHRvIGV4cGxhaW4sIGFuZCB0aGUgQUkgaXMgZG9pbmcgeW91ciBwbGFubmluZy5gfSxcbiAgICAge2E6IFwiTGV2ZWwgNFwiLCB3aHk6IGh0bWxgTm8gY29kZSBjb21lcyBiYWNrLCBzbyB0aGVyZSdzIG5vbmUgdG8gZXhwbGFpbi4gQnV0IHlvdSdyZSByaWdodCB0aGF0IHRoZSBBSSBpcyBkb2luZyByZWFsIHdvcmsgaGVyZS5gfSxcbiAgICAge2E6IFwiSXQgZG9lc24ndCBmaXQgdGhlIHNjYWxlIHdlbGxcIiwgb2s6IHRydWUsIHdoeTogaHRtbGBUaGUgc2NhbGUgbWVhc3VyZXMgPGI+Y29kZTwvYj4sIGFuZCB0aGlzIGFza3MgZm9yIGEgPGI+cGxhbjwvYj4uIFBsYW5uaW5nIGlzIHRoaW5raW5nIHRvbywgc28gdHJ5IHlvdXIgb3duIHBsYW4gZmlyc3QsIHRoZW4gYXNrIHRoZSBBSSB3aGF0IGl0J3MgbWlzc2luZy5gfV19LFxuICB7cTogaHRtbGBZb3UgYXNrIGZvciBvbmUgbGluZS4gWW91IGdldCB0aGUgbGluZSwgcGx1cyAyNSBtb3JlIHlvdSBkaWRuJ3QgYXNrIGZvci5gLFxuICAgY2hvaWNlczogW1xuICAgICB7YTogXCJMZXZlbCAzLCBiZWNhdXNlIHRoYXQncyB3aGF0IHlvdSBhc2tlZCBmb3JcIiwgd2h5OiBodG1sYFRydWUgb25seSBpZiB5b3UgPGI+dXNlPC9iPiBqdXN0IHRoYXQgbGluZSBhbmQgbGVhdmUgdGhlIHJlc3QuYH0sXG4gICAgIHthOiBcIkxldmVsIDQsIGlmIHlvdSBwYXN0ZSBpdCBhbGwgaW5cIiwgb2s6IHRydWUsIHdoeTogaHRtbGBXaGF0IGNvdW50cyBpcyB0aGUgY29kZSB5b3Uga2VlcC4gVGhlIHN0YXJ0ZXIgcHJvbXB0IGluIHNlY3Rpb24gNCBtYWtlcyB0aGlzIGhhcHBlbiBsZXNzIG9mdGVuLmB9XX1cbl0pXG4ifSx7Im1ldGhvZE5hbWUiOiJpbnRlcnByZXQiLCJjZWxsTmFtZSI6Im9qcy1jZWxsLTUiLCJpbmxpbmUiOmZhbHNlLCJzb3VyY2UiOiJ7XG4gIGNvbnN0IHZlcnNpb25zID0gW1xuICAgIHtuYW1lOiBcIkd1aWRlZFwiLCAgIHN1YjogXCJzdGVwcyBhbmQgZnVuY3Rpb25zIGdpdmVuXCJ9LFxuICAgIHtuYW1lOiBcIk91dGxpbmVkXCIsIHN1YjogXCJzdGVwIGdvYWxzIGdpdmVuXCJ9LFxuICAgIHtuYW1lOiBcIkJyaWVmXCIsICAgIHN1YjogXCJvbmx5IHRoZSByZXF1ZXN0IGdpdmVuXCJ9XTtcbiAgY29uc3QgaGVscHMgPSBbXG4gICAge25hbWU6IFwiQUkgZXhwbGFpbnNcIiwgICAgICAgc3ViOiBcIkxldmVscyAx4oCTMlwifSxcbiAgICB7bmFtZTogXCJBSSB3cml0ZXMgYSBsaW5lXCIsICBzdWI6IFwiTGV2ZWwgM1wifSxcbiAgICB7bmFtZTogXCJBSSB3cml0ZXMgYSBjaHVua1wiLCBzdWI6IFwiTGV2ZWwgNFwifV07XG4gIC8vIGNlbGxzW3Jvd11bY29sdW1uXTogc2hvcnQgPSB0ZXh0IGluIHRoZSBjZWxsOyB0aGUgcmVzdCBzaG93cyBvbiBjbGlja1xuICBjb25zdCBjZWxscyA9IFtcbiAgICBbe3Nob3J0OiBcIkZvbGxvdyB0aGUgc3RlcHMsIHdyaXRlIHRoZSBjb2RlXCIsXG4gICAgICBnb29kOiBcIkdldHRpbmcgc3RhcnRlZCwgb3Igd29ya2luZyB3aXRob3V0IEFJLiBUaGUgaGFuZG91dCBkb2VzIHRoZSBwbGFubmluZywgc28geW91ciBlZmZvcnQgZ29lcyBpbnRvIHRoZSBjb2RlLlwiLFxuICAgICAgYXNrOiBcIkRvIEkga25vdyB3aHkgZWFjaCBzdGVwIGlzIHRoZXJlLCBvciBvbmx5IGhvdyB0byBkbyBpdD9cIn0sXG4gICAgIHtzaG9ydDogXCJXb3JrIG91dCBlYWNoIHN0ZXAsIHdyaXRlIHRoZSBjb2RlXCIsXG4gICAgICBnb29kOiBcIlByYWN0aWNpbmcgaG93IHRvIHR1cm4gYSBnb2FsIGludG8gZnVuY3Rpb25zLlwiLFxuICAgICAgYXNrOiBcIkNvdWxkIEkgaGF2ZSB3cml0dGVuIHRoaXMgc3RlcCdzIGdvYWwgbXlzZWxmP1wifSxcbiAgICAge3Nob3J0OiBcIlBsYW4gaXQsIHdyaXRlIGl0XCIsXG4gICAgICBnb29kOiBcIkZpbmRpbmcgb3V0IHdoYXQgeW91IGNhbiBkbyBvbiB5b3VyIG93bi4gVGhpcyBpcyB0aGUgbW9zdCBpbmRlcGVuZGVudCBzcG90IG9uIHRoZSBncmlkLlwiLFxuICAgICAgYXNrOiBcIklzIHRoaXMgYSB1c2VmdWwgc3RydWdnbGUsIG9yIGhhdmUgSSBiZWVuIHN0dWNrIGxvbmcgZW5vdWdoIHRvIGFzayBmb3IgbW9yZSBoZWxwP1wifV0sXG4gICAgW3tzaG9ydDogXCJGb2xsb3cgdGhlIHN0ZXBzLCBnZXQgaGVscCB3aXRoIGEgbGluZVwiLFxuICAgICAgZ29vZDogXCJMZWFybmluZyBuZXcgZnVuY3Rpb25zLiBZb3Uga25vdyB3aGljaCBvbmUgeW91IG5lZWQ7IEFJIHNob3dzIHlvdSBob3cgdG8gY2FsbCBpdC5cIixcbiAgICAgIGFzazogXCJDb3VsZCBJIGNoYW5nZSB0aGlzIGxpbmUgd2l0aG91dCBhc2tpbmcgYWdhaW4/XCJ9LFxuICAgICB7c2hvcnQ6IFwiV29yayBvdXQgZWFjaCBzdGVwLCBnZXQgaGVscCB3aXRoIGEgbGluZVwiLFxuICAgICAgZ29vZDogXCJLZWVwaW5nIHRoZSB0aGlua2luZyB3aGlsZSBnZXR0aW5nIHBhc3Qgc3ludGF4LlwiLFxuICAgICAgYXNrOiBcIkRpZCBJIGNob29zZSB0aGUgZnVuY3Rpb24sIG9yIGRpZCB0aGUgQUk/XCJ9LFxuICAgICB7c2hvcnQ6IFwiUGxhbiBpdCwgZ2V0IGhlbHAgd2l0aCBhIGxpbmVcIixcbiAgICAgIGdvb2Q6IFwiUHJhY3RpY2luZyBwbGFubmluZywgd2hlbiBzeW50YXggaXMgd2hhdCBzbG93cyB5b3UgZG93bi5cIixcbiAgICAgIGFzazogXCJEb2VzIHRoaXMgbGluZSBmaXQgbXkgcGxhbiwgb3IgZGlkIG15IHBsYW4gY2hhbmdlIHRvIGZpdCB0aGUgbGluZT9cIn1dLFxuICAgIFt7c2hvcnQ6IFwiU3RlcHMgZ2l2ZW4sIGNvZGUgZ2l2ZW5cIixcbiAgICAgIGdvb2Q6IFwiR2V0dGluZyB0aHJvdWdoIHNvbWV0aGluZyB0aGF0J3MgZmFyIHRvbyBoYXJkIHRvZGF5LiBUaGlzIGlzIHRoZSBtb3N0IHN1cHBvcnQgeW91IGNhbiBnZXQsIHNvIHRoZXJlJ3MgbGl0dGxlIGxlZnQgZm9yIHlvdSB0byBwcmFjdGljZS5cIixcbiAgICAgIGFzazogXCJXaGF0IHBhcnQgb2YgdGhpcyBpcyBtaW5lPyBJZiB0aGUgYW5zd2VyIGlzIOKAnG5vdGhpbmfigJ0sIG1vdmUgdXAgb3IgcmlnaHQuXCJ9LFxuICAgICB7c2hvcnQ6IFwiRGlyZWN0IGVhY2ggc3RlcCwgY2hlY2sgdGhlIGNvZGVcIixcbiAgICAgIGdvb2Q6IFwiUHJhY3RpY2luZyByZWFkaW5nIGFuZCBjaGVja2luZyBjb2RlIHlvdSBkaWRuJ3Qgd3JpdGUuXCIsXG4gICAgICBhc2s6IFwiQ2FuIEkgZXhwbGFpbiBldmVyeSBsaW5lLCBhbmQgd2hhdCB3b3VsZCBnbyB3cm9uZyB3aXRob3V0IGl0P1wifSxcbiAgICAge3Nob3J0OiBcIlBsYW4gaXQsIGRpcmVjdCB0aGUgQUksIGNoZWNrIGl0IGFsbFwiLFxuICAgICAgZ29vZDogXCJQcmFjdGljaW5nIGJyZWFraW5nIGRvd24gYSBwcm9ibGVtIGFuZCBqdWRnaW5nIHRoZSByZXN1bHRzLiBUaGVyZSdzIGEgbG90IG9mIGNvZGUgdG8gZXhwbGFpbi5cIixcbiAgICAgIGFzazogXCJIb3cgd291bGQgSSBrbm93IGlmIHRoaXMgd2VyZSB3cm9uZz9cIn1dXTtcblxuICAvLyBWaWV3cy4gb246IHdoaWNoIGNlbGxzIGFyZSBsaXQsIGFzIFwicm93LGNvbHVtblwiLiB0YWdzOiBsYWJlbHMgb24gY2VsbHMuXG4gIGNvbnN0IGFsbCA9IGNlbGxzLmZsYXRNYXAoKHIsIGkpID0+IHIubWFwKChfLCBqKSA9PiBgJHtpfSwke2p9YCkpO1xuICBjb25zdCB2aWV3cyA9IFtcbiAgICB7bmFtZTogXCJUaGUgd2hvbGUgZ3JpZFwiLCBvbjogYWxsLCB0YWdzOiB7fSxcbiAgICAgc2F5OiBodG1sYDxiPkNsaWNrIGFueSBjZWxsPC9iPiB0byBzZWUgd2hhdCBpdCdzIGdvb2QgZm9yLmB9LFxuICAgIHtuYW1lOiBcIkxhYiAxXCIsIG9uOiBbXCIwLDBcIiwgXCIwLDFcIiwgXCIxLDBcIiwgXCIxLDFcIl0sIHRhZ3M6IHt9LFxuICAgICBzYXk6IGh0bWxgPGI+Rm9yIExhYiAxLCBjaG9vc2UgZnJvbSB0aGVzZSBmb3VyPC9iPjogR3VpZGVkIG9yIE91dGxpbmVkLCBhdCBMZXZlbHMgMeKAkzMuIFlvdSdsbCBnZXQgdGhlIEJyaWVmIHZlcnNpb24gdG9vLCB0byBzZWUgd2hlcmUgdGhlIGxhYnMgYXJlIGhlYWRpbmcuIExldmVsIDQgY29tZXMgbGF0ZXIuYH0sXG4gICAge25hbWU6IFwiU3R1ZGVudCBBXCIsIG9uOiBbXCIxLDBcIiwgXCIxLDFcIiwgXCIwLDJcIl0sIHRhZ3M6IHtcIjEsMFwiOiBcIkVhcmx5XCIsIFwiMSwxXCI6IFwiTWlkZGxlXCIsIFwiMCwyXCI6IFwiTGF0ZVwifSxcbiAgICAgc2F5OiBodG1sYDxiPlN0dWRlbnQgQSBuZWVkcyBsZXNzIGhlbHAgb3ZlciB0aW1lPC9iPjogbGVzcyBmcm9tIHRoZSBoYW5kb3V0LCB0aGVuIGxlc3MgZnJvbSBBSS5gfSxcbiAgICB7bmFtZTogXCJTdHVkZW50IEJcIiwgb246IFtcIjAsMFwiLCBcIjEsMVwiLCBcIjIsMlwiXSwgdGFnczoge1wiMCwwXCI6IFwiRWFybHlcIiwgXCIxLDFcIjogXCJNaWRkbGVcIiwgXCIyLDJcIjogXCJMYXRlXCJ9LFxuICAgICBzYXk6IGh0bWxgPGI+U3R1ZGVudCBCIHVzZXMgbW9yZSBBSSBvdmVyIHRpbWU8L2I+LCBidXQgb24gd29yayB3aXRoIGxlc3Mgc3RydWN0dXJlLiBXaGF0IGdyb3dzIGlzIHRoZSBwbGFubmluZywgZGlyZWN0aW5nIGFuZCBjaGVja2luZy5gfV07XG5cbiAgY29uc3QgcmFtcCA9IFtcIiNmOGY2ZWNcIiwgXCIjZTZlYmQyXCIsIFwiI2NmZGNhZVwiLCBcIiNiMGM1ODVcIiwgXCIjOTNhZTY0XCJdO1xuICBjb25zdCBzYXkgPSBodG1sYDxkaXYgY2xhc3M9XCJ0dy1kb1wiIHJvbGU9XCJzdGF0dXNcIj48L2Rpdj5gO1xuICBjb25zdCBkZXRhaWwgPSBodG1sYDxkaXYgY2xhc3M9XCJteC1kZXRhaWxcIiByb2xlPVwic3RhdHVzXCI+PC9kaXY+YDtcbiAgY29uc3QgZ3JpZCA9IGh0bWxgPGRpdiBjbGFzcz1cIm14XCI+PC9kaXY+YDtcbiAgY29uc3QgYnV0dG9ucyA9IHt9O1xuXG4gIGdyaWQuYXBwZW5kKGh0bWxgPGRpdiBjbGFzcz1cIm14LWNvcm5lclwiPjwvZGl2PmApO1xuICB2ZXJzaW9ucy5mb3JFYWNoKHYgPT4gZ3JpZC5hcHBlbmQoaHRtbGA8ZGl2IGNsYXNzPVwibXgtY29sXCI+JHt2Lm5hbWV9PHNtYWxsPiR7di5zdWJ9PC9zbWFsbD48L2Rpdj5gKSk7XG4gIGhlbHBzLmZvckVhY2goKGgsIGkpID0+IHtcbiAgICBncmlkLmFwcGVuZChodG1sYDxkaXYgY2xhc3M9XCJteC1yb3dcIj4ke2gubmFtZX0gPHNtYWxsPiR7aC5zdWJ9PC9zbWFsbD48L2Rpdj5gKTtcbiAgICB2ZXJzaW9ucy5mb3JFYWNoKCh2LCBqKSA9PiB7XG4gICAgICBjb25zdCBiID0gaHRtbGA8YnV0dG9uIHR5cGU9XCJidXR0b25cIiBhcmlhLXByZXNzZWQ9XCJmYWxzZVwiPjwvYnV0dG9uPmA7XG4gICAgICBiLnN0eWxlLmJhY2tncm91bmQgPSByYW1wWygyIC0gaSkgKyBqXTtcbiAgICAgIGIub25jbGljayA9ICgpID0+IHBpY2soaSwgaik7XG4gICAgICBidXR0b25zW2Ake2l9LCR7an1gXSA9IGI7XG4gICAgICBncmlkLmFwcGVuZChiKTtcbiAgICB9KTtcbiAgfSk7XG5cbiAgZnVuY3Rpb24gcGljayhpLCBqKSB7XG4gICAgZm9yIChjb25zdCBbaywgYl0gb2YgT2JqZWN0LmVudHJpZXMoYnV0dG9ucykpIGIuc2V0QXR0cmlidXRlKFwiYXJpYS1wcmVzc2VkXCIsIGsgPT09IGAke2l9LCR7an1gKTtcbiAgICBjb25zdCBjID0gY2VsbHNbaV1bal07XG4gICAgZGV0YWlsLnJlcGxhY2VDaGlsZHJlbihcbiAgICAgIGh0bWxgPHA+PGI+JHt2ZXJzaW9uc1tqXS5uYW1lfSArICR7aGVscHNbaV0ubmFtZX08L2I+ICgke2hlbHBzW2ldLnN1Yn0pPC9wPmAsXG4gICAgICBodG1sYDxwPjxiPkdvb2QgZm9yOjwvYj4gJHtjLmdvb2R9PC9wPmAsXG4gICAgICBodG1sYDxwPjxiPkFzayB5b3Vyc2VsZjo8L2I+ICR7Yy5hc2t9PC9wPmApO1xuICB9XG4gIGZ1bmN0aW9uIHNob3cobikge1xuICAgIGNvbnN0IHYgPSB2aWV3c1tuXTtcbiAgICBzYXkucmVwbGFjZUNoaWxkcmVuKHYuc2F5LmNsb25lTm9kZSh0cnVlKSk7XG4gICAgaGVscHMuZm9yRWFjaCgoaCwgaSkgPT4gdmVyc2lvbnMuZm9yRWFjaCgodywgaikgPT4ge1xuICAgICAgY29uc3QgayA9IGAke2l9LCR7an1gLCBiID0gYnV0dG9uc1trXTtcbiAgICAgIGIuY2xhc3NOYW1lID0gdi5vbi5pbmNsdWRlcyhrKSA/IFwiXCIgOiBcIm9mZlwiO1xuICAgICAgYi5zZXRBdHRyaWJ1dGUoXCJhcmlhLWxhYmVsXCIsIGAke3cubmFtZX0sICR7aC5uYW1lfTogJHtjZWxsc1tpXVtqXS5zaG9ydH0ke3YudGFnc1trXSA/IGAuICR7di50YWdzW2tdfSBpbiB0aGUgc2VtZXN0ZXJgIDogXCJcIn1gKTtcbiAgICAgIGIucmVwbGFjZUNoaWxkcmVuKGh0bWxgPHNwYW4+JHtjZWxsc1tpXVtqXS5zaG9ydH08L3NwYW4+YCk7XG4gICAgICBpZiAodi50YWdzW2tdKSBiLmFwcGVuZChodG1sYDxzcGFuIGNsYXNzPVwibXgtY2hpcFwiPiR7di50YWdzW2tdfTwvc3Bhbj5gKTtcbiAgICB9KSk7XG4gICAgY29uc3QgW2ksIGpdID0gdi5vblswXS5zcGxpdChcIixcIikubWFwKE51bWJlcik7XG4gICAgcGljayhpLCBqKTtcbiAgfVxuICBjb25zdCB0YWJzID0gdGFza1RhYnMoXCJTaG93OlwiLCB2aWV3cy5tYXAodiA9PiB2Lm5hbWUpLCBzaG93KTtcbiAgc2hvdygwKTtcbiAgcmV0dXJuIGh0bWxgPGRpdiBjbGFzcz1cIndpZGdldFwiIGlkPVwidy1tYXRyaXhcIj4ke3RhYnN9JHtzYXl9XG4gICAgPGRpdiBjbGFzcz1cIm14LWF4aXNcIj5BY3Jvc3M6IGhvdyBtdWNoIHN0cnVjdHVyZSB0aGUgbGFiIGdpdmVzIHlvdS4gRG93bjogaG93IG11Y2ggdGhlIEFJIHdyaXRlcy48L2Rpdj5cbiAgICAke2dyaWR9XG4gICAgPGRpdiBjbGFzcz1cIm14LWtleVwiPjxzcGFuIGNsYXNzPVwiYmFyXCIgYXJpYS1oaWRkZW49XCJ0cnVlXCI+PC9zcGFuPjxzcGFuPkRhcmtlciA9IG1vcmUgb2YgdGhlIHdvcmsgaXMgeW91cnM8L3NwYW4+PC9kaXY+XG4gICAgJHtkZXRhaWx9PC9kaXY+YDtcbn1cbiJ9XX0=
+</script>
+<script type="module">
+if (window.location.protocol === "file:") { alert("The OJS runtime does not work with file:// URLs. Please use a web server to view this document."); }
+window._ojs.paths.runtimeToDoc = "../../lectures/03_ai";
+window._ojs.paths.runtimeToRoot = "../..";
+window._ojs.paths.docToRoot = "../..";
+window._ojs.selfContained = false;
+window._ojs.runtime.interpretFromScriptTags();
+</script>
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp("https:\/\/malonzo47\.github\.io\/gda-2027s\/");
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+</div> <!-- /content -->
+<footer class="footer">
+  <div class="nav-footer">
+    <div class="nav-footer-left">
+      &nbsp;
+    </div>   
+    <div class="nav-footer-center">
+<p>American University · Spring 2027</p>
+</div>
+    <div class="nav-footer-right">
+      &nbsp;
+    </div>
+  </div>
+</footer>
+
+
+
+
+</body></html>

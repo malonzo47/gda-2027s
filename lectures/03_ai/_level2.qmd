@@ -1,0 +1,21 @@
+<!-- Level 2 card, shared by index.qmd and slides.qmd -->
+
+::: {.ex .ex-go}
+::: {.ex-head}
+**Level 2** [Explain code]{} [AI explains]{.who}
+:::
+
+You're not sure what one line in that code does.
+
+::: {.ex-row}
+You ask
+
+"What does `group_by(county)` change about the line after it?"
+:::
+
+::: {.ex-row}
+You explain
+
+**Nothing new.** The code was already there
+:::
+:::

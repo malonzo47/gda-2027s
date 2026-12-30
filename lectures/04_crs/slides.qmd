@@ -63,10 +63,28 @@ elev_lux <- project(elev, "EPSG:2169")   # the elevation in Luxembourg's nationa
 
 ## Today
 
-- Tell a **geographic** CRS from a **projected** one
-- What a **datum** is, and when it matters
-- Every flat map **distorts** something: choose what to sacrifice
-- Choose and check a CRS in your own code
+::::: {.tiles}
+::: {.tile}
+Two kinds of CRS
+
+Tell a **geographic** CRS from a **projected** one
+:::
+::: {.tile}
+Datums
+
+What a **datum** is, and when it matters
+:::
+::: {.tile}
+Projections
+
+Every flat map **distorts** something: choose what to sacrifice
+:::
+::: {.tile .green}
+In your code
+
+Choose and check a CRS
+:::
+:::::
 
 ::: {.reading-note}
 The full lecture is the reading. 
@@ -151,6 +169,31 @@ au_nad83 <- st_sfc(st_point(c(-77.0887, 38.9365)), crs = 4269)
 st_distance(au_nad83, st_transform(au_nad27, 4269))
 ```
 
+::: {.fragment}
+```{r}
+#| label: datum-shift-map
+#| echo: false
+#| fig-width: 9
+#| fig-height: 2.6
+#| fig-align: center
+#| fig-alt: "The same coordinates drawn as two points on a grid in meters: the one read as NAD27 lies about 26 m east and 12 m north of the one read as NAD83"
+# Both points in UTM 18N meters, with the correctly labeled one at 0, 0
+xy <- rbind(st_coordinates(st_transform(au_nad83, 26918)),
+            st_coordinates(st_transform(au_nad27, 26918)))
+xy <- sweep(xy, 2, xy[1, ])
+par(mar = c(4, 4.5, .3, .3), cex = 1.1, family = "serif")
+plot(xy, asp = 1, xlim = c(-45, 45), ylim = c(-6, 17), type = "n", las = 1,
+     xlab = "Meters east", ylab = "Meters north")
+grid(col = "#8f8774")
+arrows(xy[1, 1], xy[1, 2], xy[2, 1], xy[2, 2], length = .12, lwd = 2, col = "#1f1d1a")
+points(xy, pch = 19, cex = 1.8, col = c("#1b557e", "#9a3324"))
+# Labels go on the outer side of each point
+text(xy, labels = c("Read as NAD83", "Read as NAD27"), font = 2,
+     pos = if (xy[2, 1] > 0) c(2, 4) else c(4, 2), offset = .9,
+     col = c("#1b557e", "#9a3324"))
+```
+:::
+
 ## Families: what you project onto {.predict-slide .families-slide}
 
 What regions (latitude ranges) are best represented by each of these projection
@@ -170,7 +213,22 @@ two <- filter(world, name_long %in% c("Greenland", "Democratic Republic of the C
 
 two_merc  <- st_transform(two, 3857)
 area_merc <- set_units(st_area(two_merc), km^2)
+```
 
+```{r}
+#| label: greenland-mercator-map
+#| echo: false
+#| fig-width: 9
+#| fig-height: 4.6
+#| fig-align: center
+#| fig-alt: "Web Mercator map with Greenland in red and the Democratic Republic of the Congo in blue"
+# The same two countries, drawn in Web Mercator (colors match the next slide).
+# Antarctica is dropped because Mercator can't show the pole
+par(mar = c(0, 0, 0, 0))
+world_merc <- st_transform(st_geometry(filter(world, continent != "Antarctica")), 3857)
+plot(world_merc, col = "#cfc9ba", border = NA)
+plot(st_geometry(two_merc), add = TRUE, border = NA,
+     col = ifelse(two$name_long == "Greenland", "#d1495b", "#1b557e"))
 ```
 
 ## Greenland, three ways {.greenland-slide}
@@ -195,10 +253,28 @@ knitr::kable(
 
 Pick an EPSG code (the reading's table) and defend it in one sentence:
 
-1. Total impervious area in each Maryland county
-2. TRI facilities within 1 km of each Baltimore tract centroid
-3. Asthma prevalence across the 48 contiguous states
-4. An interactive web map for a community group
+::::: {.tiles .badged}
+::: {.tile}
+1
+
+Total impervious area in each Maryland county
+:::
+::: {.tile}
+2
+
+TRI facilities within 1 km of each Baltimore tract centroid
+:::
+::: {.tile}
+3
+
+Asthma prevalence across the 48 contiguous states
+:::
+::: {.tile}
+4
+
+An interactive web map for a community group
+:::
+:::::
 
 ## Fix it, then check it
 

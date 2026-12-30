@@ -123,7 +123,7 @@ bad <- extract(elev_lux, cantons, fun = mean, na.rm = TRUE)
 bad
 ```
 
-**Three symptoms:**
+#### Three symptoms
 
 - The plot shows **nothing**: no error, no warning
 - `crop()` **stops** with an error
@@ -297,21 +297,23 @@ st_distance(au_nad83, au_nad27_converted)
 
 ### Properties: what a projection preserves
 
-**First choice: pick one (no map can do both)**
+#### First choice: pick one (no map can do both)
 
 - **Equal-area**: areas correct, shapes stretched
 - **Conformal**: local shapes and angles correct, areas stretched
 - Or a **compromise**: neither exactly, both errors kept moderate (good for
   world maps to look at)
 
-**Extras: true only from one point or along certain lines**
+#### Extras: true only from one point or along certain lines
 
 - **Equidistant**: distances from the center point are correct
 - **Azimuthal**: directions from the center point are correct (all planar
   projections have this, hence the family name)
 - Extras combine with the first choice: e.g. Lambert *azimuthal equal-area*
 
-**Choose by what your analysis measures**
+#### How to choose
+
+- By **what your analysis measures**
 
 ### Explore: distortion across projections
 
@@ -509,7 +511,7 @@ Pick a code from the table and defend it in one sentence:
 
 ## 6 Back to the failure: fix it and check it
 
-**Why it failed**
+### Why it failed
 
 - Cantons: coordinates around **6 and 50** (degrees)
 - Raster: coordinates in the **tens of thousands** (meters)
@@ -518,7 +520,7 @@ Pick a code from the table and defend it in one sentence:
 - `crop()`: no overlap → **stops**
 - `extract()`: no cells inside any polygon → `NaN`, **silently**
 
-**The fix**
+### The fix
 
 - Put both layers in **one CRS**
 - Transform the **vector** to match the raster: moving vertices is exact,

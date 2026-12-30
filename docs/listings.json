@@ -11,6 +11,7 @@
     "listing": "/lectures.html",
     "items": [
       "/lectures/02_preliminaries/index.html",
+      "/lectures/03_ai/index.html",
       "/lectures/04_crs/index.html",
       "/lectures/05_attributes/index.html",
       "/lectures/autocorrelation/index.html"

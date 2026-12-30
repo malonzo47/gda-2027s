@@ -1,0 +1,31 @@
+<!-- Level 3 card, shared by index.qmd and slides.qmd -->
+
+::: {.ex .ex-care}
+::: {.ex-head}
+**Level 3** [Write a line]{} [AI writes]{.who}
+:::
+
+You fixed the capital letter, and now both averages are `NA`.
+
+::: {.ex-row}
+You ask
+
+"How do I make `mean(asthma)` ignore missing values?"
+:::
+
+You get back `na.rm = TRUE`, and add it:
+
+```{r}
+tracts %>%
+  group_by(county) %>%
+  summarize(
+    mean_asthma = mean(asthma, na.rm = TRUE)
+  )
+```
+
+::: {.ex-row}
+You explain
+
+**One argument.** Is it OK to drop those tracts? How many are there?
+:::
+:::

@@ -1,0 +1,21 @@
+<!-- Level 4 card, shared by index.qmd and slides.qmd -->
+
+::: {.ex .ex-care}
+::: {.ex-head}
+**Level 4** [Write a chunk]{} [AI writes]{.who}
+:::
+
+You want the averages and a figure, and you haven't written anything yet.
+
+::: {.ex-row}
+You ask
+
+"Using `tracts`, write dplyr code for the mean asthma rate in each county, and a bar chart of the result."
+:::
+
+::: {.ex-row}
+You explain
+
+**Every line**, and choices you didn't make. Did it drop the missing values? Did it tell you?
+:::
+:::

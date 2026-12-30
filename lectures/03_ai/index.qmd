@@ -1,0 +1,299 @@
+---
+title: "How will we use AI?"
+subtitle: "Session 3 · Five levels of asking, and how to choose"
+# Shows the collar line ("Sheet 3 of 28") in the title block
+session: 3
+order: 3
+# In-class deck, linked from the Lectures page (path from the site root)
+slides: lectures/03_ai/slides.html
+---
+
+```{r}
+#| label: setup
+#| include: false
+
+# Instructor setup, hidden from the page. Code is not folded: students should
+# read it, because judging code is the subject of the page.
+options(width = 90)
+library(dplyr)
+# The Session 2 table. The examples stay with it on purpose: they must not
+# give away anything students are meant to discover in Lab 1.
+tracts <- read.csv("../02_preliminaries/baltimore_tracts.csv")
+```
+
+{{< include ../02_preliminaries/_ojs_helpers.qmd >}}
+
+```{=html}
+<style>
+/* Phones: the research table must fit without sideways scrolling, because
+   its last column (the caveats) is the part that would be cut off */
+@media (max-width: 767.98px) {
+  .evidence table { display: table; table-layout: fixed; width: 100%; font-size: .8rem; }
+  .evidence th, .evidence td { padding: .4rem .3rem; overflow-wrap: break-word; }
+}
+</style>
+```
+
+## Today
+
+- See what research says about AI and **learning to code**
+- Name how much you're asking for, on a scale of **five levels**
+- Choose how much help you want, from the **lab** and from the **AI**
+- Get a **starter prompt** that keeps the AI at the level you asked for
+
+---
+
+## 1 Finishing or learning?
+
+- AI assistants are **allowed** in this course, and you'll probably use them at
+  work
+- **The problem:** AI can help you finish a task without learning how to do it,
+  and from the inside those can feel the same
+
+::: {.callout-tip icon="false"}
+## Predict
+
+- 52 programmers learned a coding library that was new to them. Some could use
+  AI, some couldn't. Then everyone took a quiz, **without AI**
+- Who scored higher, and by how much?
+:::
+
+::: {.callout-note collapse="true"}
+## See the result
+
+| | Average quiz score |
+|---|---|
+| Learned **with** AI | **50%** |
+| Learned **without** AI | **67%** |
+
+[Shen & Tamkin (2026)](https://arxiv.org/abs/2601.20245)
+:::
+
+- **How** people used AI seemed to matter as much as whether they used it:
+
+| What they did with AI | Quiz scores |
+|---|---|
+| Asked conceptual questions, or generated code and then worked to understand it | 65–86% |
+| Handed over the writing, or had AI debug again and again | 24–39% |
+
+- **Note on that second table:** the groups were tiny, and people chose
+  their own approach, so it can't show that the approach *caused* the score
+- The study is also a preprint, from a research program run by Anthropic, a
+  company that sells an AI assistant
+- [Section 5](#what-the-research-says) has more studies, and what each one
+  can't tell you
+
+---
+
+## 2 Five levels of asking
+
+- **Why a scale?** "Use AI responsibly" doesn't tell you what to do. A level
+  describes **one request**: how much are you asking the AI to do?
+
+| Level | You ask the AI to… | | In this course |
+|---|---|---|---|
+| **1** | Explain an error | AI explains | From today |
+| **2** | Explain code | AI explains | From today |
+| **3** | Write a line, or one function call | AI writes | From today |
+| **4** | Write a chunk | AI writes | Later |
+| **5** | Write the whole script | AI writes | Don't do this |
+
+- **The big step is from 2 to 3.** Below it, the code is yours. Above it, some
+  of the code isn't, and you still have to explain it
+- One question works at every level:
+
+[How much code did I not write that I now have to explain?]{.big-q}
+
+- This scale is **ours**. It fits the research, but no study we found has
+  tested it. Tell us where it doesn't work
+
+### One task, five ways to ask
+
+- **The task:** compare average asthma rates in Baltimore City and Baltimore
+  County, using the tracts table from Session 2
+
+<!-- One file per card, shared with the deck -->
+
+{{< include _level1.qmd >}}
+
+{{< include _level2.qmd >}}
+
+{{< include _level3.qmd >}}
+
+{{< include _level4.qmd >}}
+
+{{< include _level5.qmd >}}
+
+### What about "fix my code"?
+
+- **A fix counts at the level of the code you get back.** A corrected line is
+  Level 3. A rewritten chunk is Level 4
+- So "fix this" can take you from Level 1 to Level 4 without your noticing.
+  **"Explain this error"** keeps you at Level 1
+
+### Sort these requests
+
+- What level is each one? Some are easy, and some are worth arguing about
+
+```{ojs}
+//| echo: false
+// Requests avoid Lab 1's data and steps on purpose.
+warmupQuiz("quiz-levels", [
+  {q: html`"What does <code>object 'income' not found</code> mean?"`,
+   choices: [
+     {a: "Level 1", ok: true, why: html`The AI explains the error, and you make the fix.`},
+     {a: "Level 3", why: html`It would be Level 3 if you asked for the corrected line. This only asks what the message means.`}]},
+  {q: html`"Here's my script. It doesn't work. Fix it."`,
+   choices: [
+     {a: "Level 1, because it's about an error", why: html`It starts with an error, but it asks for <b>code</b>, not an explanation.`},
+     {a: "Level 3", why: html`Only if one line comes back. Nothing in this request limits it to that.`},
+     {a: "It depends on what comes back", ok: true, why: html`One corrected line is Level 3. A rewritten script is <b>Level 5</b>. If you can't tell the level from your request, the AI is choosing it for you.`}]},
+  {q: html`"What's the argument that puts a <code>geom_histogram()</code> into 20 bins?"`,
+   choices: [
+     {a: "Level 2", why: html`Close: it's a question about a function. But the answer is code you'll paste in, <code>bins = 20</code>.`},
+     {a: "Level 3", ok: true, why: html`You get part of one function call. You chose the plot, the function and the number of bins.`},
+     {a: "Level 4", why: html`A chunk is several lines that work together. This is one argument.`}]},
+  {q: html`"Explain this 40-line script, one line at a time."`,
+   choices: [
+     {a: "Level 2, whoever wrote the script", ok: true, why: html`The request is Level 2, even though the script is long. But if an AI wrote the script, <b>that earlier request</b> was Level 4 or 5, and you still have to explain the code.`},
+     {a: "Level 5, because it's a whole script", why: html`The level is about what the AI <b>writes</b>. Here it explains code that already exists.`}]},
+  {q: html`"What steps would I need to compare tree cover in rich and poor neighborhoods? No code."`,
+   choices: [
+     {a: "Level 2", why: html`It's closest to Level 2, since you get words and no code. But there's no code to explain, and the AI is doing your planning.`},
+     {a: "Level 4", why: html`No code comes back, so there's none to explain. But you're right that the AI is doing real work here.`},
+     {a: "It doesn't fit the scale well", ok: true, why: html`The scale measures <b>code</b>, and this asks for a <b>plan</b>. Planning is thinking too, so try your own plan first, then ask the AI what it's missing.`}]},
+  {q: html`You ask for one line. You get the line, plus 25 more you didn't ask for.`,
+   choices: [
+     {a: "Level 3, because that's what you asked for", why: html`True only if you <b>use</b> just that line and leave the rest.`},
+     {a: "Level 4, if you paste it all in", ok: true, why: html`What counts is the code you keep. The starter prompt in section 4 makes this happen less often.`}]}
+])
+```
+
+---
+
+## 3 Choosing your spot
+
+- AI isn't your only source of help. Each lab comes in **three versions** that
+  give you different amounts of structure: **Guided**, **Outlined** and
+  **Brief**
+- So you make **two choices**: how much help from the **lab**, and how much
+  from the **AI**
+
+{{< include _w_matrix.qmd >}}
+
+- No spot is wrong, using **no AI** is always fine, and your choice **doesn't
+  affect your grade**
+- Whatever you choose, you'll **explain your lab code in class, without AI**
+
+---
+
+## 4 A starter prompt
+
+- **Why:** AI assistants tend to give you more than you asked for. This prompt
+  tells them who you are and to stay at your level
+- **Paste it at the start of every new chat**, then ask your question. Start a
+  new chat for each task, because instructions fade in long ones
+
+<!-- Exact text of the tested prompt. If the prompt changes in the planning
+     docs, change it here too: the counts below belong to this wording. -->
+
+```{.markdown .prompt-box}
+I'm a graduate student learning geospatial data analysis in R. I know basic R and the tidyverse, but I'm still learning, and I need to be able to understand and explain every line of code I use. For this whole conversation, please:
+
+1. Do only what I ask. If I ask about one line or one error, answer about that. Don't rewrite the rest of my code. If I ask for a whole script, suggest working through it in steps instead.
+2. Write the simplest code that works: one step per line, using common functions, without shortcuts or advanced tricks unless I ask for them.
+3. Use sf for vector data, terra for raster data, and the tidyverse if needed. Ask before adding any other package.
+4. Briefly explain each function you use and its arguments, including which arguments are required, and any defaults that matter.
+5. For errors, explain what caused the error before showing a fix.
+6. For spatial operations, say what coordinate reference system (CRS) and units the code assumes.
+7. Suggest one quick way to check that the result is correct.
+8. If you're unsure a function or argument exists, or if my approach seems wrong, tell me.
+
+Keep answers short.
+```
+
+```{=html}
+<style>
+/* The prompt is prose in a code block (for the copy button), so wrap it */
+.prompt-box, .prompt-box code { white-space: pre-wrap !important; overflow-wrap: anywhere; }
+/* One color: the highlighter would tint the numbers as if they were code */
+.prompt-box code span { color: inherit !important; }
+</style>
+```
+
+- **Rules 1–3** keep the code small and familiar
+- **Rules 4–6** get you the explanation, not only the code
+- **Rules 7–8** help you catch mistakes
+- It's yours to edit. An undergraduate? Say so. Want less explanation? Cut
+  rule 4
+
+### Does it work?
+
+- We sent six student-style requests to three Claude models, with and without
+  the prompt:
+
+| | With the prompt | Without |
+|---|---|---|
+| Lines of code when asked for a **chunk** | 7–11 | 24–39 |
+| Lines of code when asked for a **whole script** | 0–6 | 108–174 |
+| Suggested a way to **check** the result | 18 of 18 | 11 of 18 |
+| Used **R packages we don't use** | 0 of 18 | 8 of 18 |
+
+- Asked for a whole script, all three offered a step-by-step plan instead
+- Without the prompt, all three answered the chunk request in **Python**.
+  Nobody had told them we use R
+- **What this doesn't show:** we tried each combination once, only with Claude,
+  and not through the app you'd use. ChatGPT and others may behave differently.
+  It also shows shorter answers, not more learning
+
+---
+
+## 5 What the research says
+
+- No single study settles this, so the last column matters as much as the
+  others
+
+::: {.evidence}
+| Finding | Study | Note |
+|------|-----------|------|
+| Unrestricted AI can **hurt** learning | [Bastani et al. (2025)](https://ideas.repec.org/a/nas/journl/v122y2025pe2422633122.html): about 1,000 students. With a plain chatbot, 17% worse on a later exam without AI. With a tutor that had guardrails, about the same as no AI | High school math |
+| It can happen with **coding** too | [Shen & Tamkin (2026)](https://arxiv.org/abs/2601.20245): 52 programmers. Quiz average 50% with AI, 67% without | Preprint, from an AI company's program. Usage groups are tiny |
+| **Explanations** may beat solutions | [Lehmann et al. (2024)](https://arxiv.org/abs/2409.09047): asking for explanations went with better understanding. Asking for solutions covered more topics, less deeply | Exploratory. No overall effect of AI |
+| It's easy to **misjudge** what you know | [Prather et al. (2024)](https://arxiv.org/abs/2405.17739): struggling students finished with an "illusion of competence" | 21 students |
+| AI can help as a **tutor** | [Contractor & Reyes (2026)](https://arxiv.org/abs/2607.08849): gains lasted a week with tutor-style use, and faded when AI did the writing | Essays, not code |
+| **Mixing** your code with AI's may beat one big prompt | [Kazemitabaar et al. (2023)](https://arxiv.org/abs/2309.14049): a positive trend for mixing, a negative one for a single prompt | 33 learners aged 10–17. Not statistically significant |
+| **Better prompting** isn't enough | [A 2026 classroom trial](https://arxiv.org/abs/2602.16033): 431 programming students. Four ways of teaching prompting all improved it, but final exam scores didn't differ | Preprint. No group went untaught |
+
+: {tbl-colwidths="[30,42,28]"}
+:::
+
+- **Our reading:** ask for explanations first, hand over less, and check what
+  you know without AI. That's what the levels, the starter prompt and the
+  in-class work are for
+
+---
+
+## 6 Check yourself
+
+::: {.callout-note collapse="true"}
+## 1. You ask an AI to "debug" 12 lines, and it returns 12 new ones. What level is that?
+
+- **Level 4.** A fix counts at the level of the code you get back
+- To stay at Level 1, ask what the error **means**
+:::
+
+::: {.callout-note collapse="true"}
+## 2. A classmate avoids AI and picks Guided. Another uses Level 4 and picks Brief. Who's doing it right?
+
+- Both can be. One gets the plan from the handout. The other does the planning
+  and has more code to explain
+- What matters is whether they can each explain what they turned in
+:::
+
+::: {.callout-note collapse="true"}
+## 3. An AI gives you a line that runs without an error. Name two ways to check it.
+
+- Try it on a case where you **already know the answer**
+- Look up the function's **help page** for the version you have
+- Compare before and after: rows, missing values, the range
+:::

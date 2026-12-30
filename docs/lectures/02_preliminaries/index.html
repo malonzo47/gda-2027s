@@ -480,18 +480,32 @@ main table code { overflow-wrap: break-word; }
 <li>Why check? A file can load <strong>without an error</strong> and still be wrong: missing rows, or numbers stored as text. It’s much easier to catch that now than after an hour of analysis</li>
 <li>Our file: <strong>census tracts in Baltimore</strong> City and County, one row per tract. <a href="baltimore_tracts.csv" download="baltimore_tracts.csv">Download <code>baltimore_tracts.csv</code></a></li>
 </ul>
-<p><strong>Load it.</strong> <code>read.csv()</code> reads the file and returns a data frame. Store it, or it’s only printed:</p>
+<div class="ex">
+<div class="ex-head">
+<p><strong>Load it</strong> <span class="who"><code>read.csv()</code></span></p>
+</div>
+<p>It reads the file and returns a data frame. Store it, or it’s only printed:</p>
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb6"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>tracts <span class="ot">&lt;-</span> <span class="fu">read.csv</span>(<span class="st">"baltimore_tracts.csv"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
-<p><strong>Did it all arrive?</strong> <code>dim()</code> gives the number of rows, then columns:</p>
+</div>
+<div class="ex">
+<div class="ex-head">
+<p><strong>Did it all arrive?</strong> <span class="who"><code>dim()</code></span></p>
+</div>
+<p>It gives the number of rows, then columns:</p>
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb7"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="fu">dim</span>(tracts)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>[1] 418   8</code></pre>
 </div>
 </div>
-<p><strong>Is each column the right type?</strong> <code>str()</code> lists every column with its type: <code>int</code> and <code>num</code> are numbers, <code>chr</code> is text:</p>
+</div>
+<div class="ex">
+<div class="ex-head">
+<p><strong>Is each column the right type?</strong> <span class="who"><code>str()</code></span></p>
+</div>
+<p>It lists every column with its type: <code>int</code> and <code>num</code> are numbers, <code>chr</code> is text:</p>
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb9"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="fu">str</span>(tracts)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
@@ -506,7 +520,12 @@ main table code { overflow-wrap: break-word; }
  $ near_tri: chr  "no" "no" "no" "no" ...</code></pre>
 </div>
 </div>
-<p><strong>Do the values look right?</strong> <code>head()</code> shows the first 6 rows:</p>
+</div>
+<div class="ex">
+<div class="ex-head">
+<p><strong>Do the values look right?</strong> <span class="who"><code>head()</code></span></p>
+</div>
+<p>It shows the first 6 rows:</p>
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb11"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="fu">head</span>(tracts)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
@@ -519,7 +538,12 @@ main table code { overflow-wrap: break-word; }
 6 24005401101 County 6164   79375     9.1   11.7   39.8       no</code></pre>
 </div>
 </div>
-<p><strong>Is anything missing?</strong> <code>summary()</code> gives the range of a column and counts its missing values (<code>NA</code>). It works on a whole table too:</p>
+</div>
+<div class="ex">
+<div class="ex-head">
+<p><strong>Is anything missing?</strong> <span class="who"><code>summary()</code></span></p>
+</div>
+<p>It gives the range of a column and counts its missing values (<code>NA</code>). It works on a whole table too:</p>
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb13"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(tracts<span class="sc">$</span>asthma)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
@@ -527,9 +551,9 @@ main table code { overflow-wrap: break-word; }
     8.7    10.7    11.7    12.0    13.3    17.7       3 </code></pre>
 </div>
 </div>
-<ul>
-<li>What each column means:</li>
-</ul>
+</div>
+<section id="what-each-column-means" class="level4">
+<h4 class="anchored" data-anchor-id="what-each-column-means">What each column means</h4>
 <table class="caption-top table">
 <colgroup>
 <col style="width: 50%">
@@ -577,6 +601,7 @@ main table code { overflow-wrap: break-word; }
 </tbody>
 </table>
 <hr>
+</section>
 </section>
 </section>
 <section id="dplyr-one-verb-per-job" class="level2">
@@ -1174,7 +1199,8 @@ main table code { overflow-wrap: break-word; }
 </div>
 </div>
 </div>
-<p><strong>The code behind it</strong></p>
+<section id="the-code-behind-it" class="level4">
+<h4 class="anchored" data-anchor-id="the-code-behind-it">The code behind it</h4>
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb32"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb32-1"><a href="#cb32-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(tracts, <span class="fu">aes</span>(<span class="at">x =</span> med_inc, <span class="at">y =</span> imperv)) <span class="sc">+</span></span>
 <span id="cb32-2"><a href="#cb32-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_point</span>() <span class="sc">+</span></span>
@@ -1185,7 +1211,9 @@ main table code { overflow-wrap: break-word; }
 <span id="cb32-7"><a href="#cb32-7" aria-hidden="true" tabindex="-1"></a>    <span class="at">y =</span> <span class="st">"Impervious cover (%)"</span></span>
 <span id="cb32-8"><a href="#cb32-8" aria-hidden="true" tabindex="-1"></a>  )</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
-<p><strong>What each part does</strong></p>
+</section>
+<section id="what-each-part-does" class="level4">
+<h4 class="anchored" data-anchor-id="what-each-part-does">What each part does</h4>
 <ul>
 <li><code>aes(x = med_inc, y = imperv)</code> puts income across and impervious cover up. “Impervious cover <strong>by</strong> income” means <strong>y by x</strong></li>
 <li><code>geom_point()</code> draws one dot per tract</li>
@@ -1193,6 +1221,7 @@ main table code { overflow-wrap: break-word; }
 <li><code>labs()</code> replaces the column names with words a reader understands</li>
 <li>The <strong>warnings</strong> count tracts left out because income is missing. You still get a plot, so they’re not errors</li>
 </ul>
+</section>
 </section>
 <section id="which-geom" class="level3">
 <h3 class="anchored" data-anchor-id="which-geom">Which geom?</h3>

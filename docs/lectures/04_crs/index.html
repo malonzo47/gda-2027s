@@ -185,7 +185,11 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   <ul class="collapse">
   <li><a href="#reading-a-crs-in-r" id="toc-reading-a-crs-in-r" class="nav-link" data-scroll-target="#reading-a-crs-in-r">Reading a CRS in R</a></li>
   </ul></li>
-  <li><a href="#back-to-the-failure-fix-it-and-check-it" id="toc-back-to-the-failure-fix-it-and-check-it" class="nav-link" data-scroll-target="#back-to-the-failure-fix-it-and-check-it">6 Back to the failure: fix it and check it</a></li>
+  <li><a href="#back-to-the-failure-fix-it-and-check-it" id="toc-back-to-the-failure-fix-it-and-check-it" class="nav-link" data-scroll-target="#back-to-the-failure-fix-it-and-check-it">6 Back to the failure: fix it and check it</a>
+  <ul class="collapse">
+  <li><a href="#why-it-failed" id="toc-why-it-failed" class="nav-link" data-scroll-target="#why-it-failed">Why it failed</a></li>
+  <li><a href="#the-fix" id="toc-the-fix" class="nav-link" data-scroll-target="#the-fix">The fix</a></li>
+  </ul></li>
   <li><a href="#in-your-code" id="toc-in-your-code" class="nav-link" data-scroll-target="#in-your-code">7 In your code</a></li>
   <li><a href="#check-yourself" id="toc-check-yourself" class="nav-link" data-scroll-target="#check-yourself">8 Check yourself</a></li>
   <li><a href="#further-reading" id="toc-further-reading" class="nav-link" data-scroll-target="#further-reading">Further reading</a></li>
@@ -240,26 +244,26 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <div class="cell">
 <details class="code-fold hidden">
 <summary>Show code</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code hidden" id="cb1" data-startfrom="338" data-source-offset="-140"><pre class="sourceCode js code-with-copy"><code class="sourceCode javascript" style="counter-reset: source-line 337;"><span id="cb1-338"><a href="#cb1-338" aria-hidden="true" tabindex="-1"></a>tc <span class="op">=</span> <span class="pp">require</span>(<span class="st">"topojson-client@3.1.0"</span>)</span>
-<span id="cb1-339"><a href="#cb1-339" aria-hidden="true" tabindex="-1"></a>worldTopo <span class="op">=</span> <span class="fu">FileAttachment</span>(<span class="st">"countries-110m.json"</span>)<span class="op">.</span><span class="fu">json</span>()</span>
-<span id="cb1-340"><a href="#cb1-340" aria-hidden="true" tabindex="-1"></a>land <span class="op">=</span> tc<span class="op">.</span><span class="fu">feature</span>(worldTopo<span class="op">,</span> worldTopo<span class="op">.</span><span class="at">objects</span><span class="op">.</span><span class="at">land</span>)</span>
-<span id="cb1-341"><a href="#cb1-341" aria-hidden="true" tabindex="-1"></a>countries <span class="op">=</span> tc<span class="op">.</span><span class="fu">feature</span>(worldTopo<span class="op">,</span> worldTopo<span class="op">.</span><span class="at">objects</span><span class="op">.</span><span class="at">countries</span>)<span class="op">.</span><span class="at">features</span></span>
-<span id="cb1-342"><a href="#cb1-342" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-343"><a href="#cb1-343" aria-hidden="true" tabindex="-1"></a><span class="co">// Colors used across widgets</span></span>
-<span id="cb1-344"><a href="#cb1-344" aria-hidden="true" tabindex="-1"></a>col <span class="op">=</span> ({</span>
-<span id="cb1-345"><a href="#cb1-345" aria-hidden="true" tabindex="-1"></a>  <span class="dt">ocean</span><span class="op">:</span> <span class="st">"#eef3f7"</span><span class="op">,</span> <span class="dt">land</span><span class="op">:</span> <span class="st">"#cfc9bc"</span><span class="op">,</span> <span class="dt">grid</span><span class="op">:</span> <span class="st">"#c3ced8"</span><span class="op">,</span> <span class="dt">ink</span><span class="op">:</span> <span class="st">"#33414d"</span><span class="op">,</span></span>
-<span id="cb1-346"><a href="#cb1-346" aria-hidden="true" tabindex="-1"></a>  <span class="dt">red</span><span class="op">:</span> <span class="st">"#d1495b"</span><span class="op">,</span> <span class="dt">blue</span><span class="op">:</span> <span class="st">"#1f5f8b"</span><span class="op">,</span> <span class="dt">orange</span><span class="op">:</span> <span class="st">"#e08a1e"</span><span class="op">,</span> <span class="dt">green</span><span class="op">:</span> <span class="st">"#5b8c5a"</span></span>
-<span id="cb1-347"><a href="#cb1-347" aria-hidden="true" tabindex="-1"></a>})</span>
-<span id="cb1-348"><a href="#cb1-348" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-349"><a href="#cb1-349" aria-hidden="true" tabindex="-1"></a><span class="co">// Boxes to fit maps to. Mercator can't show the poles (they're infinitely</span></span>
-<span id="cb1-350"><a href="#cb1-350" aria-hidden="true" tabindex="-1"></a><span class="co">// far away), so its world view stops at 60° S and 84° N.</span></span>
-<span id="cb1-351"><a href="#cb1-351" aria-hidden="true" tabindex="-1"></a>naBox <span class="op">=</span> d3<span class="op">.</span><span class="fu">geoGraticule</span>()<span class="op">.</span><span class="fu">extent</span>([[<span class="op">-</span><span class="dv">128</span><span class="op">,</span> <span class="dv">18</span>]<span class="op">,</span> [<span class="op">-</span><span class="dv">62</span><span class="op">,</span> <span class="dv">56</span>]])<span class="op">.</span><span class="fu">outline</span>()</span>
-<span id="cb1-352"><a href="#cb1-352" aria-hidden="true" tabindex="-1"></a>mercBox <span class="op">=</span> d3<span class="op">.</span><span class="fu">geoGraticule</span>()<span class="op">.</span><span class="fu">extent</span>([[<span class="op">-</span><span class="dv">180</span><span class="op">,</span> <span class="op">-</span><span class="dv">60</span>]<span class="op">,</span> [<span class="dv">180</span><span class="op">,</span> <span class="dv">84</span>]])<span class="op">.</span><span class="fu">outline</span>()</span>
-<span id="cb1-353"><a href="#cb1-353" aria-hidden="true" tabindex="-1"></a><span class="co">// True inside the reveal.js deck (slides.qmd), false on the reading page.</span></span>
-<span id="cb1-354"><a href="#cb1-354" aria-hidden="true" tabindex="-1"></a><span class="co">// Widgets use it only to cap their size so they fit under a slide title.</span></span>
-<span id="cb1-355"><a href="#cb1-355" aria-hidden="true" tabindex="-1"></a>onSlides <span class="op">=</span> <span class="bu">document</span><span class="op">.</span><span class="fu">querySelector</span>(<span class="st">".reveal"</span>) <span class="op">!==</span> <span class="kw">null</span></span>
-<span id="cb1-356"><a href="#cb1-356" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-357"><a href="#cb1-357" aria-hidden="true" tabindex="-1"></a>fitTarget <span class="op">=</span> view <span class="kw">=&gt;</span> view <span class="op">===</span> <span class="st">"na"</span> <span class="op">?</span> naBox <span class="op">:</span> view <span class="op">===</span> <span class="st">"merc"</span> <span class="op">?</span> mercBox <span class="op">:</span> {<span class="dt">type</span><span class="op">:</span> <span class="st">"Sphere"</span>}</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code hidden" id="cb1" data-startfrom="340" data-source-offset="-140"><pre class="sourceCode js code-with-copy"><code class="sourceCode javascript" style="counter-reset: source-line 339;"><span id="cb1-340"><a href="#cb1-340" aria-hidden="true" tabindex="-1"></a>tc <span class="op">=</span> <span class="pp">require</span>(<span class="st">"topojson-client@3.1.0"</span>)</span>
+<span id="cb1-341"><a href="#cb1-341" aria-hidden="true" tabindex="-1"></a>worldTopo <span class="op">=</span> <span class="fu">FileAttachment</span>(<span class="st">"countries-110m.json"</span>)<span class="op">.</span><span class="fu">json</span>()</span>
+<span id="cb1-342"><a href="#cb1-342" aria-hidden="true" tabindex="-1"></a>land <span class="op">=</span> tc<span class="op">.</span><span class="fu">feature</span>(worldTopo<span class="op">,</span> worldTopo<span class="op">.</span><span class="at">objects</span><span class="op">.</span><span class="at">land</span>)</span>
+<span id="cb1-343"><a href="#cb1-343" aria-hidden="true" tabindex="-1"></a>countries <span class="op">=</span> tc<span class="op">.</span><span class="fu">feature</span>(worldTopo<span class="op">,</span> worldTopo<span class="op">.</span><span class="at">objects</span><span class="op">.</span><span class="at">countries</span>)<span class="op">.</span><span class="at">features</span></span>
+<span id="cb1-344"><a href="#cb1-344" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-345"><a href="#cb1-345" aria-hidden="true" tabindex="-1"></a><span class="co">// Colors used across widgets</span></span>
+<span id="cb1-346"><a href="#cb1-346" aria-hidden="true" tabindex="-1"></a>col <span class="op">=</span> ({</span>
+<span id="cb1-347"><a href="#cb1-347" aria-hidden="true" tabindex="-1"></a>  <span class="dt">ocean</span><span class="op">:</span> <span class="st">"#eef3f7"</span><span class="op">,</span> <span class="dt">land</span><span class="op">:</span> <span class="st">"#cfc9bc"</span><span class="op">,</span> <span class="dt">grid</span><span class="op">:</span> <span class="st">"#c3ced8"</span><span class="op">,</span> <span class="dt">ink</span><span class="op">:</span> <span class="st">"#33414d"</span><span class="op">,</span></span>
+<span id="cb1-348"><a href="#cb1-348" aria-hidden="true" tabindex="-1"></a>  <span class="dt">red</span><span class="op">:</span> <span class="st">"#d1495b"</span><span class="op">,</span> <span class="dt">blue</span><span class="op">:</span> <span class="st">"#1f5f8b"</span><span class="op">,</span> <span class="dt">orange</span><span class="op">:</span> <span class="st">"#e08a1e"</span><span class="op">,</span> <span class="dt">green</span><span class="op">:</span> <span class="st">"#5b8c5a"</span></span>
+<span id="cb1-349"><a href="#cb1-349" aria-hidden="true" tabindex="-1"></a>})</span>
+<span id="cb1-350"><a href="#cb1-350" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-351"><a href="#cb1-351" aria-hidden="true" tabindex="-1"></a><span class="co">// Boxes to fit maps to. Mercator can't show the poles (they're infinitely</span></span>
+<span id="cb1-352"><a href="#cb1-352" aria-hidden="true" tabindex="-1"></a><span class="co">// far away), so its world view stops at 60° S and 84° N.</span></span>
+<span id="cb1-353"><a href="#cb1-353" aria-hidden="true" tabindex="-1"></a>naBox <span class="op">=</span> d3<span class="op">.</span><span class="fu">geoGraticule</span>()<span class="op">.</span><span class="fu">extent</span>([[<span class="op">-</span><span class="dv">128</span><span class="op">,</span> <span class="dv">18</span>]<span class="op">,</span> [<span class="op">-</span><span class="dv">62</span><span class="op">,</span> <span class="dv">56</span>]])<span class="op">.</span><span class="fu">outline</span>()</span>
+<span id="cb1-354"><a href="#cb1-354" aria-hidden="true" tabindex="-1"></a>mercBox <span class="op">=</span> d3<span class="op">.</span><span class="fu">geoGraticule</span>()<span class="op">.</span><span class="fu">extent</span>([[<span class="op">-</span><span class="dv">180</span><span class="op">,</span> <span class="op">-</span><span class="dv">60</span>]<span class="op">,</span> [<span class="dv">180</span><span class="op">,</span> <span class="dv">84</span>]])<span class="op">.</span><span class="fu">outline</span>()</span>
+<span id="cb1-355"><a href="#cb1-355" aria-hidden="true" tabindex="-1"></a><span class="co">// True inside the reveal.js deck (slides.qmd), false on the reading page.</span></span>
+<span id="cb1-356"><a href="#cb1-356" aria-hidden="true" tabindex="-1"></a><span class="co">// Widgets use it only to cap their size so they fit under a slide title.</span></span>
+<span id="cb1-357"><a href="#cb1-357" aria-hidden="true" tabindex="-1"></a>onSlides <span class="op">=</span> <span class="bu">document</span><span class="op">.</span><span class="fu">querySelector</span>(<span class="st">".reveal"</span>) <span class="op">!==</span> <span class="kw">null</span></span>
+<span id="cb1-358"><a href="#cb1-358" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-359"><a href="#cb1-359" aria-hidden="true" tabindex="-1"></a>fitTarget <span class="op">=</span> view <span class="kw">=&gt;</span> view <span class="op">===</span> <span class="st">"na"</span> <span class="op">?</span> naBox <span class="op">:</span> view <span class="op">===</span> <span class="st">"merc"</span> <span class="op">?</span> mercBox <span class="op">:</span> {<span class="dt">type</span><span class="op">:</span> <span class="st">"Sphere"</span>}</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 <div class="cell-output cell-output-display">
 <div>
@@ -456,13 +460,15 @@ max value   :  543.9387 </code></pre>
 12 12       NaN</code></pre>
 </div>
 </div>
-<p><strong>Three symptoms:</strong></p>
+<section id="three-symptoms" class="level4">
+<h4 class="anchored" data-anchor-id="three-symptoms">Three symptoms</h4>
 <ul>
 <li>The plot shows <strong>nothing</strong>: no error, no warning</li>
 <li><code>crop()</code> <strong>stops</strong> with an error</li>
 <li><code>extract()</code> returns <strong>all NaN</strong>: no error, no warning</li>
 </ul>
 <hr>
+</section>
 </section>
 <section id="geographic-vs.-projected-crss" class="level2">
 <h2 class="anchored" data-anchor-id="geographic-vs.-projected-crss">2 Geographic vs.&nbsp;projected CRSs</h2>
@@ -1260,19 +1266,28 @@ SpatExtent : 49072.3397901184, 106196.374340225, 56455.2689687042, 139825.481555
 </section>
 <section id="properties-what-a-projection-preserves" class="level3">
 <h3 class="anchored" data-anchor-id="properties-what-a-projection-preserves">Properties: what a projection preserves</h3>
-<p><strong>First choice: pick one (no map can do both)</strong></p>
+<section id="first-choice-pick-one-no-map-can-do-both" class="level4">
+<h4 class="anchored" data-anchor-id="first-choice-pick-one-no-map-can-do-both">First choice: pick one (no map can do both)</h4>
 <ul>
 <li><strong>Equal-area</strong>: areas correct, shapes stretched</li>
 <li><strong>Conformal</strong>: local shapes and angles correct, areas stretched</li>
 <li>Or a <strong>compromise</strong>: neither exactly, both errors kept moderate (good for world maps to look at)</li>
 </ul>
-<p><strong>Extras: true only from one point or along certain lines</strong></p>
+</section>
+<section id="extras-true-only-from-one-point-or-along-certain-lines" class="level4">
+<h4 class="anchored" data-anchor-id="extras-true-only-from-one-point-or-along-certain-lines">Extras: true only from one point or along certain lines</h4>
 <ul>
 <li><strong>Equidistant</strong>: distances from the center point are correct</li>
 <li><strong>Azimuthal</strong>: directions from the center point are correct (all planar projections have this, hence the family name)</li>
 <li>Extras combine with the first choice: e.g.&nbsp;Lambert <em>azimuthal equal-area</em></li>
 </ul>
-<p><strong>Choose by what your analysis measures</strong></p>
+</section>
+<section id="how-to-choose" class="level4">
+<h4 class="anchored" data-anchor-id="how-to-choose">How to choose</h4>
+<ul>
+<li>By <strong>what your analysis measures</strong></li>
+</ul>
+</section>
 </section>
 <section id="explore-distortion-across-projections" class="level3">
 <h3 class="anchored" data-anchor-id="explore-distortion-across-projections">Explore: distortion across projections</h3>
@@ -1947,7 +1962,8 @@ PROJCRS["NAD83 / Maryland",
 </section>
 <section id="back-to-the-failure-fix-it-and-check-it" class="level2">
 <h2 class="anchored" data-anchor-id="back-to-the-failure-fix-it-and-check-it">6 Back to the failure: fix it and check it</h2>
-<p><strong>Why it failed</strong></p>
+<section id="why-it-failed" class="level3">
+<h3 class="anchored" data-anchor-id="why-it-failed">Why it failed</h3>
 <ul>
 <li>Cantons: coordinates around <strong>6 and 50</strong> (degrees)</li>
 <li>Raster: coordinates in the <strong>tens of thousands</strong> (meters)</li>
@@ -1955,7 +1971,9 @@ PROJCRS["NAD83 / Maryland",
 <li><code>crop()</code>: no overlap → <strong>stops</strong></li>
 <li><code>extract()</code>: no cells inside any polygon → <code>NaN</code>, <strong>silently</strong></li>
 </ul>
-<p><strong>The fix</strong></p>
+</section>
+<section id="the-fix" class="level3">
+<h3 class="anchored" data-anchor-id="the-fix">The fix</h3>
 <ul>
 <li>Put both layers in <strong>one CRS</strong></li>
 <li>Transform the <strong>vector</strong> to match the raster: moving vertices is exact, while reprojecting a raster resamples cell values</li>
@@ -2053,6 +2071,7 @@ SpatExtent : 49072.3397901184, 106196.374340225, 56455.2689687042, 139825.481555
 </div>
 </div>
 <hr>
+</section>
 </section>
 <section id="in-your-code" class="level2">
 <h2 class="anchored" data-anchor-id="in-your-code">7 In your code</h2>

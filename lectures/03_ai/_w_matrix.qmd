@@ -1,0 +1,144 @@
+<!-- The 3x3 grid: lab version (columns) by AI help (rows). The page's anchoring
+     graphic, so it's written to be reused in a deck: everything it says is in
+     the arrays below.
+     Orientation: least AI on TOP and least structure on the RIGHT, so moving up
+     or right means more of the work is the student's. Shading follows that
+     (row steps up + column steps right, 0 to 4).
+     Uses taskTabs() from ../02_preliminaries/_ojs_helpers.qmd. -->
+
+```{=html}
+<style>
+.mx-axis { font-weight: 600; margin: .2rem 0 .3rem; }
+.mx { display: grid; grid-template-columns: 6.6rem repeat(3, minmax(0, 1fr)); gap: .35rem; }
+.mx-col { font-weight: 600; text-align: center; line-height: 1.2; }
+.mx-col small, .mx-row small { display: block; font-weight: 400; font-size: .85rem; }
+.mx-row { font-weight: 600; line-height: 1.2; align-self: center; }
+.mx button {
+  font: inherit; font-size: .95rem; line-height: 1.25; text-align: left; cursor: pointer;
+  color: #1f1d1a; border: 2px solid #8f8774; border-radius: 0; padding: .45rem .5rem;
+  min-height: 5.6rem; display: flex; flex-direction: column; justify-content: space-between; gap: .3rem;
+}
+.mx button[aria-pressed="true"] { border-color: #1b557e; box-shadow: 0 0 0 2px #1b557e; }
+.mx button:focus-visible { outline: 3px solid #a85f00; outline-offset: 3px; }
+/* Cells outside the current view: paler and dashed, still readable and clickable */
+.mx button.off { background: transparent !important; border-style: dashed; color: #5c574d; }
+.mx-chip { align-self: flex-start; background: #9a3324; color: #fff; font-weight: 600; padding: 0 .45rem; }
+.mx-key { display: flex; align-items: center; gap: .5rem; font-size: .92rem; margin: .6rem 0; }
+.mx-key span.bar { flex: 0 0 7rem; height: .8rem; border: 1px solid #8f8774;
+  background: linear-gradient(90deg, #f8f6ec, #e6ebd2, #cfdcae, #b0c585, #93ae64); }
+.mx-detail { border-left: 6px solid #1b557e; background: #fff; padding: .5rem .8rem; margin-top: .6rem; }
+.mx-detail p { margin: 0 0 .35rem; } .mx-detail p:last-child { margin: 0; }
+/* Phones: row names sit above their row, so the cells get the full width */
+@media (max-width: 600px) {
+  .mx { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .3rem; }
+  .mx-corner { display: none; }
+  .mx-row { grid-column: 1 / -1; margin-top: .35rem; }
+  .mx-row small { display: inline; }
+  .mx button { font-size: .84rem; padding: .35rem; min-height: 5.8rem; }
+  .mx-col small { font-size: .78rem; }
+}
+</style>
+```
+
+```{ojs}
+//| echo: false
+{
+  const versions = [
+    {name: "Guided",   sub: "steps and functions given"},
+    {name: "Outlined", sub: "step goals given"},
+    {name: "Brief",    sub: "only the request given"}];
+  const helps = [
+    {name: "AI explains",       sub: "Levels 1–2"},
+    {name: "AI writes a line",  sub: "Level 3"},
+    {name: "AI writes a chunk", sub: "Level 4"}];
+  // cells[row][column]: short = text in the cell; the rest shows on click
+  const cells = [
+    [{short: "Follow the steps, write the code",
+      good: "Getting started, or working without AI. The handout does the planning, so your effort goes into the code.",
+      ask: "Do I know why each step is there, or only how to do it?"},
+     {short: "Work out each step, write the code",
+      good: "Practicing how to turn a goal into functions.",
+      ask: "Could I have written this step's goal myself?"},
+     {short: "Plan it, write it",
+      good: "Finding out what you can do on your own. This is the most independent spot on the grid.",
+      ask: "Is this a useful struggle, or have I been stuck long enough to ask for more help?"}],
+    [{short: "Follow the steps, get help with a line",
+      good: "Learning new functions. You know which one you need; AI shows you how to call it.",
+      ask: "Could I change this line without asking again?"},
+     {short: "Work out each step, get help with a line",
+      good: "Keeping the thinking while getting past syntax.",
+      ask: "Did I choose the function, or did the AI?"},
+     {short: "Plan it, get help with a line",
+      good: "Practicing planning, when syntax is what slows you down.",
+      ask: "Does this line fit my plan, or did my plan change to fit the line?"}],
+    [{short: "Steps given, code given",
+      good: "Getting through something that's far too hard today. This is the most support you can get, so there's little left for you to practice.",
+      ask: "What part of this is mine? If the answer is “nothing”, move up or right."},
+     {short: "Direct each step, check the code",
+      good: "Practicing reading and checking code you didn't write.",
+      ask: "Can I explain every line, and what would go wrong without it?"},
+     {short: "Plan it, direct the AI, check it all",
+      good: "Practicing breaking down a problem and judging the results. There's a lot of code to explain.",
+      ask: "How would I know if this were wrong?"}]];
+
+  // Views. on: which cells are lit, as "row,column". tags: labels on cells.
+  const all = cells.flatMap((r, i) => r.map((_, j) => `${i},${j}`));
+  const views = [
+    {name: "The whole grid", on: all, tags: {},
+     say: html`<b>Click any cell</b> to see what it's good for.`},
+    {name: "Lab 1", on: ["0,0", "0,1", "1,0", "1,1"], tags: {},
+     say: html`<b>For Lab 1, choose from these four</b>: Guided or Outlined, at Levels 1–3. You'll get the Brief version too, to see where the labs are heading. Level 4 comes later.`},
+    {name: "Student A", on: ["1,0", "1,1", "0,2"], tags: {"1,0": "Early", "1,1": "Middle", "0,2": "Late"},
+     say: html`<b>Student A needs less help over time</b>: less from the handout, then less from AI.`},
+    {name: "Student B", on: ["0,0", "1,1", "2,2"], tags: {"0,0": "Early", "1,1": "Middle", "2,2": "Late"},
+     say: html`<b>Student B uses more AI over time</b>, but on work with less structure. What grows is the planning, directing and checking.`}];
+
+  const ramp = ["#f8f6ec", "#e6ebd2", "#cfdcae", "#b0c585", "#93ae64"];
+  const say = html`<div class="tw-do" role="status"></div>`;
+  const detail = html`<div class="mx-detail" role="status"></div>`;
+  const grid = html`<div class="mx"></div>`;
+  const buttons = {};
+
+  grid.append(html`<div class="mx-corner"></div>`);
+  versions.forEach(v => grid.append(html`<div class="mx-col">${v.name}<small>${v.sub}</small></div>`));
+  helps.forEach((h, i) => {
+    grid.append(html`<div class="mx-row">${h.name} <small>${h.sub}</small></div>`);
+    versions.forEach((v, j) => {
+      const b = html`<button type="button" aria-pressed="false"></button>`;
+      b.style.background = ramp[(2 - i) + j];
+      b.onclick = () => pick(i, j);
+      buttons[`${i},${j}`] = b;
+      grid.append(b);
+    });
+  });
+
+  function pick(i, j) {
+    for (const [k, b] of Object.entries(buttons)) b.setAttribute("aria-pressed", k === `${i},${j}`);
+    const c = cells[i][j];
+    detail.replaceChildren(
+      html`<p><b>${versions[j].name} + ${helps[i].name}</b> (${helps[i].sub})</p>`,
+      html`<p><b>Good for:</b> ${c.good}</p>`,
+      html`<p><b>Ask yourself:</b> ${c.ask}</p>`);
+  }
+  function show(n) {
+    const v = views[n];
+    say.replaceChildren(v.say.cloneNode(true));
+    helps.forEach((h, i) => versions.forEach((w, j) => {
+      const k = `${i},${j}`, b = buttons[k];
+      b.className = v.on.includes(k) ? "" : "off";
+      b.setAttribute("aria-label", `${w.name}, ${h.name}: ${cells[i][j].short}${v.tags[k] ? `. ${v.tags[k]} in the semester` : ""}`);
+      b.replaceChildren(html`<span>${cells[i][j].short}</span>`);
+      if (v.tags[k]) b.append(html`<span class="mx-chip">${v.tags[k]}</span>`);
+    }));
+    const [i, j] = v.on[0].split(",").map(Number);
+    pick(i, j);
+  }
+  const tabs = taskTabs("Show:", views.map(v => v.name), show);
+  show(0);
+  return html`<div class="widget" id="w-matrix">${tabs}${say}
+    <div class="mx-axis">Across: how much structure the lab gives you. Down: how much the AI writes.</div>
+    ${grid}
+    <div class="mx-key"><span class="bar" aria-hidden="true"></span><span>Darker = more of the work is yours</span></div>
+    ${detail}</div>`;
+}
+```

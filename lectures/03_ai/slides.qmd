@@ -1,0 +1,337 @@
+---
+title: "How will we use AI?"
+subtitle: "Session 3 · in class"
+# SHORT IN-CLASS DECK for Session 3. index.qmd in this folder is the full page.
+# The level cards (_level1-5.qmd) and the grid (_w_matrix.qmd) are include
+# files used by both, so the two can't drift.
+#
+# Presenting: arrow keys / space. S = speaker view, F = fullscreen.
+format:
+  revealjs:
+    theme: [simple, ../../deck.scss]
+    css: ../../styles.css
+    # Fonts (the site sets them for html pages only)
+    include-in-header: ../../_deck_head.html
+    highlight-style: ../../gda.theme
+    width: 1280
+    height: 760
+    margin: 0.05
+    slide-number: true
+    hash: true
+    transition: fade
+    transition-speed: fast
+    controls-layout: bottom-right
+    code-line-numbers: false
+    echo: true
+knitr:
+  opts_chunk:
+    comment: ""
+    dev.args: {bg: "transparent"}
+---
+
+```{r}
+#| label: setup
+#| include: false
+#| message: false
+# Hidden setup: the Session 2 table, used by the level cards
+library(dplyr)
+library(ggplot2)
+# Plots for a projector, on the slide's own paper color
+theme_set(theme_minimal(base_size = 15) + theme(plot.background = element_rect(fill = "transparent", color = NA)))
+options(width = 80)
+tracts <- read.csv("../02_preliminaries/baltimore_tracts.csv")
+```
+
+## Finishing or learning?
+
+- AI is **allowed** in this course, and you'll probably use it at work
+- **The problem:** AI can get you to the first box without the second, and from
+  the inside they can feel the same
+
+:::: {.tiles}
+::: {.tile .ochre}
+Finishing
+
+The code runs. The lab is turned in.
+:::
+::: {.tile .green}
+Learning
+
+You can explain it, change it, and do it again without help.
+:::
+::::
+
+::: {.reading-note}
+Everything here, with more detail:
+<https://malonzo47.github.io/gda-2027s/lectures/03_ai/>
+:::
+
+```{=html}
+<style>
+/* This deck only: a whole script, one bar per line. (Tiles, bars, badges and
+   level chips are shared by all decks and live in styles.css.) */
+.wall { columns: 4; column-gap: 1.6rem; background: #f8f6ec; border: 1px solid #8f8774; padding: .6rem .9rem; }
+.wall i { display: block; height: 4px; margin-bottom: 3px; background: #9a3324; break-inside: avoid; }
+</style>
+```
+
+<!-- Button helpers for the grid. Inside this slide on purpose: before the first
+     heading they would make an empty slide. -->
+{{< include ../02_preliminaries/_ojs_helpers.qmd >}}
+
+## Who learned more? {.predict-slide}
+
+- **52 programmers** learned a coding library that was new to them
+- Some could use AI, some couldn't
+- Then everyone took a quiz, **without AI**
+
+**Who scored higher, and by how much?**
+
+::: {.fragment .answer}
+```{=html}
+<div class="bars">
+<div class="bl">Learned <b>with</b> AI</div><div class="bt"><span class="b-ochre" style="left:0.0%;width:50.0%"></span><b style="left:51.0%">50%</b></div>
+<div class="bl">Learned <b>without</b> AI</div><div class="bt"><span class="b-green" style="left:0.0%;width:67.0%"></span><b style="left:68.0%">67%</b></div>
+</div>
+```
+
+Average quiz score. [Shen & Tamkin (2026)](https://arxiv.org/abs/2601.20245), a
+preprint from a research program run by Anthropic, which sells an AI assistant
+:::
+
+## It seems to matter how you use it
+
+- Same study, quiz scores by **what people did with AI**:
+
+```{=html}
+<div class="bars">
+<div class="bl">Asked about concepts, or worked to understand the code</div><div class="bt"><span class="b-green" style="left:65.0%;width:21.0%"></span><b style="left:87.0%">65–86%</b></div>
+<div class="bl">Handed over the writing or debugging</div><div class="bt"><span class="b-red" style="left:24.0%;width:15.0%"></span><b style="left:40.0%">24–39%</b></div>
+</div>
+```
+
+- **Note:** these groups were tiny, and people chose their own approach
+- **A larger study** found something similar: about 1,000 high school math
+  students. With a plain chatbot, they did **17% worse** on a later exam without
+  AI. With a tutor that had guardrails, about the same as with no AI
+  ([Bastani et al., 2025](https://ideas.repec.org/a/nas/journl/v122y2025pe2422633122.html))
+
+## Five levels of asking
+
+- "Use AI responsibly" doesn't tell you what to do. A level describes **one
+  request**:
+
+::: {.verb-table}
+| Level | You ask the AI to… | | In this course |
+|---|---|---|---|
+| [1]{.chip .go} | Explain an error | AI explains | From today |
+| [2]{.chip .go} | Explain code | AI explains | From today |
+| [3]{.chip .care} | Write a line, or one function call | AI writes | From today |
+| [4]{.chip .care} | Write a chunk | AI writes | Later |
+| [5]{.chip .stop} | Write the whole script | AI writes | Don't do this |
+
+: {tbl-colwidths="[10,42,24,24]"}
+:::
+
+[How much code did I not write that I now have to explain?]{.big-q}
+
+- This scale is **ours**, and untested. Tell us where it doesn't work
+
+## Compare asthma in the City and the County
+
+{{< include _level1.qmd >}}
+
+## Same task, Level 2 {.with-fig}
+
+{{< include _level2.qmd >}}
+
+[Still your code. You're asking about one line of it:]{.lead}
+
+```{r}
+#| eval: false
+#| code-line-numbers: "2"
+tracts %>%
+  group_by(county) %>%
+  summarize(mean_asthma = mean(asthma))
+```
+
+## Same task, Level 3
+
+{{< include _level3.qmd >}}
+
+## Same task, Level 4 {.with-fig}
+
+{{< include _level4.qmd >}}
+
+[You might get this. Which choices did you not make?]{.lead}
+
+```{r}
+#| output-location: column
+#| fig-width: 5
+#| fig-height: 2.7
+#| fig-alt: "Bar chart of average modeled asthma: about 13 percent in the City and 11 percent in the County"
+county_asthma <- tracts %>%
+  group_by(county) %>%
+  summarize(
+    mean_asthma = mean(asthma, na.rm = TRUE)
+  )
+
+ggplot(county_asthma,
+       aes(x = county, y = mean_asthma)) +
+  geom_col(fill = "#dbb155")
+```
+
+## Same task, Level 5 {.with-fig}
+
+{{< include _level5.qmd >}}
+
+[A real AI script, from a similar request: 108 lines, the shortest we got. You wrote none of them.]{.lead}
+
+```{=html}
+<!-- Bar lengths are the real line lengths of that script -->
+<div class="wall" role="img" aria-label="108 red bars, one for each line of a script written by AI"><i style="width:78%"></i><i style="width:61%"></i><i style="width:54%"></i><i style="width:11%"></i><i style="width:15%"></i><i style="width:16%"></i><i style="width:15%"></i><i style="width:17%"></i><i style="width:16%"></i><i style="width:33%"></i><i style="width:89%"></i><i style="width:66%"></i><i style="width:20%"></i><i style="width:20%"></i><i style="width:96%"></i><i style="width:24%"></i><i style="width:42%"></i><i style="width:43%"></i><i style="width:59%"></i><i style="width:61%"></i><i style="width:20%"></i><i style="width:51%"></i><i style="width:18%"></i><i style="width:45%"></i><i style="width:47%"></i><i style="width:30%"></i><i style="width:51%"></i><i style="width:25%"></i><i style="width:8%"></i><i style="width:92%"></i><i style="width:70%"></i><i style="width:31%"></i><i style="width:25%"></i><i style="width:35%"></i><i style="width:26%"></i><i style="width:29%"></i><i style="width:29%"></i><i style="width:23%"></i><i style="width:3%"></i><i style="width:75%"></i><i style="width:49%"></i><i style="width:1%"></i><i style="width:27%"></i><i style="width:38%"></i><i style="width:61%"></i><i style="width:42%"></i><i style="width:83%"></i><i style="width:26%"></i><i style="width:1%"></i><i style="width:29%"></i><i style="width:62%"></i><i style="width:25%"></i><i style="width:1%"></i><i style="width:48%"></i><i style="width:78%"></i><i style="width:46%"></i><i style="width:8%"></i><i style="width:32%"></i><i style="width:21%"></i><i style="width:1%"></i><i style="width:34%"></i><i style="width:56%"></i><i style="width:71%"></i><i style="width:82%"></i><i style="width:1%"></i><i style="width:49%"></i><i style="width:43%"></i><i style="width:58%"></i><i style="width:59%"></i><i style="width:49%"></i><i style="width:71%"></i><i style="width:50%"></i><i style="width:83%"></i><i style="width:38%"></i><i style="width:72%"></i><i style="width:43%"></i><i style="width:39%"></i><i style="width:81%"></i><i style="width:45%"></i><i style="width:26%"></i><i style="width:74%"></i><i style="width:24%"></i><i style="width:25%"></i><i style="width:20%"></i><i style="width:49%"></i><i style="width:27%"></i><i style="width:45%"></i><i style="width:25%"></i><i style="width:5%"></i><i style="width:7%"></i><i style="width:59%"></i><i style="width:76%"></i><i style="width:62%"></i><i style="width:79%"></i><i style="width:100%"></i><i style="width:5%"></i><i style="width:31%"></i><i style="width:8%"></i><i style="width:64%"></i><i style="width:61%"></i><i style="width:77%"></i><i style="width:31%"></i><i style="width:46%"></i><i style="width:3%"></i><i style="width:8%"></i><i style="width:75%"></i><i style="width:59%"></i><i style="width:54%"></i></div>
+```
+
+## What level is each request? {.predict-slide}
+
+In pairs. Agree on a level, or on why you can't.
+
+:::: {.tiles .badged}
+::: {.tile}
+A
+
+"What does `object 'income' not found` mean?"
+:::
+::: {.tile}
+B
+
+"Here's my script. It doesn't work. Fix it."
+:::
+::: {.tile}
+C
+
+"What's the argument that puts a `geom_histogram()` into 20 bins?"
+:::
+::: {.tile}
+D
+
+"Explain this 40-line script, one line at a time."
+:::
+::: {.tile}
+E
+
+"What steps would I need to compare tree cover in rich and poor neighborhoods? No code."
+:::
+::: {.tile}
+F
+
+You ask for one line. You get it, plus 25 more. You paste it all in.
+:::
+::::
+
+## Two choices: help from the lab, help from the AI
+
+{{< include _w_matrix.qmd >}}
+
+## A starter prompt
+
+- **Why:** AI assistants tend to give you **more than you asked for**
+- **Paste it at the start of every new chat.** Start a new chat for each task
+
+:::: {.tiles .three}
+::: {.tile}
+Keep it small
+
+Do only what I ask, simply, with the packages we use
+:::
+::: {.tile}
+Explain it
+
+Each function, the cause of any error, the CRS and units
+:::
+::: {.tile}
+Help me check
+
+Suggest a check, and say when you're unsure
+:::
+::::
+
+::: {.reading-note}
+Copy it from section 4 of the page:
+<https://malonzo47.github.io/gda-2027s/lectures/03_ai/#a-starter-prompt>
+:::
+
+## Does it work?
+
+- Six requests, three Claude models. **Lines of code** that came back:
+
+```{=html}
+<div class="bars">
+<div class="bl">A chunk, <b>with</b> the prompt</div><div class="bt"><span class="b-green" style="left:3.5%;width:2.0%"></span><b style="left:6.5%">7–11</b></div>
+<div class="bl">A chunk, without</div><div class="bt"><span class="b-ochre" style="left:12.0%;width:7.5%"></span><b style="left:20.5%">24–39</b></div>
+<div class="bl">Whole script, <b>with</b> the prompt</div><div class="bt"><span class="b-green" style="left:0.0%;width:3.0%"></span><b style="left:4.0%">0–6: a plan instead</b></div>
+<div class="bl">Whole script, without</div><div class="bt"><span class="b-ochre" style="left:54.0%;width:33.0%"></span><b style="left:88.0%">108–174</b></div>
+</div>
+```
+
+- **Suggested a check:** 18 of 18 with the prompt, 11 of 18 without
+- Without it, all three wrote the chunk in **Python**. Nobody had said we use R
+- **Note:** one try each, and only Claude. Shorter answers, not more learning
+
+## Try it: stay at Level 1 {.predict-slide}
+
+This should give the average temperature. It doesn't:
+
+```{r}
+#| warning: true
+airquality %>%
+  summarize(mean_temp = mean("Temp"))
+```
+
+1. New chat. Paste the **starter prompt**
+2. Ask it to **explain the warning**, without fixing the code
+3. Close the chat. **Tell your partner** what went wrong, then fix it yourself
+
+::: {.fragment .answer}
+Did the AI stay at Level 1? What did you do if it didn't?
+:::
+
+## For Lab 1
+
+- **Why choose?** So you decide how much help you get, not the AI
+
+:::: {.tiles}
+::: {.tile}
+Lab version
+
+**Guided** or **Outlined**. You'll see Brief, but it's for later
+:::
+::: {.tile .green}
+Help from AI
+
+**None**, or up to **Level 3**
+:::
+::::
+
+- **Choose before you start.** You can move partway through
+- Write down **what you chose**, and how you **checked** what the AI gave you
+- Your choice **doesn't affect your grade**, but you'll **explain your lab code
+  in class, without AI**
+
+[How much code did I not write that I now have to explain?]{.big-q}
+
+```{=html}
+<script>
+// After a click on a widget button, give the keyboard back to reveal.js, so
+// the arrow keys change slides and space doesn't press the button again.
+document.addEventListener("click", e => {
+  const t = e.target.closest("button");
+  if (!t || !t.closest(".reveal .slides")) return;
+  setTimeout(() => {
+    if (document.activeElement && document.activeElement !== document.body) {
+      document.activeElement.blur();
+    }
+  }, 0);
+});
+</script>
+```

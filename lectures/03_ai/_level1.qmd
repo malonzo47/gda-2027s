@@ -1,0 +1,28 @@
+<!-- Level 1 card, shared by index.qmd and slides.qmd -->
+
+::: {.ex .ex-go}
+::: {.ex-head}
+**Level 1** [Explain an error]{} [AI explains]{.who}
+:::
+
+You wrote this, and it failed:
+
+```{r}
+#| error: true
+tracts %>%
+  group_by(county) %>%
+  summarize(mean_asthma = mean(Asthma))
+```
+
+::: {.ex-row}
+You ask
+
+"What does this error mean? Don't fix it for me."
+:::
+
+::: {.ex-row}
+You explain
+
+**Nothing new.** You learn that R cares about capital letters, and you make the fix
+:::
+:::

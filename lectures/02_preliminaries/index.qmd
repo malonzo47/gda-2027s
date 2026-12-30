@@ -62,40 +62,69 @@ stations    <- c("north", "harbor", "west")
 - Our file: **census tracts in Baltimore** City and County, one row per tract.
   [Download `baltimore_tracts.csv`](baltimore_tracts.csv){download="baltimore_tracts.csv"}
 
-**Load it.** `read.csv()` reads the file and returns a data frame. Store it, or
-it's only printed:
+::: {.ex}
+::: {.ex-head}
+**Load it** [`read.csv()`]{.who}
+:::
+
+It reads the file and returns a data frame. Store it, or it's only printed:
 
 ```{r}
 tracts <- read.csv("baltimore_tracts.csv")
 ```
+:::
 
-**Did it all arrive?** `dim()` gives the number of rows, then columns:
+::: {.ex}
+::: {.ex-head}
+**Did it all arrive?** [`dim()`]{.who}
+:::
+
+It gives the number of rows, then columns:
 
 ```{r}
 dim(tracts)
 ```
+:::
 
-**Is each column the right type?** `str()` lists every column with its type:
-`int` and `num` are numbers, `chr` is text:
+::: {.ex}
+::: {.ex-head}
+**Is each column the right type?** [`str()`]{.who}
+:::
+
+It lists every column with its type: `int` and `num` are numbers, `chr` is
+text:
 
 ```{r}
 str(tracts)
 ```
+:::
 
-**Do the values look right?** `head()` shows the first 6 rows:
+::: {.ex}
+::: {.ex-head}
+**Do the values look right?** [`head()`]{.who}
+:::
+
+It shows the first 6 rows:
 
 ```{r}
 head(tracts)
 ```
+:::
 
-**Is anything missing?** `summary()` gives the range of a column and counts its
-missing values (`NA`). It works on a whole table too:
+::: {.ex}
+::: {.ex-head}
+**Is anything missing?** [`summary()`]{.who}
+:::
+
+It gives the range of a column and counts its missing values (`NA`). It works
+on a whole table too:
 
 ```{r}
 summary(tracts$asthma)
 ```
+:::
 
-- What each column means:
+#### What each column means
 
 | Column | Meaning |
 |---|---|
@@ -299,7 +328,7 @@ library(ggplot2)
 ```
 :::
 
-**The code behind it**
+#### The code behind it
 
 ```{r}
 #| label: scatter-code
@@ -314,7 +343,7 @@ ggplot(tracts, aes(x = med_inc, y = imperv)) +
   )
 ```
 
-**What each part does**
+#### What each part does
 
 - `aes(x = med_inc, y = imperv)` puts income across and impervious cover up.
   "Impervious cover **by** income" means **y by x**

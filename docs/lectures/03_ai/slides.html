@@ -1,0 +1,1382 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<script src="../../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../../site_libs/quarto-html/tabby.min.js"></script>
+<script src="../../site_libs/quarto-html/popper.min.js"></script>
+<script src="../../site_libs/quarto-html/tippy.umd.min.js"></script>
+<link href="../../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../../site_libs/quarto-html/light-border.css" rel="stylesheet">
+<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-2a335319233d483a11abf8dbb5f3a946.css" rel="stylesheet" id="quarto-text-highlighting-styles"><meta charset="utf-8">
+  <meta name="generator" content="quarto-1.10.18">
+
+  <title>Geospatial Data Analysis – How will we use AI?</title>
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, minimal-ui">
+  <link rel="stylesheet" href="../../site_libs/revealjs/dist/reset.css">
+  <link rel="stylesheet" href="../../site_libs/revealjs/dist/reveal.css">
+  <style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: 1.5em;}
+    div.column{flex: auto;}
+    @media screen {
+    div.columns{gap: min(4vw, 1.5em);}
+    div.column{overflow-x: auto;}
+    }
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    ul.task-list{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+      vertical-align: middle;
+    }
+    /* CSS for syntax highlighting */
+    html { -webkit-text-size-adjust: 100%; }
+    pre > code.sourceCode { white-space: pre; position: relative; }
+    pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+    pre > code.sourceCode > span:empty { height: 1.2em; }
+    .sourceCode { overflow: visible; }
+    code.sourceCode > span { color: inherit; text-decoration: inherit; }
+    div.sourceCode { margin: 1em 0; }
+    pre.sourceCode { margin: 0; }
+    @media screen {
+    div.sourceCode { overflow: auto; }
+    }
+    @media print {
+    pre > code.sourceCode { white-space: pre-wrap; }
+    pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+    }
+    pre.numberSource code
+      { counter-reset: source-line 0; }
+    pre.numberSource code > span
+      { position: relative; left: -4em; counter-increment: source-line; }
+    pre.numberSource code > span > a:first-child::before
+      { content: counter(source-line);
+        position: relative; left: -1em; text-align: right; vertical-align: baseline;
+        border: none; display: inline-block;
+        -webkit-touch-callout: none; -webkit-user-select: none;
+        -khtml-user-select: none; -moz-user-select: none;
+        -ms-user-select: none; user-select: none;
+        padding: 0 4px; width: 4em;
+        color: #5e584a;
+      }
+    pre.numberSource { margin-left: 3em; border-left: 1px solid #5e584a;  padding-left: 4px; }
+    div.sourceCode
+      { color: #1f1d1a; background-color: #e8e1cb; }
+    @media screen {
+    pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+    }
+    code span { color: #1f1d1a; } /* Normal */
+    code span.al { color: #8f2e20; } /* Alert */
+    code span.an { color: #5e584a; font-style: italic; } /* Annotation */
+    code span.at { color: #1b557e; } /* Attribute */
+    code span.bn { color: #6e4219; } /* BaseN */
+    code span.bu { color: #1b557e; } /* BuiltIn */
+    code span.cf { color: #8f2e20; } /* ControlFlow */
+    code span.ch { color: #3d5a1c; } /* Char */
+    code span.cn { color: #8f2e20; } /* Constant */
+    code span.co { color: #5e584a; font-style: italic; } /* Comment */
+    code span.cv { color: #5e584a; font-style: italic; } /* CommentVar */
+    code span.do { color: #5e584a; font-style: italic; } /* Documentation */
+    code span.dt { color: #8f2e20; } /* DataType */
+    code span.dv { color: #6e4219; } /* DecVal */
+    code span.er { color: #8f2e20; } /* Error */
+    code span.ex { color: #1b557e; } /* Extension */
+    code span.fl { color: #6e4219; } /* Float */
+    code span.fu { color: #1b557e; } /* Function */
+    code span.im { color: #8f2e20; } /* Import */
+    code span.in { color: #5e584a; font-style: italic; } /* Information */
+    code span.kw { color: #8f2e20; } /* Keyword */
+    code span.op { color: #1f1d1a; } /* Operator */
+    code span.ot { color: #1f1d1a; } /* Other */
+    code span.pp { color: #8f2e20; } /* Preprocessor */
+    code span.re { color: #5e584a; font-style: italic; } /* RegionMarker */
+    code span.sc { color: #8f2e20; } /* SpecialChar */
+    code span.ss { color: #3d5a1c; } /* SpecialString */
+    code span.st { color: #3d5a1c; } /* String */
+    code span.va { color: #1f1d1a; } /* Variable */
+    code span.vs { color: #3d5a1c; } /* VerbatimString */
+    code span.wa { color: #5e584a; font-style: italic; } /* Warning */
+  </style>
+  <link rel="stylesheet" href="../../site_libs/revealjs/dist/theme/quarto-8fd088def91a686160990753c119a878.css">
+  <link rel="stylesheet" href="../../styles.css">
+  <link href="../../site_libs/revealjs/plugin/quarto-line-highlight/line-highlight.css" rel="stylesheet">
+  <link href="../../site_libs/revealjs/plugin/reveal-menu/menu.css" rel="stylesheet">
+  <link href="../../site_libs/revealjs/plugin/reveal-menu/quarto-menu.css" rel="stylesheet">
+  <link href="../../site_libs/revealjs/plugin/quarto-support/footer.css" rel="stylesheet">
+  <style type="text/css">
+    .reveal div.sourceCode {
+      margin: 0;
+      overflow: auto;
+    }
+    .reveal div.hanging-indent {
+      margin-left: 1em;
+      text-indent: -1em;
+    }
+    .reveal .slide:not(.center) {
+      height: 100%;
+    }
+    .reveal .slide.scrollable {
+      overflow-y: auto;
+    }
+    .reveal .footnotes {
+      height: 100%;
+      overflow-y: auto;
+    }
+    .reveal .slide .absolute {
+      position: absolute;
+      display: block;
+    }
+    .reveal .footnotes ol {
+      counter-reset: ol;
+      list-style-type: none; 
+      margin-left: 0;
+    }
+    .reveal .footnotes ol li:before {
+      counter-increment: ol;
+      content: counter(ol) ". "; 
+    }
+    .reveal .footnotes ol li > p:first-child {
+      display: inline-block;
+    }
+    .reveal .slide ul,
+    .reveal .slide ol {
+      margin-bottom: 0.5em;
+    }
+    .reveal .slide ul li,
+    .reveal .slide ol li {
+      margin-top: 0.4em;
+      margin-bottom: 0.2em;
+    }
+    .reveal .slide ul[role="tablist"] li {
+      margin-bottom: 0;
+    }
+    .reveal .slide ul li > *:first-child,
+    .reveal .slide ol li > *:first-child {
+      margin-block-start: 0;
+    }
+    .reveal .slide ul li > *:last-child,
+    .reveal .slide ol li > *:last-child {
+      margin-block-end: 0;
+    }
+    .reveal .slide .columns:nth-child(3) {
+      margin-block-start: 0.8em;
+    }
+    .reveal blockquote {
+      box-shadow: none;
+    }
+    .reveal .tippy-content>* {
+      margin-top: 0.2em;
+      margin-bottom: 0.7em;
+    }
+    .reveal .tippy-content>*:last-child {
+      margin-bottom: 0.2em;
+    }
+    .reveal .slide > img.stretch.quarto-figure-center,
+    .reveal .slide > img.r-stretch.quarto-figure-center {
+      display: block;
+      margin-left: auto;
+      margin-right: auto; 
+    }
+    .reveal .slide > img.stretch.quarto-figure-left,
+    .reveal .slide > img.r-stretch.quarto-figure-left  {
+      display: block;
+      margin-left: 0;
+      margin-right: auto; 
+    }
+    .reveal .slide > img.stretch.quarto-figure-right,
+    .reveal .slide > img.r-stretch.quarto-figure-right  {
+      display: block;
+      margin-left: auto;
+      margin-right: 0; 
+    }
+  </style>
+  <!-- Survey Sheet fonts for the in-class decks (lectures/NN_*/slides.qmd).
+       The site pages load the same fonts through include-in-header in
+       _quarto.yml, which applies to the html format only. -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Crimson+Pro:ital,wght@0,400;0,600;1,400;1,600&amp;family=Barlow+Semi+Condensed:wght@500;600&amp;family=IBM+Plex+Mono:wght@400;500&amp;display=swap">
+  <script type="module" src="../../site_libs/quarto-ojs/quarto-ojs-runtime.js"></script>
+  <link href="../../site_libs/quarto-ojs/quarto-ojs.css" rel="stylesheet">
+</head>
+<body class="quarto-light">
+  <div class="reveal">
+    <div class="slides">
+
+<section id="title-slide" class="quarto-title-block center">
+  <h1 class="title">How will we use AI?</h1>
+  <p class="subtitle">Session 3 · in class</p>
+
+<div class="quarto-title-authors">
+</div>
+
+</section>
+<section id="finishing-or-learning" class="slide level2">
+<h2>Finishing or learning?</h2>
+<ul>
+<li>AI is <strong>allowed</strong> in this course, and you’ll probably use it at work</li>
+<li><strong>The problem:</strong> AI can get you to the first box without the second, and from the inside they can feel the same</li>
+</ul>
+<div class="tiles">
+<div class="tile ochre">
+<p>Finishing</p>
+<p>The code runs. The lab is turned in.</p>
+</div>
+<div class="tile green">
+<p>Learning</p>
+<p>You can explain it, change it, and do it again without help.</p>
+</div>
+</div>
+<div class="reading-note">
+<p>Everything here, with more detail: <a href="https://malonzo47.github.io/gda-2027s/lectures/03_ai/" class="uri">https://malonzo47.github.io/gda-2027s/lectures/03_ai/</a></p>
+</div>
+<style>
+/* This deck only: a whole script, one bar per line. (Tiles, bars, badges and
+   level chips are shared by all decks and live in styles.css.) */
+.wall { columns: 4; column-gap: 1.6rem; background: #f8f6ec; border: 1px solid #8f8774; padding: .6rem .9rem; }
+.wall i { display: block; height: 4px; margin-bottom: 3px; background: #9a3324; break-inside: avoid; }
+</style>
+<!-- Button helpers for the grid. Inside this slide on purpose: before the first
+     heading they would make an empty slide. -->
+<!-- Shared by the widgets, quiz and carousel on this page: colors (same palette as
+     Sessions 4 and 5) and the activity look (labeled buttons, a "Do this" card,
+     numbered parts, a check line). -->
+<style>
+.tw-pick { font-weight: 600; margin: 0 0 .3rem; }
+.tw-tabs { display: flex; flex-wrap: wrap; gap: .4rem; margin: 0 0 .6rem; }
+.tw-tabs button, .tw-btn, .tw-small button {
+  font: inherit; font-weight: 600; line-height: 1.3; padding: .35rem .8rem; cursor: pointer;
+  color: #1b557e; background: #fff; border: 2px solid #1b557e; border-radius: 0;
+}
+.tw-tabs button[aria-pressed="true"], .tw-btn.main { background: #1b557e; color: #fff; }
+.tw-btn:disabled { opacity: .35; cursor: default; }
+.tw-tabs button:focus-visible, .tw-btn:focus-visible, .tw-small button:focus-visible { outline: 3px solid #a85f00; outline-offset: 2px; }
+.tw-do { border-left: 6px solid #46622a; background: #dce4c4; padding: .5rem .8rem; margin: 0 0 .8rem; }
+.tw-part { font-weight: 600; margin: .9rem 0 .3rem; }
+.tw-part span { display: inline-block; min-width: 1.5em; text-align: center; margin-right: .4em; background: #33414d; color: #fff; }
+.tw-ok   { border-left: 6px solid #46622a; padding: .2rem .7rem; margin: .6rem 0; }
+.tw-no   { border-left: 6px solid #a85f00; padding: .2rem .7rem; margin: .6rem 0; }
+.tw-ok b { color: #3d5a22; } .tw-no b { color: #8a4b00; }
+.tw-err  { color: #b3303f; font-weight: 600; }
+.tw-table { overflow-x: auto; }
+.tw-table table { font-family: "IBM Plex Mono", Consolas, monospace; font-size: .85rem; margin: 0; width: auto; }
+.tw-table th, .tw-table td { padding: .12rem .7rem .12rem .2rem; }
+.tw-step { display: flex; flex-wrap: wrap; align-items: center; gap: .2rem .5rem; margin: .25rem 0; font-family: "IBM Plex Mono", Consolas, monospace; font-size: .88rem; }
+.tw-step label { font-weight: 600; min-width: 4em; }
+.tw-step select { font: inherit; max-width: 100%; padding: .25rem; border: 2px solid #1b557e; background: #fff; }
+.tw-guess { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
+.tw-guess input { font: inherit; width: 4.2em; padding: .25rem .4rem; border: 2px solid #1b557e; }
+.tw-small { display: flex; flex-wrap: wrap; gap: .35rem; margin-top: .4rem; }
+.tw-small button { padding: .15rem .55rem; font-size: .9rem; }
+.tw-log { font-size: .9rem; margin: .3rem 0 .6rem; padding-left: 1.3rem; }
+.widget pre.tw-code { margin: 0 0 .6rem; overflow-x: auto; font-size: .88rem; }
+.widget pre.tw-code mark { background: #ffd98a; color: inherit; padding: .05em 0; }
+/* Phones: all five table columns must fit (asthma is the last one), and
+   each %>% stays beside its dropdown */
+@media (max-width: 600px) {
+  /* !important: the site's own phone rules for tables would win otherwise */
+  .tw-table table { font-size: .74rem !important; }
+  .tw-table th, .tw-table td { font-size: inherit !important; padding: .12rem .45rem .12rem 0 !important; }
+  .tw-step { flex-wrap: nowrap; font-size: .76rem; }
+  .tw-step label { min-width: 0; white-space: nowrap; }
+  .tw-step select { flex: 1 1 0; min-width: 0; }
+  .tw-guess { gap: .35rem; }
+  .tw-guess input { width: 2.6em; }
+}
+/* Click-to-answer quiz */
+.tw-q { border-top: 1px solid #c9c2ad; padding: .8rem 0 .5rem; }
+.tw-q:first-of-type { border-top: 0; padding-top: .2rem; }
+.tw-q p { margin: 0 0 .45rem; font-weight: 600; }
+.tw-q p .n { color: #6c7a86; margin-right: .3em; }
+.tw-choices { display: grid; gap: .35rem; }
+.tw-choices button {
+  font: inherit; text-align: left; padding: .4rem .7rem; cursor: pointer; overflow-wrap: anywhere;
+  color: #33414d; background: #fff; border: 2px solid #1b557e; border-radius: 0;
+}
+.tw-choices button:hover { background: #eaf1f5; }
+.tw-choices button:focus-visible { outline: 3px solid #a85f00; outline-offset: 2px; }
+.tw-choices button.right { border-color: #46622a; background: #dce4c4; font-weight: 600; }
+.tw-choices button.wrong { border-color: #a85f00; background: #f8e8cf; }
+/* Carousel: one common ggplot problem per slide */
+.tw-nav { display: flex; align-items: center; gap: .7rem; margin-bottom: .8rem; }
+.tw-slide-title p, p.tw-slide-title { font-weight: 600; font-size: 1.1rem; margin: 0 0 .6rem; }
+.tw-label { font-weight: 600; color: #46622a; }
+.tw-label p { margin: 0 0 .2rem; }
+.tw-cols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 1.2rem; }
+.tw-carousel pre, .tw-carousel pre code { white-space: pre-wrap !important; overflow-wrap: anywhere; }
+.tw-carousel pre { font-size: .82rem; }
+/* Small enough that no code line wraps: a wrapped line would put its + at the
+   start of the next one, which is one of the mistakes shown */
+.tw-code-side pre, .tw-see pre.sourceCode { font-size: .75rem !important; padding-right: .3rem !important; }
+.tw-see pre.sourceCode code { font-size: inherit !important; }
+.tw-see div.sourceCode, .tw-see pre.sourceCode { margin-top: 0 !important; }
+.tw-carousel img { max-width: 100% !important; height: auto; }
+/* Plot first, then its warning or error */
+.tw-see .cell { display: flex; flex-direction: column; }
+.tw-see .cell-output-stderr, .tw-see .cell-output-error { order: 2; }
+.tw-noplot { border: 2px dashed #b9b2a0; color: #5c574d; text-align: center; padding: 1.6rem .5rem; margin-bottom: .7rem; }
+.tw-noplot p { margin: 0; }
+.tw-console pre { background: #fff; border: 1px solid #b9b2a0; padding: .5rem .5rem; font-size: .7rem; }
+.tw-console i { color: #767676; font-style: normal; }
+.tw-carousel mark { background: #ffd98a; color: inherit; padding: .1em .05em; }
+@media (max-width: 767.98px) { .tw-cols { grid-template-columns: minmax(0, 1fr); } }
+/* New pieces of a plot fade in. The resting state is fully visible, so
+   nothing depends on the animation running. */
+@media (prefers-reduced-motion: no-preference) {
+  .tw-new { animation: tw-in .7s ease; }
+  @keyframes tw-in { from { opacity: 0; } to { opacity: 1; } }
+}
+</style>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code hidden" id="cb1" data-startfrom="0" data-source-offset="0"><pre class="sourceCode js code-with-copy"><code class="sourceCode javascript" style="counter-reset: source-line -1;"><span id="cb1-0"><a aria-hidden="true" tabindex="-1"></a>col <span class="op">=</span> ({<span class="dt">ink</span><span class="op">:</span> <span class="st">"#33414d"</span><span class="op">,</span> <span class="dt">muted</span><span class="op">:</span> <span class="st">"#6c7a86"</span><span class="op">,</span> <span class="dt">red</span><span class="op">:</span> <span class="st">"#b3303f"</span><span class="op">,</span> <span class="dt">blue</span><span class="op">:</span> <span class="st">"#1f5f8b"</span><span class="op">,</span> <span class="dt">orange</span><span class="op">:</span> <span class="st">"#a85f00"</span><span class="op">,</span> <span class="dt">green</span><span class="op">:</span> <span class="st">"#5b8c5a"</span>})</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display">
+<div id="ojs-cell-1" data-nodetype="declaration">
+
+</div>
+</div>
+</div>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code hidden" id="cb2" data-startfrom="0" data-source-offset="0"><pre class="sourceCode js code-with-copy"><code class="sourceCode javascript" style="counter-reset: source-line -1;"><span id="cb2-0"><a aria-hidden="true" tabindex="-1"></a><span class="co">// A labeled row of buttons to choose from. onPick(i) runs when button i is</span></span>
+<span id="cb2-1"><a aria-hidden="true" tabindex="-1"></a><span class="co">// chosen. The names aren't numbered: the parts inside each box are.</span></span>
+<span id="cb2-2"><a aria-hidden="true" tabindex="-1"></a><span class="kw">function</span> <span class="fu">taskTabs</span>(label<span class="op">,</span> names<span class="op">,</span> onPick) {</span>
+<span id="cb2-3"><a aria-hidden="true" tabindex="-1"></a>  <span class="kw">const</span> buttons <span class="op">=</span> names<span class="op">.</span><span class="fu">map</span>((n<span class="op">,</span> i) <span class="kw">=&gt;</span> <span class="fu">html</span><span class="vs">`&lt;button type="button" aria-pressed="</span><span class="sc">${</span>i <span class="op">===</span> <span class="dv">0</span><span class="sc">}</span><span class="vs">"&gt;</span><span class="sc">${</span>n<span class="sc">}</span><span class="vs">&lt;/button&gt;`</span>)<span class="op">;</span></span>
+<span id="cb2-4"><a aria-hidden="true" tabindex="-1"></a>  buttons<span class="op">.</span><span class="fu">forEach</span>((b<span class="op">,</span> i) <span class="kw">=&gt;</span> b<span class="op">.</span><span class="at">onclick</span> <span class="op">=</span> () <span class="kw">=&gt;</span> {</span>
+<span id="cb2-5"><a aria-hidden="true" tabindex="-1"></a>    buttons<span class="op">.</span><span class="fu">forEach</span>((o<span class="op">,</span> j) <span class="kw">=&gt;</span> o<span class="op">.</span><span class="fu">setAttribute</span>(<span class="st">"aria-pressed"</span><span class="op">,</span> i <span class="op">===</span> j))<span class="op">;</span></span>
+<span id="cb2-6"><a aria-hidden="true" tabindex="-1"></a>    <span class="fu">onPick</span>(i)<span class="op">;</span></span>
+<span id="cb2-7"><a aria-hidden="true" tabindex="-1"></a>  })<span class="op">;</span></span>
+<span id="cb2-8"><a aria-hidden="true" tabindex="-1"></a>  <span class="cf">return</span> <span class="fu">html</span><span class="vs">`&lt;div class="tw-pick"&gt;</span><span class="sc">${</span>label<span class="sc">}</span><span class="vs">&lt;/div&gt;&lt;div class="tw-tabs" role="group" aria-label="</span><span class="sc">${</span>label<span class="sc">}</span><span class="vs">"&gt;</span><span class="sc">${</span>buttons<span class="sc">}</span><span class="vs">&lt;/div&gt;`</span><span class="op">;</span></span>
+<span id="cb2-9"><a aria-hidden="true" tabindex="-1"></a>}</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display">
+<div id="ojs-cell-2" data-nodetype="declaration">
+
+</div>
+</div>
+</div>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code hidden" id="cb3" data-startfrom="0" data-source-offset="0"><pre class="sourceCode js code-with-copy"><code class="sourceCode javascript" style="counter-reset: source-line -1;"><span id="cb3-0"><a aria-hidden="true" tabindex="-1"></a><span class="co">// A click-to-answer quiz. `questions` is a list of {q, choices}; each choice is</span></span>
+<span id="cb3-1"><a aria-hidden="true" tabindex="-1"></a><span class="co">// {a: answer text, ok: true for the right one, why: feedback}. Any choice can</span></span>
+<span id="cb3-2"><a aria-hidden="true" tabindex="-1"></a><span class="co">// be clicked, in any order, so students can also read why the others are wrong.</span></span>
+<span id="cb3-3"><a aria-hidden="true" tabindex="-1"></a><span class="kw">function</span> <span class="fu">warmupQuiz</span>(id<span class="op">,</span> questions) {</span>
+<span id="cb3-4"><a aria-hidden="true" tabindex="-1"></a>  <span class="kw">const</span> done <span class="op">=</span> questions<span class="op">.</span><span class="fu">map</span>(() <span class="kw">=&gt;</span> <span class="kw">false</span>)<span class="op">;</span></span>
+<span id="cb3-5"><a aria-hidden="true" tabindex="-1"></a>  <span class="kw">const</span> tally <span class="op">=</span> <span class="fu">html</span><span class="vs">`&lt;div role="status" style="font-weight:600"&gt;&lt;/div&gt;`</span><span class="op">;</span></span>
+<span id="cb3-6"><a aria-hidden="true" tabindex="-1"></a>  <span class="kw">const</span> count <span class="op">=</span> () <span class="kw">=&gt;</span> tally<span class="op">.</span><span class="at">textContent</span> <span class="op">=</span> <span class="vs">`</span><span class="sc">${</span>done<span class="op">.</span><span class="fu">filter</span>(d <span class="kw">=&gt;</span> d)<span class="op">.</span><span class="at">length</span><span class="sc">}</span><span class="vs"> of </span><span class="sc">${</span>questions<span class="op">.</span><span class="at">length</span><span class="sc">}</span><span class="vs"> answered correctly`</span><span class="op">;</span></span>
+<span id="cb3-7"><a aria-hidden="true" tabindex="-1"></a>  <span class="kw">const</span> cards <span class="op">=</span> questions<span class="op">.</span><span class="fu">map</span>(({q<span class="op">,</span> choices}<span class="op">,</span> i) <span class="kw">=&gt;</span> {</span>
+<span id="cb3-8"><a aria-hidden="true" tabindex="-1"></a>    <span class="kw">const</span> reply <span class="op">=</span> <span class="fu">html</span><span class="vs">`&lt;div role="status"&gt;&lt;/div&gt;`</span><span class="op">;</span></span>
+<span id="cb3-9"><a aria-hidden="true" tabindex="-1"></a>    <span class="kw">const</span> buttons <span class="op">=</span> choices<span class="op">.</span><span class="fu">map</span>(c <span class="kw">=&gt;</span> {</span>
+<span id="cb3-10"><a aria-hidden="true" tabindex="-1"></a>      <span class="kw">const</span> b <span class="op">=</span> <span class="fu">html</span><span class="vs">`&lt;button type="button"&gt;</span><span class="sc">${</span>c<span class="op">.</span><span class="at">a</span><span class="sc">}</span><span class="vs">&lt;/button&gt;`</span><span class="op">;</span></span>
+<span id="cb3-11"><a aria-hidden="true" tabindex="-1"></a>      b<span class="op">.</span><span class="at">onclick</span> <span class="op">=</span> () <span class="kw">=&gt;</span> {</span>
+<span id="cb3-12"><a aria-hidden="true" tabindex="-1"></a>        buttons<span class="op">.</span><span class="fu">forEach</span>(o <span class="kw">=&gt;</span> { <span class="cf">if</span> (<span class="op">!</span>o<span class="op">.</span><span class="at">classList</span><span class="op">.</span><span class="fu">contains</span>(<span class="st">"right"</span>)) o<span class="op">.</span><span class="at">className</span> <span class="op">=</span> <span class="st">""</span><span class="op">;</span> })<span class="op">;</span></span>
+<span id="cb3-13"><a aria-hidden="true" tabindex="-1"></a>        b<span class="op">.</span><span class="at">className</span> <span class="op">=</span> c<span class="op">.</span><span class="at">ok</span> <span class="op">?</span> <span class="st">"right"</span> <span class="op">:</span> <span class="st">"wrong"</span><span class="op">;</span></span>
+<span id="cb3-14"><a aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> (c<span class="op">.</span><span class="at">ok</span>) done[i] <span class="op">=</span> <span class="kw">true</span><span class="op">;</span></span>
+<span id="cb3-15"><a aria-hidden="true" tabindex="-1"></a>        reply<span class="op">.</span><span class="fu">replaceChildren</span>(<span class="fu">html</span><span class="vs">`&lt;div class="</span><span class="sc">${</span>c<span class="op">.</span><span class="at">ok</span> <span class="op">?</span> <span class="st">"tw-ok"</span> <span class="op">:</span> <span class="st">"tw-no"</span><span class="sc">}</span><span class="vs">"&gt;&lt;b&gt;</span><span class="sc">${</span>c<span class="op">.</span><span class="at">ok</span> <span class="op">?</span> <span class="st">"Correct."</span> <span class="op">:</span> <span class="st">"Not this one."</span><span class="sc">}</span><span class="vs">&lt;/b&gt; </span><span class="sc">${</span>c<span class="op">.</span><span class="at">why</span><span class="sc">}</span><span class="vs">&lt;/div&gt;`</span>)<span class="op">;</span></span>
+<span id="cb3-16"><a aria-hidden="true" tabindex="-1"></a>        <span class="fu">count</span>()<span class="op">;</span></span>
+<span id="cb3-17"><a aria-hidden="true" tabindex="-1"></a>      }<span class="op">;</span></span>
+<span id="cb3-18"><a aria-hidden="true" tabindex="-1"></a>      <span class="cf">return</span> b<span class="op">;</span></span>
+<span id="cb3-19"><a aria-hidden="true" tabindex="-1"></a>    })<span class="op">;</span></span>
+<span id="cb3-20"><a aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="fu">html</span><span class="vs">`&lt;div class="tw-q"&gt;&lt;p&gt;&lt;span class="n"&gt;</span><span class="sc">${</span>i <span class="op">+</span> <span class="dv">1</span><span class="sc">}</span><span class="vs">&lt;/span&gt;</span><span class="sc">${</span>q<span class="sc">}</span><span class="vs">&lt;/p&gt;&lt;div class="tw-choices"&gt;</span><span class="sc">${</span>buttons<span class="sc">}</span><span class="vs">&lt;/div&gt;</span><span class="sc">${</span>reply<span class="sc">}</span><span class="vs">&lt;/div&gt;`</span><span class="op">;</span></span>
+<span id="cb3-21"><a aria-hidden="true" tabindex="-1"></a>  })<span class="op">;</span></span>
+<span id="cb3-22"><a aria-hidden="true" tabindex="-1"></a>  <span class="fu">count</span>()<span class="op">;</span></span>
+<span id="cb3-23"><a aria-hidden="true" tabindex="-1"></a>  <span class="cf">return</span> <span class="fu">html</span><span class="vs">`&lt;div class="widget" id="</span><span class="sc">${</span>id<span class="sc">}</span><span class="vs">"&gt;</span><span class="sc">${</span>cards<span class="sc">}${</span>tally<span class="sc">}</span><span class="vs">&lt;/div&gt;`</span><span class="op">;</span></span>
+<span id="cb3-24"><a aria-hidden="true" tabindex="-1"></a>}</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display">
+<div id="ojs-cell-3" data-nodetype="declaration">
+
+</div>
+</div>
+</div>
+</section>
+<section id="who-learned-more" class="slide level2 predict-slide">
+<h2>Who learned more?</h2>
+<ul>
+<li><strong>52 programmers</strong> learned a coding library that was new to them</li>
+<li>Some could use AI, some couldn’t</li>
+<li>Then everyone took a quiz, <strong>without AI</strong></li>
+</ul>
+<p><strong>Who scored higher, and by how much?</strong></p>
+<div class="fragment answer">
+<div class="bars">
+<div class="bl">Learned <b>with</b> AI</div><div class="bt"><span class="b-ochre" style="left:0.0%;width:50.0%"></span><b style="left:51.0%">50%</b></div>
+<div class="bl">Learned <b>without</b> AI</div><div class="bt"><span class="b-green" style="left:0.0%;width:67.0%"></span><b style="left:68.0%">67%</b></div>
+</div>
+<p>Average quiz score. <a href="https://arxiv.org/abs/2601.20245">Shen &amp; Tamkin (2026)</a>, a preprint from a research program run by Anthropic, which sells an AI assistant</p>
+</div>
+</section>
+<section id="it-seems-to-matter-how-you-use-it" class="slide level2">
+<h2>It seems to matter how you use it</h2>
+<ul>
+<li>Same study, quiz scores by <strong>what people did with AI</strong>:</li>
+</ul>
+<div class="bars">
+<div class="bl">Asked about concepts, or worked to understand the code</div><div class="bt"><span class="b-green" style="left:65.0%;width:21.0%"></span><b style="left:87.0%">65–86%</b></div>
+<div class="bl">Handed over the writing or debugging</div><div class="bt"><span class="b-red" style="left:24.0%;width:15.0%"></span><b style="left:40.0%">24–39%</b></div>
+</div>
+<ul>
+<li><strong>Note:</strong> these groups were tiny, and people chose their own approach</li>
+<li><strong>A larger study</strong> found something similar: about 1,000 high school math students. With a plain chatbot, they did <strong>17% worse</strong> on a later exam without AI. With a tutor that had guardrails, about the same as with no AI (<a href="https://ideas.repec.org/a/nas/journl/v122y2025pe2422633122.html">Bastani et al., 2025</a>)</li>
+</ul>
+</section>
+<section id="five-levels-of-asking" class="slide level2">
+<h2>Five levels of asking</h2>
+<ul>
+<li>“Use AI responsibly” doesn’t tell you what to do. A level describes <strong>one request</strong>:</li>
+</ul>
+<div class="verb-table">
+<table class="caption-top">
+<colgroup>
+<col style="width: 10%">
+<col style="width: 42%">
+<col style="width: 24%">
+<col style="width: 24%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Level</th>
+<th>You ask the AI to…</th>
+<th></th>
+<th>In this course</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><span class="chip go">1</span></td>
+<td>Explain an error</td>
+<td>AI explains</td>
+<td>From today</td>
+</tr>
+<tr class="even">
+<td><span class="chip go">2</span></td>
+<td>Explain code</td>
+<td>AI explains</td>
+<td>From today</td>
+</tr>
+<tr class="odd">
+<td><span class="chip care">3</span></td>
+<td>Write a line, or one function call</td>
+<td>AI writes</td>
+<td>From today</td>
+</tr>
+<tr class="even">
+<td><span class="chip care">4</span></td>
+<td>Write a chunk</td>
+<td>AI writes</td>
+<td>Later</td>
+</tr>
+<tr class="odd">
+<td><span class="chip stop">5</span></td>
+<td>Write the whole script</td>
+<td>AI writes</td>
+<td>Don’t do this</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p><span class="big-q">How much code did I not write that I now have to explain?</span></p>
+<ul>
+<li>This scale is <strong>ours</strong>, and untested. Tell us where it doesn’t work</li>
+</ul>
+</section>
+<section id="compare-asthma-in-the-city-and-the-county" class="slide level2">
+<h2>Compare asthma in the City and the County</h2>
+<!-- Level 1 card, shared by index.qmd and slides.qmd -->
+<div class="ex ex-go">
+<div class="ex-head">
+<p><strong>Level 1</strong> <span>Explain an error</span> <span class="who">AI explains</span></p>
+</div>
+<p>You wrote this, and it failed:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb4-1"><a aria-hidden="true" tabindex="-1"></a>tracts <span class="sc">%&gt;%</span></span>
+<span id="cb4-2"><a aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(county) <span class="sc">%&gt;%</span></span>
+<span id="cb4-3"><a aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarize</span>(<span class="at">mean_asthma =</span> <span class="fu">mean</span>(Asthma))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-error">
+<pre><code>Error in `summarize()`:
+ℹ In argument: `mean_asthma = mean(Asthma)`.
+ℹ In group 1: `county = "City"`.
+Caused by error in `mean()`:
+! object 'Asthma' not found</code></pre>
+</div>
+</div>
+<div class="ex-row">
+<p>You ask</p>
+<p>“What does this error mean? Don’t fix it for me.”</p>
+</div>
+<div class="ex-row">
+<p>You explain</p>
+<p><strong>Nothing new.</strong> You learn that R cares about capital letters, and you make the fix</p>
+</div>
+</div>
+</section>
+<section id="same-task-level-2" class="slide level2 with-fig">
+<h2>Same task, Level 2</h2>
+<!-- Level 2 card, shared by index.qmd and slides.qmd -->
+<div class="ex ex-go">
+<div class="ex-head">
+<p><strong>Level 2</strong> <span>Explain code</span> <span class="who">AI explains</span></p>
+</div>
+<p>You’re not sure what one line in that code does.</p>
+<div class="ex-row">
+<p>You ask</p>
+<p>“What does <code>group_by(county)</code> change about the line after it?”</p>
+</div>
+<div class="ex-row">
+<p>You explain</p>
+<p><strong>Nothing new.</strong> The code was already there</p>
+</div>
+</div>
+<p><span class="lead">Still your code. You’re asking about one line of it:</span></p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb6" data-code-line-numbers="2"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb6-1"><a aria-label="1"></a>tracts <span class="sc">%&gt;%</span></span>
+<span id="cb6-2"><a aria-label="2"></a>  <span class="fu">group_by</span>(county) <span class="sc">%&gt;%</span></span>
+<span id="cb6-3"><a aria-label="3"></a>  <span class="fu">summarize</span>(<span class="at">mean_asthma =</span> <span class="fu">mean</span>(asthma))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</section>
+<section id="same-task-level-3" class="slide level2">
+<h2>Same task, Level 3</h2>
+<!-- Level 3 card, shared by index.qmd and slides.qmd -->
+<div class="ex ex-care">
+<div class="ex-head">
+<p><strong>Level 3</strong> <span>Write a line</span> <span class="who">AI writes</span></p>
+</div>
+<p>You fixed the capital letter, and now both averages are <code>NA</code>.</p>
+<div class="ex-row">
+<p>You ask</p>
+<p>“How do I make <code>mean(asthma)</code> ignore missing values?”</p>
+</div>
+<p>You get back <code>na.rm = TRUE</code>, and add it:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb7"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb7-1"><a aria-hidden="true" tabindex="-1"></a>tracts <span class="sc">%&gt;%</span></span>
+<span id="cb7-2"><a aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(county) <span class="sc">%&gt;%</span></span>
+<span id="cb7-3"><a aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarize</span>(</span>
+<span id="cb7-4"><a aria-hidden="true" tabindex="-1"></a>    <span class="at">mean_asthma =</span> <span class="fu">mean</span>(asthma, <span class="at">na.rm =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb7-5"><a aria-hidden="true" tabindex="-1"></a>  )</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code># A tibble: 2 × 2
+  county mean_asthma
+  &lt;chr&gt;        &lt;dbl&gt;
+1 City          13.0
+2 County        11.1</code></pre>
+</div>
+</div>
+<div class="ex-row">
+<p>You explain</p>
+<p><strong>One argument.</strong> Is it OK to drop those tracts? How many are there?</p>
+</div>
+</div>
+</section>
+<section id="same-task-level-4" class="slide level2 with-fig">
+<h2>Same task, Level 4</h2>
+<!-- Level 4 card, shared by index.qmd and slides.qmd -->
+<div class="ex ex-care">
+<div class="ex-head">
+<p><strong>Level 4</strong> <span>Write a chunk</span> <span class="who">AI writes</span></p>
+</div>
+<p>You want the averages and a figure, and you haven’t written anything yet.</p>
+<div class="ex-row">
+<p>You ask</p>
+<p>“Using <code>tracts</code>, write dplyr code for the mean asthma rate in each county, and a bar chart of the result.”</p>
+</div>
+<div class="ex-row">
+<p>You explain</p>
+<p><strong>Every line</strong>, and choices you didn’t make. Did it drop the missing values? Did it tell you?</p>
+</div>
+</div>
+<p><span class="lead">You might get this. Which choices did you not make?</span></p>
+<div class="cell columns column-output-location">
+<div class="column">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb9"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb9-1"><a aria-hidden="true" tabindex="-1"></a>county_asthma <span class="ot">&lt;-</span> tracts <span class="sc">%&gt;%</span></span>
+<span id="cb9-2"><a aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(county) <span class="sc">%&gt;%</span></span>
+<span id="cb9-3"><a aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarize</span>(</span>
+<span id="cb9-4"><a aria-hidden="true" tabindex="-1"></a>    <span class="at">mean_asthma =</span> <span class="fu">mean</span>(asthma, <span class="at">na.rm =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb9-5"><a aria-hidden="true" tabindex="-1"></a>  )</span>
+<span id="cb9-6"><a aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-7"><a aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(county_asthma,</span>
+<span id="cb9-8"><a aria-hidden="true" tabindex="-1"></a>       <span class="fu">aes</span>(<span class="at">x =</span> county, <span class="at">y =</span> mean_asthma)) <span class="sc">+</span></span>
+<span id="cb9-9"><a aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_col</span>(<span class="at">fill =</span> <span class="st">"#dbb155"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div><div class="column">
+<div class="cell-output-display">
+<div>
+<figure>
+<p><img data-src="slides_files/figure-revealjs/unnamed-chunk-7-1.png" alt="Bar chart of average modeled asthma: about 13 percent in the City and 11 percent in the County" width="480"></p>
+</figure>
+</div>
+</div>
+</div></div>
+</section>
+<section id="same-task-level-5" class="slide level2 with-fig">
+<h2>Same task, Level 5</h2>
+<!-- Level 5 card, shared by index.qmd and slides.qmd -->
+<div class="ex ex-stop">
+<div class="ex-head">
+<p><strong>Level 5</strong> <span>Write the whole script</span> <span class="who">AI writes · Don’t do this</span></p>
+</div>
+<p>You have a file and a question, and you hand over both.</p>
+<div class="ex-row">
+<p>You ask</p>
+<p>“Write a script that reads my file, cleans it, compares asthma in the City and County, and makes the figures.”</p>
+</div>
+<div class="ex-row">
+<p>You explain</p>
+<p><strong>Everything</strong>, including what “cleans it” meant. By the time you can explain it all, you could have built it in steps</p>
+</div>
+</div>
+<p><span class="lead">A real AI script, from a similar request: 108 lines, the shortest we got. You wrote none of them.</span></p>
+<!-- Bar lengths are the real line lengths of that script -->
+<div class="wall" role="img" aria-label="108 red bars, one for each line of a script written by AI"><i style="width:78%"></i><i style="width:61%"></i><i style="width:54%"></i><i style="width:11%"></i><i style="width:15%"></i><i style="width:16%"></i><i style="width:15%"></i><i style="width:17%"></i><i style="width:16%"></i><i style="width:33%"></i><i style="width:89%"></i><i style="width:66%"></i><i style="width:20%"></i><i style="width:20%"></i><i style="width:96%"></i><i style="width:24%"></i><i style="width:42%"></i><i style="width:43%"></i><i style="width:59%"></i><i style="width:61%"></i><i style="width:20%"></i><i style="width:51%"></i><i style="width:18%"></i><i style="width:45%"></i><i style="width:47%"></i><i style="width:30%"></i><i style="width:51%"></i><i style="width:25%"></i><i style="width:8%"></i><i style="width:92%"></i><i style="width:70%"></i><i style="width:31%"></i><i style="width:25%"></i><i style="width:35%"></i><i style="width:26%"></i><i style="width:29%"></i><i style="width:29%"></i><i style="width:23%"></i><i style="width:3%"></i><i style="width:75%"></i><i style="width:49%"></i><i style="width:1%"></i><i style="width:27%"></i><i style="width:38%"></i><i style="width:61%"></i><i style="width:42%"></i><i style="width:83%"></i><i style="width:26%"></i><i style="width:1%"></i><i style="width:29%"></i><i style="width:62%"></i><i style="width:25%"></i><i style="width:1%"></i><i style="width:48%"></i><i style="width:78%"></i><i style="width:46%"></i><i style="width:8%"></i><i style="width:32%"></i><i style="width:21%"></i><i style="width:1%"></i><i style="width:34%"></i><i style="width:56%"></i><i style="width:71%"></i><i style="width:82%"></i><i style="width:1%"></i><i style="width:49%"></i><i style="width:43%"></i><i style="width:58%"></i><i style="width:59%"></i><i style="width:49%"></i><i style="width:71%"></i><i style="width:50%"></i><i style="width:83%"></i><i style="width:38%"></i><i style="width:72%"></i><i style="width:43%"></i><i style="width:39%"></i><i style="width:81%"></i><i style="width:45%"></i><i style="width:26%"></i><i style="width:74%"></i><i style="width:24%"></i><i style="width:25%"></i><i style="width:20%"></i><i style="width:49%"></i><i style="width:27%"></i><i style="width:45%"></i><i style="width:25%"></i><i style="width:5%"></i><i style="width:7%"></i><i style="width:59%"></i><i style="width:76%"></i><i style="width:62%"></i><i style="width:79%"></i><i style="width:100%"></i><i style="width:5%"></i><i style="width:31%"></i><i style="width:8%"></i><i style="width:64%"></i><i style="width:61%"></i><i style="width:77%"></i><i style="width:31%"></i><i style="width:46%"></i><i style="width:3%"></i><i style="width:8%"></i><i style="width:75%"></i><i style="width:59%"></i><i style="width:54%"></i></div>
+</section>
+<section id="what-level-is-each-request" class="slide level2 predict-slide">
+<h2>What level is each request?</h2>
+<p>In pairs. Agree on a level, or on why you can’t.</p>
+<div class="tiles badged">
+<div class="tile">
+<p>A</p>
+<p>“What does <code>object 'income' not found</code> mean?”</p>
+</div>
+<div class="tile">
+<p>B</p>
+<p>“Here’s my script. It doesn’t work. Fix it.”</p>
+</div>
+<div class="tile">
+<p>C</p>
+<p>“What’s the argument that puts a <code>geom_histogram()</code> into 20 bins?”</p>
+</div>
+<div class="tile">
+<p>D</p>
+<p>“Explain this 40-line script, one line at a time.”</p>
+</div>
+<div class="tile">
+<p>E</p>
+<p>“What steps would I need to compare tree cover in rich and poor neighborhoods? No code.”</p>
+</div>
+<div class="tile">
+<p>F</p>
+<p>You ask for one line. You get it, plus 25 more. You paste it all in.</p>
+</div>
+</div>
+</section>
+<section id="two-choices-help-from-the-lab-help-from-the-ai" class="slide level2">
+<h2>Two choices: help from the lab, help from the AI</h2>
+<!-- The 3x3 grid: lab version (columns) by AI help (rows). The page's anchoring
+     graphic, so it's written to be reused in a deck: everything it says is in
+     the arrays below.
+     Orientation: least AI on TOP and least structure on the RIGHT, so moving up
+     or right means more of the work is the student's. Shading follows that
+     (row steps up + column steps right, 0 to 4).
+     Uses taskTabs() from ../02_preliminaries/_ojs_helpers.qmd. -->
+<style>
+.mx-axis { font-weight: 600; margin: .2rem 0 .3rem; }
+.mx { display: grid; grid-template-columns: 6.6rem repeat(3, minmax(0, 1fr)); gap: .35rem; }
+.mx-col { font-weight: 600; text-align: center; line-height: 1.2; }
+.mx-col small, .mx-row small { display: block; font-weight: 400; font-size: .85rem; }
+.mx-row { font-weight: 600; line-height: 1.2; align-self: center; }
+.mx button {
+  font: inherit; font-size: .95rem; line-height: 1.25; text-align: left; cursor: pointer;
+  color: #1f1d1a; border: 2px solid #8f8774; border-radius: 0; padding: .45rem .5rem;
+  min-height: 5.6rem; display: flex; flex-direction: column; justify-content: space-between; gap: .3rem;
+}
+.mx button[aria-pressed="true"] { border-color: #1b557e; box-shadow: 0 0 0 2px #1b557e; }
+.mx button:focus-visible { outline: 3px solid #a85f00; outline-offset: 3px; }
+/* Cells outside the current view: paler and dashed, still readable and clickable */
+.mx button.off { background: transparent !important; border-style: dashed; color: #5c574d; }
+.mx-chip { align-self: flex-start; background: #9a3324; color: #fff; font-weight: 600; padding: 0 .45rem; }
+.mx-key { display: flex; align-items: center; gap: .5rem; font-size: .92rem; margin: .6rem 0; }
+.mx-key span.bar { flex: 0 0 7rem; height: .8rem; border: 1px solid #8f8774;
+  background: linear-gradient(90deg, #f8f6ec, #e6ebd2, #cfdcae, #b0c585, #93ae64); }
+.mx-detail { border-left: 6px solid #1b557e; background: #fff; padding: .5rem .8rem; margin-top: .6rem; }
+.mx-detail p { margin: 0 0 .35rem; } .mx-detail p:last-child { margin: 0; }
+/* Phones: row names sit above their row, so the cells get the full width */
+@media (max-width: 600px) {
+  .mx { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .3rem; }
+  .mx-corner { display: none; }
+  .mx-row { grid-column: 1 / -1; margin-top: .35rem; }
+  .mx-row small { display: inline; }
+  .mx button { font-size: .84rem; padding: .35rem; min-height: 5.8rem; }
+  .mx-col small { font-size: .78rem; }
+}
+</style>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code hidden" id="cb10" data-startfrom="0" data-source-offset="0"><pre class="sourceCode js code-with-copy"><code class="sourceCode javascript" style="counter-reset: source-line -1;"><span id="cb10-0"><a aria-hidden="true" tabindex="-1"></a>{</span>
+<span id="cb10-1"><a aria-hidden="true" tabindex="-1"></a>  <span class="kw">const</span> versions <span class="op">=</span> [</span>
+<span id="cb10-2"><a aria-hidden="true" tabindex="-1"></a>    {<span class="dt">name</span><span class="op">:</span> <span class="st">"Guided"</span><span class="op">,</span>   <span class="dt">sub</span><span class="op">:</span> <span class="st">"steps and functions given"</span>}<span class="op">,</span></span>
+<span id="cb10-3"><a aria-hidden="true" tabindex="-1"></a>    {<span class="dt">name</span><span class="op">:</span> <span class="st">"Outlined"</span><span class="op">,</span> <span class="dt">sub</span><span class="op">:</span> <span class="st">"step goals given"</span>}<span class="op">,</span></span>
+<span id="cb10-4"><a aria-hidden="true" tabindex="-1"></a>    {<span class="dt">name</span><span class="op">:</span> <span class="st">"Brief"</span><span class="op">,</span>    <span class="dt">sub</span><span class="op">:</span> <span class="st">"only the request given"</span>}]<span class="op">;</span></span>
+<span id="cb10-5"><a aria-hidden="true" tabindex="-1"></a>  <span class="kw">const</span> helps <span class="op">=</span> [</span>
+<span id="cb10-6"><a aria-hidden="true" tabindex="-1"></a>    {<span class="dt">name</span><span class="op">:</span> <span class="st">"AI explains"</span><span class="op">,</span>       <span class="dt">sub</span><span class="op">:</span> <span class="st">"Levels 1–2"</span>}<span class="op">,</span></span>
+<span id="cb10-7"><a aria-hidden="true" tabindex="-1"></a>    {<span class="dt">name</span><span class="op">:</span> <span class="st">"AI writes a line"</span><span class="op">,</span>  <span class="dt">sub</span><span class="op">:</span> <span class="st">"Level 3"</span>}<span class="op">,</span></span>
+<span id="cb10-8"><a aria-hidden="true" tabindex="-1"></a>    {<span class="dt">name</span><span class="op">:</span> <span class="st">"AI writes a chunk"</span><span class="op">,</span> <span class="dt">sub</span><span class="op">:</span> <span class="st">"Level 4"</span>}]<span class="op">;</span></span>
+<span id="cb10-9"><a aria-hidden="true" tabindex="-1"></a>  <span class="co">// cells[row][column]: short = text in the cell; the rest shows on click</span></span>
+<span id="cb10-10"><a aria-hidden="true" tabindex="-1"></a>  <span class="kw">const</span> cells <span class="op">=</span> [</span>
+<span id="cb10-11"><a aria-hidden="true" tabindex="-1"></a>    [{<span class="dt">short</span><span class="op">:</span> <span class="st">"Follow the steps, write the code"</span><span class="op">,</span></span>
+<span id="cb10-12"><a aria-hidden="true" tabindex="-1"></a>      <span class="dt">good</span><span class="op">:</span> <span class="st">"Getting started, or working without AI. The handout does the planning, so your effort goes into the code."</span><span class="op">,</span></span>
+<span id="cb10-13"><a aria-hidden="true" tabindex="-1"></a>      <span class="dt">ask</span><span class="op">:</span> <span class="st">"Do I know why each step is there, or only how to do it?"</span>}<span class="op">,</span></span>
+<span id="cb10-14"><a aria-hidden="true" tabindex="-1"></a>     {<span class="dt">short</span><span class="op">:</span> <span class="st">"Work out each step, write the code"</span><span class="op">,</span></span>
+<span id="cb10-15"><a aria-hidden="true" tabindex="-1"></a>      <span class="dt">good</span><span class="op">:</span> <span class="st">"Practicing how to turn a goal into functions."</span><span class="op">,</span></span>
+<span id="cb10-16"><a aria-hidden="true" tabindex="-1"></a>      <span class="dt">ask</span><span class="op">:</span> <span class="st">"Could I have written this step's goal myself?"</span>}<span class="op">,</span></span>
+<span id="cb10-17"><a aria-hidden="true" tabindex="-1"></a>     {<span class="dt">short</span><span class="op">:</span> <span class="st">"Plan it, write it"</span><span class="op">,</span></span>
+<span id="cb10-18"><a aria-hidden="true" tabindex="-1"></a>      <span class="dt">good</span><span class="op">:</span> <span class="st">"Finding out what you can do on your own. This is the most independent spot on the grid."</span><span class="op">,</span></span>
+<span id="cb10-19"><a aria-hidden="true" tabindex="-1"></a>      <span class="dt">ask</span><span class="op">:</span> <span class="st">"Is this a useful struggle, or have I been stuck long enough to ask for more help?"</span>}]<span class="op">,</span></span>
+<span id="cb10-20"><a aria-hidden="true" tabindex="-1"></a>    [{<span class="dt">short</span><span class="op">:</span> <span class="st">"Follow the steps, get help with a line"</span><span class="op">,</span></span>
+<span id="cb10-21"><a aria-hidden="true" tabindex="-1"></a>      <span class="dt">good</span><span class="op">:</span> <span class="st">"Learning new functions. You know which one you need; AI shows you how to call it."</span><span class="op">,</span></span>
+<span id="cb10-22"><a aria-hidden="true" tabindex="-1"></a>      <span class="dt">ask</span><span class="op">:</span> <span class="st">"Could I change this line without asking again?"</span>}<span class="op">,</span></span>
+<span id="cb10-23"><a aria-hidden="true" tabindex="-1"></a>     {<span class="dt">short</span><span class="op">:</span> <span class="st">"Work out each step, get help with a line"</span><span class="op">,</span></span>
+<span id="cb10-24"><a aria-hidden="true" tabindex="-1"></a>      <span class="dt">good</span><span class="op">:</span> <span class="st">"Keeping the thinking while getting past syntax."</span><span class="op">,</span></span>
+<span id="cb10-25"><a aria-hidden="true" tabindex="-1"></a>      <span class="dt">ask</span><span class="op">:</span> <span class="st">"Did I choose the function, or did the AI?"</span>}<span class="op">,</span></span>
+<span id="cb10-26"><a aria-hidden="true" tabindex="-1"></a>     {<span class="dt">short</span><span class="op">:</span> <span class="st">"Plan it, get help with a line"</span><span class="op">,</span></span>
+<span id="cb10-27"><a aria-hidden="true" tabindex="-1"></a>      <span class="dt">good</span><span class="op">:</span> <span class="st">"Practicing planning, when syntax is what slows you down."</span><span class="op">,</span></span>
+<span id="cb10-28"><a aria-hidden="true" tabindex="-1"></a>      <span class="dt">ask</span><span class="op">:</span> <span class="st">"Does this line fit my plan, or did my plan change to fit the line?"</span>}]<span class="op">,</span></span>
+<span id="cb10-29"><a aria-hidden="true" tabindex="-1"></a>    [{<span class="dt">short</span><span class="op">:</span> <span class="st">"Steps given, code given"</span><span class="op">,</span></span>
+<span id="cb10-30"><a aria-hidden="true" tabindex="-1"></a>      <span class="dt">good</span><span class="op">:</span> <span class="st">"Getting through something that's far too hard today. This is the most support you can get, so there's little left for you to practice."</span><span class="op">,</span></span>
+<span id="cb10-31"><a aria-hidden="true" tabindex="-1"></a>      <span class="dt">ask</span><span class="op">:</span> <span class="st">"What part of this is mine? If the answer is “nothing”, move up or right."</span>}<span class="op">,</span></span>
+<span id="cb10-32"><a aria-hidden="true" tabindex="-1"></a>     {<span class="dt">short</span><span class="op">:</span> <span class="st">"Direct each step, check the code"</span><span class="op">,</span></span>
+<span id="cb10-33"><a aria-hidden="true" tabindex="-1"></a>      <span class="dt">good</span><span class="op">:</span> <span class="st">"Practicing reading and checking code you didn't write."</span><span class="op">,</span></span>
+<span id="cb10-34"><a aria-hidden="true" tabindex="-1"></a>      <span class="dt">ask</span><span class="op">:</span> <span class="st">"Can I explain every line, and what would go wrong without it?"</span>}<span class="op">,</span></span>
+<span id="cb10-35"><a aria-hidden="true" tabindex="-1"></a>     {<span class="dt">short</span><span class="op">:</span> <span class="st">"Plan it, direct the AI, check it all"</span><span class="op">,</span></span>
+<span id="cb10-36"><a aria-hidden="true" tabindex="-1"></a>      <span class="dt">good</span><span class="op">:</span> <span class="st">"Practicing breaking down a problem and judging the results. There's a lot of code to explain."</span><span class="op">,</span></span>
+<span id="cb10-37"><a aria-hidden="true" tabindex="-1"></a>      <span class="dt">ask</span><span class="op">:</span> <span class="st">"How would I know if this were wrong?"</span>}]]<span class="op">;</span></span>
+<span id="cb10-38"><a aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-39"><a aria-hidden="true" tabindex="-1"></a>  <span class="co">// Views. on: which cells are lit, as "row,column". tags: labels on cells.</span></span>
+<span id="cb10-40"><a aria-hidden="true" tabindex="-1"></a>  <span class="kw">const</span> all <span class="op">=</span> cells<span class="op">.</span><span class="fu">flatMap</span>((r<span class="op">,</span> i) <span class="kw">=&gt;</span> r<span class="op">.</span><span class="fu">map</span>((_<span class="op">,</span> j) <span class="kw">=&gt;</span> <span class="vs">`</span><span class="sc">${</span>i<span class="sc">}</span><span class="vs">,</span><span class="sc">${</span>j<span class="sc">}</span><span class="vs">`</span>))<span class="op">;</span></span>
+<span id="cb10-41"><a aria-hidden="true" tabindex="-1"></a>  <span class="kw">const</span> views <span class="op">=</span> [</span>
+<span id="cb10-42"><a aria-hidden="true" tabindex="-1"></a>    {<span class="dt">name</span><span class="op">:</span> <span class="st">"The whole grid"</span><span class="op">,</span> <span class="dt">on</span><span class="op">:</span> all<span class="op">,</span> <span class="dt">tags</span><span class="op">:</span> {}<span class="op">,</span></span>
+<span id="cb10-43"><a aria-hidden="true" tabindex="-1"></a>     <span class="dt">say</span><span class="op">:</span> <span class="fu">html</span><span class="vs">`&lt;b&gt;Click any cell&lt;/b&gt; to see what it's good for.`</span>}<span class="op">,</span></span>
+<span id="cb10-44"><a aria-hidden="true" tabindex="-1"></a>    {<span class="dt">name</span><span class="op">:</span> <span class="st">"Lab 1"</span><span class="op">,</span> <span class="dt">on</span><span class="op">:</span> [<span class="st">"0,0"</span><span class="op">,</span> <span class="st">"0,1"</span><span class="op">,</span> <span class="st">"1,0"</span><span class="op">,</span> <span class="st">"1,1"</span>]<span class="op">,</span> <span class="dt">tags</span><span class="op">:</span> {}<span class="op">,</span></span>
+<span id="cb10-45"><a aria-hidden="true" tabindex="-1"></a>     <span class="dt">say</span><span class="op">:</span> <span class="fu">html</span><span class="vs">`&lt;b&gt;For Lab 1, choose from these four&lt;/b&gt;: Guided or Outlined, at Levels 1–3. You'll get the Brief version too, to see where the labs are heading. Level 4 comes later.`</span>}<span class="op">,</span></span>
+<span id="cb10-46"><a aria-hidden="true" tabindex="-1"></a>    {<span class="dt">name</span><span class="op">:</span> <span class="st">"Student A"</span><span class="op">,</span> <span class="dt">on</span><span class="op">:</span> [<span class="st">"1,0"</span><span class="op">,</span> <span class="st">"1,1"</span><span class="op">,</span> <span class="st">"0,2"</span>]<span class="op">,</span> <span class="dt">tags</span><span class="op">:</span> {<span class="st">"1,0"</span><span class="op">:</span> <span class="st">"Early"</span><span class="op">,</span> <span class="st">"1,1"</span><span class="op">:</span> <span class="st">"Middle"</span><span class="op">,</span> <span class="st">"0,2"</span><span class="op">:</span> <span class="st">"Late"</span>}<span class="op">,</span></span>
+<span id="cb10-47"><a aria-hidden="true" tabindex="-1"></a>     <span class="dt">say</span><span class="op">:</span> <span class="fu">html</span><span class="vs">`&lt;b&gt;Student A needs less help over time&lt;/b&gt;: less from the handout, then less from AI.`</span>}<span class="op">,</span></span>
+<span id="cb10-48"><a aria-hidden="true" tabindex="-1"></a>    {<span class="dt">name</span><span class="op">:</span> <span class="st">"Student B"</span><span class="op">,</span> <span class="dt">on</span><span class="op">:</span> [<span class="st">"0,0"</span><span class="op">,</span> <span class="st">"1,1"</span><span class="op">,</span> <span class="st">"2,2"</span>]<span class="op">,</span> <span class="dt">tags</span><span class="op">:</span> {<span class="st">"0,0"</span><span class="op">:</span> <span class="st">"Early"</span><span class="op">,</span> <span class="st">"1,1"</span><span class="op">:</span> <span class="st">"Middle"</span><span class="op">,</span> <span class="st">"2,2"</span><span class="op">:</span> <span class="st">"Late"</span>}<span class="op">,</span></span>
+<span id="cb10-49"><a aria-hidden="true" tabindex="-1"></a>     <span class="dt">say</span><span class="op">:</span> <span class="fu">html</span><span class="vs">`&lt;b&gt;Student B uses more AI over time&lt;/b&gt;, but on work with less structure. What grows is the planning, directing and checking.`</span>}]<span class="op">;</span></span>
+<span id="cb10-50"><a aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-51"><a aria-hidden="true" tabindex="-1"></a>  <span class="kw">const</span> ramp <span class="op">=</span> [<span class="st">"#f8f6ec"</span><span class="op">,</span> <span class="st">"#e6ebd2"</span><span class="op">,</span> <span class="st">"#cfdcae"</span><span class="op">,</span> <span class="st">"#b0c585"</span><span class="op">,</span> <span class="st">"#93ae64"</span>]<span class="op">;</span></span>
+<span id="cb10-52"><a aria-hidden="true" tabindex="-1"></a>  <span class="kw">const</span> say <span class="op">=</span> <span class="fu">html</span><span class="vs">`&lt;div class="tw-do" role="status"&gt;&lt;/div&gt;`</span><span class="op">;</span></span>
+<span id="cb10-53"><a aria-hidden="true" tabindex="-1"></a>  <span class="kw">const</span> detail <span class="op">=</span> <span class="fu">html</span><span class="vs">`&lt;div class="mx-detail" role="status"&gt;&lt;/div&gt;`</span><span class="op">;</span></span>
+<span id="cb10-54"><a aria-hidden="true" tabindex="-1"></a>  <span class="kw">const</span> grid <span class="op">=</span> <span class="fu">html</span><span class="vs">`&lt;div class="mx"&gt;&lt;/div&gt;`</span><span class="op">;</span></span>
+<span id="cb10-55"><a aria-hidden="true" tabindex="-1"></a>  <span class="kw">const</span> buttons <span class="op">=</span> {}<span class="op">;</span></span>
+<span id="cb10-56"><a aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-57"><a aria-hidden="true" tabindex="-1"></a>  grid<span class="op">.</span><span class="fu">append</span>(<span class="fu">html</span><span class="vs">`&lt;div class="mx-corner"&gt;&lt;/div&gt;`</span>)<span class="op">;</span></span>
+<span id="cb10-58"><a aria-hidden="true" tabindex="-1"></a>  versions<span class="op">.</span><span class="fu">forEach</span>(v <span class="kw">=&gt;</span> grid<span class="op">.</span><span class="fu">append</span>(<span class="fu">html</span><span class="vs">`&lt;div class="mx-col"&gt;</span><span class="sc">${</span>v<span class="op">.</span><span class="at">name</span><span class="sc">}</span><span class="vs">&lt;small&gt;</span><span class="sc">${</span>v<span class="op">.</span><span class="at">sub</span><span class="sc">}</span><span class="vs">&lt;/small&gt;&lt;/div&gt;`</span>))<span class="op">;</span></span>
+<span id="cb10-59"><a aria-hidden="true" tabindex="-1"></a>  helps<span class="op">.</span><span class="fu">forEach</span>((h<span class="op">,</span> i) <span class="kw">=&gt;</span> {</span>
+<span id="cb10-60"><a aria-hidden="true" tabindex="-1"></a>    grid<span class="op">.</span><span class="fu">append</span>(<span class="fu">html</span><span class="vs">`&lt;div class="mx-row"&gt;</span><span class="sc">${</span>h<span class="op">.</span><span class="at">name</span><span class="sc">}</span><span class="vs"> &lt;small&gt;</span><span class="sc">${</span>h<span class="op">.</span><span class="at">sub</span><span class="sc">}</span><span class="vs">&lt;/small&gt;&lt;/div&gt;`</span>)<span class="op">;</span></span>
+<span id="cb10-61"><a aria-hidden="true" tabindex="-1"></a>    versions<span class="op">.</span><span class="fu">forEach</span>((v<span class="op">,</span> j) <span class="kw">=&gt;</span> {</span>
+<span id="cb10-62"><a aria-hidden="true" tabindex="-1"></a>      <span class="kw">const</span> b <span class="op">=</span> <span class="fu">html</span><span class="vs">`&lt;button type="button" aria-pressed="false"&gt;&lt;/button&gt;`</span><span class="op">;</span></span>
+<span id="cb10-63"><a aria-hidden="true" tabindex="-1"></a>      b<span class="op">.</span><span class="at">style</span><span class="op">.</span><span class="at">background</span> <span class="op">=</span> ramp[(<span class="dv">2</span> <span class="op">-</span> i) <span class="op">+</span> j]<span class="op">;</span></span>
+<span id="cb10-64"><a aria-hidden="true" tabindex="-1"></a>      b<span class="op">.</span><span class="at">onclick</span> <span class="op">=</span> () <span class="kw">=&gt;</span> <span class="fu">pick</span>(i<span class="op">,</span> j)<span class="op">;</span></span>
+<span id="cb10-65"><a aria-hidden="true" tabindex="-1"></a>      buttons[<span class="vs">`</span><span class="sc">${</span>i<span class="sc">}</span><span class="vs">,</span><span class="sc">${</span>j<span class="sc">}</span><span class="vs">`</span>] <span class="op">=</span> b<span class="op">;</span></span>
+<span id="cb10-66"><a aria-hidden="true" tabindex="-1"></a>      grid<span class="op">.</span><span class="fu">append</span>(b)<span class="op">;</span></span>
+<span id="cb10-67"><a aria-hidden="true" tabindex="-1"></a>    })<span class="op">;</span></span>
+<span id="cb10-68"><a aria-hidden="true" tabindex="-1"></a>  })<span class="op">;</span></span>
+<span id="cb10-69"><a aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-70"><a aria-hidden="true" tabindex="-1"></a>  <span class="kw">function</span> <span class="fu">pick</span>(i<span class="op">,</span> j) {</span>
+<span id="cb10-71"><a aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> (<span class="kw">const</span> [k<span class="op">,</span> b] <span class="kw">of</span> <span class="bu">Object</span><span class="op">.</span><span class="fu">entries</span>(buttons)) b<span class="op">.</span><span class="fu">setAttribute</span>(<span class="st">"aria-pressed"</span><span class="op">,</span> k <span class="op">===</span> <span class="vs">`</span><span class="sc">${</span>i<span class="sc">}</span><span class="vs">,</span><span class="sc">${</span>j<span class="sc">}</span><span class="vs">`</span>)<span class="op">;</span></span>
+<span id="cb10-72"><a aria-hidden="true" tabindex="-1"></a>    <span class="kw">const</span> c <span class="op">=</span> cells[i][j]<span class="op">;</span></span>
+<span id="cb10-73"><a aria-hidden="true" tabindex="-1"></a>    detail<span class="op">.</span><span class="fu">replaceChildren</span>(</span>
+<span id="cb10-74"><a aria-hidden="true" tabindex="-1"></a>      <span class="fu">html</span><span class="vs">`&lt;p&gt;&lt;b&gt;</span><span class="sc">${</span>versions[j]<span class="op">.</span><span class="at">name</span><span class="sc">}</span><span class="vs"> + </span><span class="sc">${</span>helps[i]<span class="op">.</span><span class="at">name</span><span class="sc">}</span><span class="vs">&lt;/b&gt; (</span><span class="sc">${</span>helps[i]<span class="op">.</span><span class="at">sub</span><span class="sc">}</span><span class="vs">)&lt;/p&gt;`</span><span class="op">,</span></span>
+<span id="cb10-75"><a aria-hidden="true" tabindex="-1"></a>      <span class="fu">html</span><span class="vs">`&lt;p&gt;&lt;b&gt;Good for:&lt;/b&gt; </span><span class="sc">${</span>c<span class="op">.</span><span class="at">good</span><span class="sc">}</span><span class="vs">&lt;/p&gt;`</span><span class="op">,</span></span>
+<span id="cb10-76"><a aria-hidden="true" tabindex="-1"></a>      <span class="fu">html</span><span class="vs">`&lt;p&gt;&lt;b&gt;Ask yourself:&lt;/b&gt; </span><span class="sc">${</span>c<span class="op">.</span><span class="at">ask</span><span class="sc">}</span><span class="vs">&lt;/p&gt;`</span>)<span class="op">;</span></span>
+<span id="cb10-77"><a aria-hidden="true" tabindex="-1"></a>  }</span>
+<span id="cb10-78"><a aria-hidden="true" tabindex="-1"></a>  <span class="kw">function</span> <span class="fu">show</span>(n) {</span>
+<span id="cb10-79"><a aria-hidden="true" tabindex="-1"></a>    <span class="kw">const</span> v <span class="op">=</span> views[n]<span class="op">;</span></span>
+<span id="cb10-80"><a aria-hidden="true" tabindex="-1"></a>    say<span class="op">.</span><span class="fu">replaceChildren</span>(v<span class="op">.</span><span class="at">say</span><span class="op">.</span><span class="fu">cloneNode</span>(<span class="kw">true</span>))<span class="op">;</span></span>
+<span id="cb10-81"><a aria-hidden="true" tabindex="-1"></a>    helps<span class="op">.</span><span class="fu">forEach</span>((h<span class="op">,</span> i) <span class="kw">=&gt;</span> versions<span class="op">.</span><span class="fu">forEach</span>((w<span class="op">,</span> j) <span class="kw">=&gt;</span> {</span>
+<span id="cb10-82"><a aria-hidden="true" tabindex="-1"></a>      <span class="kw">const</span> k <span class="op">=</span> <span class="vs">`</span><span class="sc">${</span>i<span class="sc">}</span><span class="vs">,</span><span class="sc">${</span>j<span class="sc">}</span><span class="vs">`</span><span class="op">,</span> b <span class="op">=</span> buttons[k]<span class="op">;</span></span>
+<span id="cb10-83"><a aria-hidden="true" tabindex="-1"></a>      b<span class="op">.</span><span class="at">className</span> <span class="op">=</span> v<span class="op">.</span><span class="at">on</span><span class="op">.</span><span class="fu">includes</span>(k) <span class="op">?</span> <span class="st">""</span> <span class="op">:</span> <span class="st">"off"</span><span class="op">;</span></span>
+<span id="cb10-84"><a aria-hidden="true" tabindex="-1"></a>      b<span class="op">.</span><span class="fu">setAttribute</span>(<span class="st">"aria-label"</span><span class="op">,</span> <span class="vs">`</span><span class="sc">${</span>w<span class="op">.</span><span class="at">name</span><span class="sc">}</span><span class="vs">, </span><span class="sc">${</span>h<span class="op">.</span><span class="at">name</span><span class="sc">}</span><span class="vs">: </span><span class="sc">${</span>cells[i][j]<span class="op">.</span><span class="at">short</span><span class="sc">}${</span>v<span class="op">.</span><span class="at">tags</span>[k] <span class="op">?</span> <span class="vs">`. </span><span class="sc">${</span>v<span class="op">.</span><span class="at">tags</span>[k]<span class="sc">}</span><span class="vs"> in the semester`</span> <span class="op">:</span> <span class="st">""</span><span class="sc">}</span><span class="vs">`</span>)<span class="op">;</span></span>
+<span id="cb10-85"><a aria-hidden="true" tabindex="-1"></a>      b<span class="op">.</span><span class="fu">replaceChildren</span>(<span class="fu">html</span><span class="vs">`&lt;span&gt;</span><span class="sc">${</span>cells[i][j]<span class="op">.</span><span class="at">short</span><span class="sc">}</span><span class="vs">&lt;/span&gt;`</span>)<span class="op">;</span></span>
+<span id="cb10-86"><a aria-hidden="true" tabindex="-1"></a>      <span class="cf">if</span> (v<span class="op">.</span><span class="at">tags</span>[k]) b<span class="op">.</span><span class="fu">append</span>(<span class="fu">html</span><span class="vs">`&lt;span class="mx-chip"&gt;</span><span class="sc">${</span>v<span class="op">.</span><span class="at">tags</span>[k]<span class="sc">}</span><span class="vs">&lt;/span&gt;`</span>)<span class="op">;</span></span>
+<span id="cb10-87"><a aria-hidden="true" tabindex="-1"></a>    }))<span class="op">;</span></span>
+<span id="cb10-88"><a aria-hidden="true" tabindex="-1"></a>    <span class="kw">const</span> [i<span class="op">,</span> j] <span class="op">=</span> v<span class="op">.</span><span class="at">on</span>[<span class="dv">0</span>]<span class="op">.</span><span class="fu">split</span>(<span class="st">","</span>)<span class="op">.</span><span class="fu">map</span>(<span class="bu">Number</span>)<span class="op">;</span></span>
+<span id="cb10-89"><a aria-hidden="true" tabindex="-1"></a>    <span class="fu">pick</span>(i<span class="op">,</span> j)<span class="op">;</span></span>
+<span id="cb10-90"><a aria-hidden="true" tabindex="-1"></a>  }</span>
+<span id="cb10-91"><a aria-hidden="true" tabindex="-1"></a>  <span class="kw">const</span> tabs <span class="op">=</span> <span class="fu">taskTabs</span>(<span class="st">"Show:"</span><span class="op">,</span> views<span class="op">.</span><span class="fu">map</span>(v <span class="kw">=&gt;</span> v<span class="op">.</span><span class="at">name</span>)<span class="op">,</span> show)<span class="op">;</span></span>
+<span id="cb10-92"><a aria-hidden="true" tabindex="-1"></a>  <span class="fu">show</span>(<span class="dv">0</span>)<span class="op">;</span></span>
+<span id="cb10-93"><a aria-hidden="true" tabindex="-1"></a>  <span class="cf">return</span> <span class="fu">html</span><span class="vs">`&lt;div class="widget" id="w-matrix"&gt;</span><span class="sc">${</span>tabs<span class="sc">}${</span>say<span class="sc">}</span></span>
+<span id="cb10-94"><a aria-hidden="true" tabindex="-1"></a><span class="vs">    &lt;div class="mx-axis"&gt;Across: how much structure the lab gives you. Down: how much the AI writes.&lt;/div&gt;</span></span>
+<span id="cb10-95"><a aria-hidden="true" tabindex="-1"></a><span class="vs">    </span><span class="sc">${</span>grid<span class="sc">}</span></span>
+<span id="cb10-96"><a aria-hidden="true" tabindex="-1"></a><span class="vs">    &lt;div class="mx-key"&gt;&lt;span class="bar" aria-hidden="true"&gt;&lt;/span&gt;&lt;span&gt;Darker = more of the work is yours&lt;/span&gt;&lt;/div&gt;</span></span>
+<span id="cb10-97"><a aria-hidden="true" tabindex="-1"></a><span class="vs">    </span><span class="sc">${</span>detail<span class="sc">}</span><span class="vs">&lt;/div&gt;`</span><span class="op">;</span></span>
+<span id="cb10-98"><a aria-hidden="true" tabindex="-1"></a>}</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display">
+<div id="ojs-cell-4" data-nodetype="expression">
+
+</div>
+</div>
+</div>
+</section>
+<section id="a-starter-prompt" class="slide level2">
+<h2>A starter prompt</h2>
+<ul>
+<li><strong>Why:</strong> AI assistants tend to give you <strong>more than you asked for</strong></li>
+<li><strong>Paste it at the start of every new chat.</strong> Start a new chat for each task</li>
+</ul>
+<div class="tiles three">
+<div class="tile">
+<p>Keep it small</p>
+<p>Do only what I ask, simply, with the packages we use</p>
+</div>
+<div class="tile">
+<p>Explain it</p>
+<p>Each function, the cause of any error, the CRS and units</p>
+</div>
+<div class="tile">
+<p>Help me check</p>
+<p>Suggest a check, and say when you’re unsure</p>
+</div>
+</div>
+<div class="reading-note">
+<p>Copy it from section 4 of the page: <a href="https://malonzo47.github.io/gda-2027s/lectures/03_ai/#a-starter-prompt" class="uri">https://malonzo47.github.io/gda-2027s/lectures/03_ai/#a-starter-prompt</a></p>
+</div>
+</section>
+<section id="does-it-work" class="slide level2">
+<h2>Does it work?</h2>
+<ul>
+<li>Six requests, three Claude models. <strong>Lines of code</strong> that came back:</li>
+</ul>
+<div class="bars">
+<div class="bl">A chunk, <b>with</b> the prompt</div><div class="bt"><span class="b-green" style="left:3.5%;width:2.0%"></span><b style="left:6.5%">7–11</b></div>
+<div class="bl">A chunk, without</div><div class="bt"><span class="b-ochre" style="left:12.0%;width:7.5%"></span><b style="left:20.5%">24–39</b></div>
+<div class="bl">Whole script, <b>with</b> the prompt</div><div class="bt"><span class="b-green" style="left:0.0%;width:3.0%"></span><b style="left:4.0%">0–6: a plan instead</b></div>
+<div class="bl">Whole script, without</div><div class="bt"><span class="b-ochre" style="left:54.0%;width:33.0%"></span><b style="left:88.0%">108–174</b></div>
+</div>
+<ul>
+<li><strong>Suggested a check:</strong> 18 of 18 with the prompt, 11 of 18 without</li>
+<li>Without it, all three wrote the chunk in <strong>Python</strong>. Nobody had said we use R</li>
+<li><strong>Note:</strong> one try each, and only Claude. Shorter answers, not more learning</li>
+</ul>
+</section>
+<section id="try-it-stay-at-level-1" class="slide level2 predict-slide">
+<h2>Try it: stay at Level 1</h2>
+<p>This should give the average temperature. It doesn’t:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb11"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb11-1"><a aria-hidden="true" tabindex="-1"></a>airquality <span class="sc">%&gt;%</span></span>
+<span id="cb11-2"><a aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarize</span>(<span class="at">mean_temp =</span> <span class="fu">mean</span>(<span class="st">"Temp"</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stderr">
+<pre><code>Warning: There was 1 warning in `summarize()`.
+ℹ In argument: `mean_temp = mean("Temp")`.
+Caused by warning in `mean.default()`:
+! argument is not numeric or logical: returning NA</code></pre>
+</div>
+<div class="cell-output cell-output-stdout">
+<pre><code>  mean_temp
+1        NA</code></pre>
+</div>
+</div>
+<ol type="1">
+<li>New chat. Paste the <strong>starter prompt</strong></li>
+<li>Ask it to <strong>explain the warning</strong>, without fixing the code</li>
+<li>Close the chat. <strong>Tell your partner</strong> what went wrong, then fix it yourself</li>
+</ol>
+<div class="fragment answer">
+<p>Did the AI stay at Level 1? What did you do if it didn’t?</p>
+</div>
+</section>
+<section id="for-lab-1" class="slide level2">
+<h2>For Lab 1</h2>
+<ul>
+<li><strong>Why choose?</strong> So you decide how much help you get, not the AI</li>
+</ul>
+<div class="tiles">
+<div class="tile">
+<p>Lab version</p>
+<p><strong>Guided</strong> or <strong>Outlined</strong>. You’ll see Brief, but it’s for later</p>
+</div>
+<div class="tile green">
+<p>Help from AI</p>
+<p><strong>None</strong>, or up to <strong>Level 3</strong></p>
+</div>
+</div>
+<ul>
+<li><strong>Choose before you start.</strong> You can move partway through</li>
+<li>Write down <strong>what you chose</strong>, and how you <strong>checked</strong> what the AI gave you</li>
+<li>Your choice <strong>doesn’t affect your grade</strong>, but you’ll <strong>explain your lab code in class, without AI</strong></li>
+</ul>
+<p><span class="big-q">How much code did I not write that I now have to explain?</span></p>
+<script>
+// After a click on a widget button, give the keyboard back to reveal.js, so
+// the arrow keys change slides and space doesn't press the button again.
+document.addEventListener("click", e => {
+  const t = e.target.closest("button");
+  if (!t || !t.closest(".reveal .slides")) return;
+  setTimeout(() => {
+    if (document.activeElement && document.activeElement !== document.body) {
+      document.activeElement.blur();
+    }
+  }, 0);
+});
+</script>
+
+
+</section>
+    </div>
+  <div class="quarto-auto-generated-content" style="display: none;">
+<div class="footer footer-default">
+
+</div>
+</div></div>
+
+  <script>window.backupDefine = window.define; window.define = undefined;</script>
+  <script src="../../site_libs/revealjs/dist/reveal.js"></script>
+  <!-- reveal.js plugins -->
+  <script src="../../site_libs/revealjs/plugin/quarto-line-highlight/line-highlight.js"></script>
+  <script src="../../site_libs/revealjs/plugin/pdf-export/pdfexport.js"></script>
+  <script src="../../site_libs/revealjs/plugin/reveal-menu/menu.js"></script>
+  <script src="../../site_libs/revealjs/plugin/reveal-menu/quarto-menu.js"></script>
+  <script src="../../site_libs/revealjs/plugin/quarto-support/support.js"></script>
+  
+
+  <script src="../../site_libs/revealjs/plugin/notes/notes.js"></script>
+  <script src="../../site_libs/revealjs/plugin/search/search.js"></script>
+  <script src="../../site_libs/revealjs/plugin/zoom/zoom.js"></script>
+  <script src="../../site_libs/revealjs/plugin/math/math.js"></script>
+  <script>window.define = window.backupDefine; window.backupDefine = undefined;</script>
+
+  <script>
+
+      // Full list of configuration options available at:
+      // https://revealjs.com/config/
+      Reveal.initialize({
+'controlsAuto': true,
+'previewLinksAuto': false,
+'pdfSeparateFragments': false,
+'autoAnimateEasing': "ease",
+'autoAnimateDuration': 1,
+'autoAnimateUnmatched': true,
+'jumpToSlide': true,
+'menu': {"side":"left","useTextContentForMissingTitles":true,"markers":false,"loadIcons":false,"custom":[{"title":"Tools","icon":"<i class=\"fas fa-gear\"></i>","content":"<ul class=\"slide-menu-items\">\n<li class=\"slide-tool-item active\" data-item=\"0\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.fullscreen(event)\"><kbd>f</kbd> Fullscreen</a></li>\n<li class=\"slide-tool-item\" data-item=\"1\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.speakerMode(event)\"><kbd>s</kbd> Speaker View</a></li>\n<li class=\"slide-tool-item\" data-item=\"2\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.overview(event)\"><kbd>o</kbd> Slide Overview</a></li>\n<li class=\"slide-tool-item\" data-item=\"3\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.togglePdfExport(event)\"><kbd>e</kbd> PDF Export Mode</a></li>\n<li class=\"slide-tool-item\" data-item=\"4\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.toggleScrollView(event)\"><kbd>r</kbd> Scroll View Mode</a></li>\n<li class=\"slide-tool-item\" data-item=\"5\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.keyboardHelp(event)\"><kbd>?</kbd> Keyboard Help</a></li>\n</ul>"}],"openButton":true},
+'smaller': false,
+ 
+        // Display controls in the bottom right corner
+        controls: false,
+
+        // Help the user learn the controls by providing hints, for example by
+        // bouncing the down arrow when they first encounter a vertical slide
+        controlsTutorial: false,
+
+        // Determines where controls appear, "edges" or "bottom-right"
+        controlsLayout: 'bottom-right',
+
+        // Visibility rule for backwards navigation arrows; "faded", "hidden"
+        // or "visible"
+        controlsBackArrows: 'faded',
+
+        // Display a presentation progress bar
+        progress: true,
+
+        // Display the page number of the current slide
+        slideNumber: 'c/t',
+
+        // 'all', 'print', or 'speaker'
+        showSlideNumber: 'all',
+
+        // Add the current slide number to the URL hash so that reloading the
+        // page/copying the URL will return you to the same slide
+        hash: true,
+
+        // Start with 1 for the hash rather than 0
+        hashOneBasedIndex: false,
+
+        // Flags if we should monitor the hash and change slides accordingly
+        respondToHashChanges: true,
+
+        // Push each slide change to the browser history
+        history: true,
+
+        // Enable keyboard shortcuts for navigation
+        keyboard: true,
+
+        // Enable the slide overview mode
+        overview: true,
+
+        // Disables the default reveal.js slide layout (scaling and centering)
+        // so that you can use custom CSS layout
+        disableLayout: false,
+
+        // Vertical centering of slides
+        center: false,
+
+        // Enables touch navigation on devices with touch input
+        touch: true,
+
+        // Loop the presentation
+        loop: false,
+
+        // Change the presentation direction to be RTL
+        rtl: false,
+
+        // see https://revealjs.com/vertical-slides/#navigation-mode
+        navigationMode: 'linear',
+
+        // Randomizes the order of slides each time the presentation loads
+        shuffle: false,
+
+        // Turns fragments on and off globally
+        fragments: true,
+
+        // Flags whether to include the current fragment in the URL,
+        // so that reloading brings you to the same fragment position
+        fragmentInURL: false,
+
+        // Flags if the presentation is running in an embedded mode,
+        // i.e. contained within a limited portion of the screen
+        embedded: false,
+
+        // Flags if we should show a help overlay when the questionmark
+        // key is pressed
+        help: true,
+
+        // Flags if it should be possible to pause the presentation (blackout)
+        pause: true,
+
+        // Flags if speaker notes should be visible to all viewers
+        showNotes: false,
+
+        // Global override for autoplaying embedded media (null/true/false)
+        autoPlayMedia: null,
+
+        // Global override for preloading lazy-loaded iframes (null/true/false)
+        preloadIframes: null,
+
+        // Number of milliseconds between automatically proceeding to the
+        // next slide, disabled when set to 0, this value can be overwritten
+        // by using a data-autoslide attribute on your slides
+        autoSlide: 0,
+
+        // Stop auto-sliding after user input
+        autoSlideStoppable: true,
+
+        // Use this method for navigation when auto-sliding
+        autoSlideMethod: null,
+
+        // Specify the average time in seconds that you think you will spend
+        // presenting each slide. This is used to show a pacing timer in the
+        // speaker view
+        defaultTiming: null,
+
+        // Enable slide navigation via mouse wheel
+        mouseWheel: false,
+
+        // The display mode that will be used to show slides
+        display: 'block',
+
+        // Hide cursor if inactive
+        hideInactiveCursor: true,
+
+        // Time before the cursor is hidden (in ms)
+        hideCursorTime: 5000,
+
+        // Opens links in an iframe preview overlay
+        previewLinks: false,
+
+        // Transition style (none/fade/slide/convex/concave/zoom)
+        transition: 'fade',
+
+        // Transition speed (default/fast/slow)
+        transitionSpeed: 'fast',
+
+        // Transition style for full page slide backgrounds
+        // (none/fade/slide/convex/concave/zoom)
+        backgroundTransition: 'none',
+
+        // Number of slides away from the current that are visible
+        viewDistance: 3,
+
+        // Number of slides away from the current that are visible on mobile
+        // devices. It is advisable to set this to a lower number than
+        // viewDistance in order to save resources.
+        mobileViewDistance: 2,
+
+        // The "normal" size of the presentation, aspect ratio will be preserved
+        // when the presentation is scaled to fit different resolutions. Can be
+        // specified using percentage units.
+        width: 1280,
+
+        height: 760,
+
+        // Factor of the display size that should remain empty around the content
+        margin: 5.0e-2,
+
+        math: {
+          mathjax: 'https://cdn.jsdelivr.net/npm/mathjax@2.7.9/MathJax.js',
+          config: 'TeX-AMS_HTML-full',
+          tex2jax: {
+            inlineMath: [['\\(','\\)']],
+            displayMath: [['\\[','\\]']],
+            balanceBraces: true,
+            processEscapes: false,
+            processRefs: true,
+            processEnvironments: true,
+            preview: 'TeX',
+            skipTags: ['script','noscript','style','textarea','pre','code'],
+            ignoreClass: 'tex2jax_ignore',
+            processClass: 'tex2jax_process'
+          },
+        },
+
+        // reveal.js plugins
+        plugins: [QuartoLineHighlight, PdfExport, RevealMenu, QuartoSupport,
+
+          RevealMath,
+          RevealNotes,
+          RevealSearch,
+          RevealZoom
+        ]
+      });
+    </script>
+    <script type="ojs-module-contents">
+    eyJjb250ZW50cyI6W3sibWV0aG9kTmFtZSI6ImludGVycHJldCIsImNlbGxOYW1lIjoib2pzLWNlbGwtMSIsImlubGluZSI6ZmFsc2UsInNvdXJjZSI6ImNvbCA9ICh7aW5rOiBcIiMzMzQxNGRcIiwgbXV0ZWQ6IFwiIzZjN2E4NlwiLCByZWQ6IFwiI2IzMzAzZlwiLCBibHVlOiBcIiMxZjVmOGJcIiwgb3JhbmdlOiBcIiNhODVmMDBcIiwgZ3JlZW46IFwiIzViOGM1YVwifSlcbiJ9LHsibWV0aG9kTmFtZSI6ImludGVycHJldCIsImNlbGxOYW1lIjoib2pzLWNlbGwtMiIsImlubGluZSI6ZmFsc2UsInNvdXJjZSI6Ii8vIEEgbGFiZWxlZCByb3cgb2YgYnV0dG9ucyB0byBjaG9vc2UgZnJvbS4gb25QaWNrKGkpIHJ1bnMgd2hlbiBidXR0b24gaSBpc1xuLy8gY2hvc2VuLiBUaGUgbmFtZXMgYXJlbid0IG51bWJlcmVkOiB0aGUgcGFydHMgaW5zaWRlIGVhY2ggYm94IGFyZS5cbmZ1bmN0aW9uIHRhc2tUYWJzKGxhYmVsLCBuYW1lcywgb25QaWNrKSB7XG4gIGNvbnN0IGJ1dHRvbnMgPSBuYW1lcy5tYXAoKG4sIGkpID0+IGh0bWxgPGJ1dHRvbiB0eXBlPVwiYnV0dG9uXCIgYXJpYS1wcmVzc2VkPVwiJHtpID09PSAwfVwiPiR7bn08L2J1dHRvbj5gKTtcbiAgYnV0dG9ucy5mb3JFYWNoKChiLCBpKSA9PiBiLm9uY2xpY2sgPSAoKSA9PiB7XG4gICAgYnV0dG9ucy5mb3JFYWNoKChvLCBqKSA9PiBvLnNldEF0dHJpYnV0ZShcImFyaWEtcHJlc3NlZFwiLCBpID09PSBqKSk7XG4gICAgb25QaWNrKGkpO1xuICB9KTtcbiAgcmV0dXJuIGh0bWxgPGRpdiBjbGFzcz1cInR3LXBpY2tcIj4ke2xhYmVsfTwvZGl2PjxkaXYgY2xhc3M9XCJ0dy10YWJzXCIgcm9sZT1cImdyb3VwXCIgYXJpYS1sYWJlbD1cIiR7bGFiZWx9XCI+JHtidXR0b25zfTwvZGl2PmA7XG59XG4ifSx7Im1ldGhvZE5hbWUiOiJpbnRlcnByZXQiLCJjZWxsTmFtZSI6Im9qcy1jZWxsLTMiLCJpbmxpbmUiOmZhbHNlLCJzb3VyY2UiOiIvLyBBIGNsaWNrLXRvLWFuc3dlciBxdWl6LiBgcXVlc3Rpb25zYCBpcyBhIGxpc3Qgb2Yge3EsIGNob2ljZXN9OyBlYWNoIGNob2ljZSBpc1xuLy8ge2E6IGFuc3dlciB0ZXh0LCBvazogdHJ1ZSBmb3IgdGhlIHJpZ2h0IG9uZSwgd2h5OiBmZWVkYmFja30uIEFueSBjaG9pY2UgY2FuXG4vLyBiZSBjbGlja2VkLCBpbiBhbnkgb3JkZXIsIHNvIHN0dWRlbnRzIGNhbiBhbHNvIHJlYWQgd2h5IHRoZSBvdGhlcnMgYXJlIHdyb25nLlxuZnVuY3Rpb24gd2FybXVwUXVpeihpZCwgcXVlc3Rpb25zKSB7XG4gIGNvbnN0IGRvbmUgPSBxdWVzdGlvbnMubWFwKCgpID0+IGZhbHNlKTtcbiAgY29uc3QgdGFsbHkgPSBodG1sYDxkaXYgcm9sZT1cInN0YXR1c1wiIHN0eWxlPVwiZm9udC13ZWlnaHQ6NjAwXCI+PC9kaXY+YDtcbiAgY29uc3QgY291bnQgPSAoKSA9PiB0YWxseS50ZXh0Q29udGVudCA9IGAke2RvbmUuZmlsdGVyKGQgPT4gZCkubGVuZ3RofSBvZiAke3F1ZXN0aW9ucy5sZW5ndGh9IGFuc3dlcmVkIGNvcnJlY3RseWA7XG4gIGNvbnN0IGNhcmRzID0gcXVlc3Rpb25zLm1hcCgoe3EsIGNob2ljZXN9LCBpKSA9PiB7XG4gICAgY29uc3QgcmVwbHkgPSBodG1sYDxkaXYgcm9sZT1cInN0YXR1c1wiPjwvZGl2PmA7XG4gICAgY29uc3QgYnV0dG9ucyA9IGNob2ljZXMubWFwKGMgPT4ge1xuICAgICAgY29uc3QgYiA9IGh0bWxgPGJ1dHRvbiB0eXBlPVwiYnV0dG9uXCI+JHtjLmF9PC9idXR0b24+YDtcbiAgICAgIGIub25jbGljayA9ICgpID0+IHtcbiAgICAgICAgYnV0dG9ucy5mb3JFYWNoKG8gPT4geyBpZiAoIW8uY2xhc3NMaXN0LmNvbnRhaW5zKFwicmlnaHRcIikpIG8uY2xhc3NOYW1lID0gXCJcIjsgfSk7XG4gICAgICAgIGIuY2xhc3NOYW1lID0gYy5vayA/IFwicmlnaHRcIiA6IFwid3JvbmdcIjtcbiAgICAgICAgaWYgKGMub2spIGRvbmVbaV0gPSB0cnVlO1xuICAgICAgICByZXBseS5yZXBsYWNlQ2hpbGRyZW4oaHRtbGA8ZGl2IGNsYXNzPVwiJHtjLm9rID8gXCJ0dy1va1wiIDogXCJ0dy1ub1wifVwiPjxiPiR7Yy5vayA/IFwiQ29ycmVjdC5cIiA6IFwiTm90IHRoaXMgb25lLlwifTwvYj4gJHtjLndoeX08L2Rpdj5gKTtcbiAgICAgICAgY291bnQoKTtcbiAgICAgIH07XG4gICAgICByZXR1cm4gYjtcbiAgICB9KTtcbiAgICByZXR1cm4gaHRtbGA8ZGl2IGNsYXNzPVwidHctcVwiPjxwPjxzcGFuIGNsYXNzPVwiblwiPiR7aSArIDF9PC9zcGFuPiR7cX08L3A+PGRpdiBjbGFzcz1cInR3LWNob2ljZXNcIj4ke2J1dHRvbnN9PC9kaXY+JHtyZXBseX08L2Rpdj5gO1xuICB9KTtcbiAgY291bnQoKTtcbiAgcmV0dXJuIGh0bWxgPGRpdiBjbGFzcz1cIndpZGdldFwiIGlkPVwiJHtpZH1cIj4ke2NhcmRzfSR7dGFsbHl9PC9kaXY+YDtcbn1cbiJ9LHsibWV0aG9kTmFtZSI6ImludGVycHJldCIsImNlbGxOYW1lIjoib2pzLWNlbGwtNCIsImlubGluZSI6ZmFsc2UsInNvdXJjZSI6IntcbiAgY29uc3QgdmVyc2lvbnMgPSBbXG4gICAge25hbWU6IFwiR3VpZGVkXCIsICAgc3ViOiBcInN0ZXBzIGFuZCBmdW5jdGlvbnMgZ2l2ZW5cIn0sXG4gICAge25hbWU6IFwiT3V0bGluZWRcIiwgc3ViOiBcInN0ZXAgZ29hbHMgZ2l2ZW5cIn0sXG4gICAge25hbWU6IFwiQnJpZWZcIiwgICAgc3ViOiBcIm9ubHkgdGhlIHJlcXVlc3QgZ2l2ZW5cIn1dO1xuICBjb25zdCBoZWxwcyA9IFtcbiAgICB7bmFtZTogXCJBSSBleHBsYWluc1wiLCAgICAgICBzdWI6IFwiTGV2ZWxzIDHigJMyXCJ9LFxuICAgIHtuYW1lOiBcIkFJIHdyaXRlcyBhIGxpbmVcIiwgIHN1YjogXCJMZXZlbCAzXCJ9LFxuICAgIHtuYW1lOiBcIkFJIHdyaXRlcyBhIGNodW5rXCIsIHN1YjogXCJMZXZlbCA0XCJ9XTtcbiAgLy8gY2VsbHNbcm93XVtjb2x1bW5dOiBzaG9ydCA9IHRleHQgaW4gdGhlIGNlbGw7IHRoZSByZXN0IHNob3dzIG9uIGNsaWNrXG4gIGNvbnN0IGNlbGxzID0gW1xuICAgIFt7c2hvcnQ6IFwiRm9sbG93IHRoZSBzdGVwcywgd3JpdGUgdGhlIGNvZGVcIixcbiAgICAgIGdvb2Q6IFwiR2V0dGluZyBzdGFydGVkLCBvciB3b3JraW5nIHdpdGhvdXQgQUkuIFRoZSBoYW5kb3V0IGRvZXMgdGhlIHBsYW5uaW5nLCBzbyB5b3VyIGVmZm9ydCBnb2VzIGludG8gdGhlIGNvZGUuXCIsXG4gICAgICBhc2s6IFwiRG8gSSBrbm93IHdoeSBlYWNoIHN0ZXAgaXMgdGhlcmUsIG9yIG9ubHkgaG93IHRvIGRvIGl0P1wifSxcbiAgICAge3Nob3J0OiBcIldvcmsgb3V0IGVhY2ggc3RlcCwgd3JpdGUgdGhlIGNvZGVcIixcbiAgICAgIGdvb2Q6IFwiUHJhY3RpY2luZyBob3cgdG8gdHVybiBhIGdvYWwgaW50byBmdW5jdGlvbnMuXCIsXG4gICAgICBhc2s6IFwiQ291bGQgSSBoYXZlIHdyaXR0ZW4gdGhpcyBzdGVwJ3MgZ29hbCBteXNlbGY/XCJ9LFxuICAgICB7c2hvcnQ6IFwiUGxhbiBpdCwgd3JpdGUgaXRcIixcbiAgICAgIGdvb2Q6IFwiRmluZGluZyBvdXQgd2hhdCB5b3UgY2FuIGRvIG9uIHlvdXIgb3duLiBUaGlzIGlzIHRoZSBtb3N0IGluZGVwZW5kZW50IHNwb3Qgb24gdGhlIGdyaWQuXCIsXG4gICAgICBhc2s6IFwiSXMgdGhpcyBhIHVzZWZ1bCBzdHJ1Z2dsZSwgb3IgaGF2ZSBJIGJlZW4gc3R1Y2sgbG9uZyBlbm91Z2ggdG8gYXNrIGZvciBtb3JlIGhlbHA/XCJ9XSxcbiAgICBbe3Nob3J0OiBcIkZvbGxvdyB0aGUgc3RlcHMsIGdldCBoZWxwIHdpdGggYSBsaW5lXCIsXG4gICAgICBnb29kOiBcIkxlYXJuaW5nIG5ldyBmdW5jdGlvbnMuIFlvdSBrbm93IHdoaWNoIG9uZSB5b3UgbmVlZDsgQUkgc2hvd3MgeW91IGhvdyB0byBjYWxsIGl0LlwiLFxuICAgICAgYXNrOiBcIkNvdWxkIEkgY2hhbmdlIHRoaXMgbGluZSB3aXRob3V0IGFza2luZyBhZ2Fpbj9cIn0sXG4gICAgIHtzaG9ydDogXCJXb3JrIG91dCBlYWNoIHN0ZXAsIGdldCBoZWxwIHdpdGggYSBsaW5lXCIsXG4gICAgICBnb29kOiBcIktlZXBpbmcgdGhlIHRoaW5raW5nIHdoaWxlIGdldHRpbmcgcGFzdCBzeW50YXguXCIsXG4gICAgICBhc2s6IFwiRGlkIEkgY2hvb3NlIHRoZSBmdW5jdGlvbiwgb3IgZGlkIHRoZSBBST9cIn0sXG4gICAgIHtzaG9ydDogXCJQbGFuIGl0LCBnZXQgaGVscCB3aXRoIGEgbGluZVwiLFxuICAgICAgZ29vZDogXCJQcmFjdGljaW5nIHBsYW5uaW5nLCB3aGVuIHN5bnRheCBpcyB3aGF0IHNsb3dzIHlvdSBkb3duLlwiLFxuICAgICAgYXNrOiBcIkRvZXMgdGhpcyBsaW5lIGZpdCBteSBwbGFuLCBvciBkaWQgbXkgcGxhbiBjaGFuZ2UgdG8gZml0IHRoZSBsaW5lP1wifV0sXG4gICAgW3tzaG9ydDogXCJTdGVwcyBnaXZlbiwgY29kZSBnaXZlblwiLFxuICAgICAgZ29vZDogXCJHZXR0aW5nIHRocm91Z2ggc29tZXRoaW5nIHRoYXQncyBmYXIgdG9vIGhhcmQgdG9kYXkuIFRoaXMgaXMgdGhlIG1vc3Qgc3VwcG9ydCB5b3UgY2FuIGdldCwgc28gdGhlcmUncyBsaXR0bGUgbGVmdCBmb3IgeW91IHRvIHByYWN0aWNlLlwiLFxuICAgICAgYXNrOiBcIldoYXQgcGFydCBvZiB0aGlzIGlzIG1pbmU/IElmIHRoZSBhbnN3ZXIgaXMg4oCcbm90aGluZ+KAnSwgbW92ZSB1cCBvciByaWdodC5cIn0sXG4gICAgIHtzaG9ydDogXCJEaXJlY3QgZWFjaCBzdGVwLCBjaGVjayB0aGUgY29kZVwiLFxuICAgICAgZ29vZDogXCJQcmFjdGljaW5nIHJlYWRpbmcgYW5kIGNoZWNraW5nIGNvZGUgeW91IGRpZG4ndCB3cml0ZS5cIixcbiAgICAgIGFzazogXCJDYW4gSSBleHBsYWluIGV2ZXJ5IGxpbmUsIGFuZCB3aGF0IHdvdWxkIGdvIHdyb25nIHdpdGhvdXQgaXQ/XCJ9LFxuICAgICB7c2hvcnQ6IFwiUGxhbiBpdCwgZGlyZWN0IHRoZSBBSSwgY2hlY2sgaXQgYWxsXCIsXG4gICAgICBnb29kOiBcIlByYWN0aWNpbmcgYnJlYWtpbmcgZG93biBhIHByb2JsZW0gYW5kIGp1ZGdpbmcgdGhlIHJlc3VsdHMuIFRoZXJlJ3MgYSBsb3Qgb2YgY29kZSB0byBleHBsYWluLlwiLFxuICAgICAgYXNrOiBcIkhvdyB3b3VsZCBJIGtub3cgaWYgdGhpcyB3ZXJlIHdyb25nP1wifV1dO1xuXG4gIC8vIFZpZXdzLiBvbjogd2hpY2ggY2VsbHMgYXJlIGxpdCwgYXMgXCJyb3csY29sdW1uXCIuIHRhZ3M6IGxhYmVscyBvbiBjZWxscy5cbiAgY29uc3QgYWxsID0gY2VsbHMuZmxhdE1hcCgociwgaSkgPT4gci5tYXAoKF8sIGopID0+IGAke2l9LCR7an1gKSk7XG4gIGNvbnN0IHZpZXdzID0gW1xuICAgIHtuYW1lOiBcIlRoZSB3aG9sZSBncmlkXCIsIG9uOiBhbGwsIHRhZ3M6IHt9LFxuICAgICBzYXk6IGh0bWxgPGI+Q2xpY2sgYW55IGNlbGw8L2I+IHRvIHNlZSB3aGF0IGl0J3MgZ29vZCBmb3IuYH0sXG4gICAge25hbWU6IFwiTGFiIDFcIiwgb246IFtcIjAsMFwiLCBcIjAsMVwiLCBcIjEsMFwiLCBcIjEsMVwiXSwgdGFnczoge30sXG4gICAgIHNheTogaHRtbGA8Yj5Gb3IgTGFiIDEsIGNob29zZSBmcm9tIHRoZXNlIGZvdXI8L2I+OiBHdWlkZWQgb3IgT3V0bGluZWQsIGF0IExldmVscyAx4oCTMy4gWW91J2xsIGdldCB0aGUgQnJpZWYgdmVyc2lvbiB0b28sIHRvIHNlZSB3aGVyZSB0aGUgbGFicyBhcmUgaGVhZGluZy4gTGV2ZWwgNCBjb21lcyBsYXRlci5gfSxcbiAgICB7bmFtZTogXCJTdHVkZW50IEFcIiwgb246IFtcIjEsMFwiLCBcIjEsMVwiLCBcIjAsMlwiXSwgdGFnczoge1wiMSwwXCI6IFwiRWFybHlcIiwgXCIxLDFcIjogXCJNaWRkbGVcIiwgXCIwLDJcIjogXCJMYXRlXCJ9LFxuICAgICBzYXk6IGh0bWxgPGI+U3R1ZGVudCBBIG5lZWRzIGxlc3MgaGVscCBvdmVyIHRpbWU8L2I+OiBsZXNzIGZyb20gdGhlIGhhbmRvdXQsIHRoZW4gbGVzcyBmcm9tIEFJLmB9LFxuICAgIHtuYW1lOiBcIlN0dWRlbnQgQlwiLCBvbjogW1wiMCwwXCIsIFwiMSwxXCIsIFwiMiwyXCJdLCB0YWdzOiB7XCIwLDBcIjogXCJFYXJseVwiLCBcIjEsMVwiOiBcIk1pZGRsZVwiLCBcIjIsMlwiOiBcIkxhdGVcIn0sXG4gICAgIHNheTogaHRtbGA8Yj5TdHVkZW50IEIgdXNlcyBtb3JlIEFJIG92ZXIgdGltZTwvYj4sIGJ1dCBvbiB3b3JrIHdpdGggbGVzcyBzdHJ1Y3R1cmUuIFdoYXQgZ3Jvd3MgaXMgdGhlIHBsYW5uaW5nLCBkaXJlY3RpbmcgYW5kIGNoZWNraW5nLmB9XTtcblxuICBjb25zdCByYW1wID0gW1wiI2Y4ZjZlY1wiLCBcIiNlNmViZDJcIiwgXCIjY2ZkY2FlXCIsIFwiI2IwYzU4NVwiLCBcIiM5M2FlNjRcIl07XG4gIGNvbnN0IHNheSA9IGh0bWxgPGRpdiBjbGFzcz1cInR3LWRvXCIgcm9sZT1cInN0YXR1c1wiPjwvZGl2PmA7XG4gIGNvbnN0IGRldGFpbCA9IGh0bWxgPGRpdiBjbGFzcz1cIm14LWRldGFpbFwiIHJvbGU9XCJzdGF0dXNcIj48L2Rpdj5gO1xuICBjb25zdCBncmlkID0gaHRtbGA8ZGl2IGNsYXNzPVwibXhcIj48L2Rpdj5gO1xuICBjb25zdCBidXR0b25zID0ge307XG5cbiAgZ3JpZC5hcHBlbmQoaHRtbGA8ZGl2IGNsYXNzPVwibXgtY29ybmVyXCI+PC9kaXY+YCk7XG4gIHZlcnNpb25zLmZvckVhY2godiA9PiBncmlkLmFwcGVuZChodG1sYDxkaXYgY2xhc3M9XCJteC1jb2xcIj4ke3YubmFtZX08c21hbGw+JHt2LnN1Yn08L3NtYWxsPjwvZGl2PmApKTtcbiAgaGVscHMuZm9yRWFjaCgoaCwgaSkgPT4ge1xuICAgIGdyaWQuYXBwZW5kKGh0bWxgPGRpdiBjbGFzcz1cIm14LXJvd1wiPiR7aC5uYW1lfSA8c21hbGw+JHtoLnN1Yn08L3NtYWxsPjwvZGl2PmApO1xuICAgIHZlcnNpb25zLmZvckVhY2goKHYsIGopID0+IHtcbiAgICAgIGNvbnN0IGIgPSBodG1sYDxidXR0b24gdHlwZT1cImJ1dHRvblwiIGFyaWEtcHJlc3NlZD1cImZhbHNlXCI+PC9idXR0b24+YDtcbiAgICAgIGIuc3R5bGUuYmFja2dyb3VuZCA9IHJhbXBbKDIgLSBpKSArIGpdO1xuICAgICAgYi5vbmNsaWNrID0gKCkgPT4gcGljayhpLCBqKTtcbiAgICAgIGJ1dHRvbnNbYCR7aX0sJHtqfWBdID0gYjtcbiAgICAgIGdyaWQuYXBwZW5kKGIpO1xuICAgIH0pO1xuICB9KTtcblxuICBmdW5jdGlvbiBwaWNrKGksIGopIHtcbiAgICBmb3IgKGNvbnN0IFtrLCBiXSBvZiBPYmplY3QuZW50cmllcyhidXR0b25zKSkgYi5zZXRBdHRyaWJ1dGUoXCJhcmlhLXByZXNzZWRcIiwgayA9PT0gYCR7aX0sJHtqfWApO1xuICAgIGNvbnN0IGMgPSBjZWxsc1tpXVtqXTtcbiAgICBkZXRhaWwucmVwbGFjZUNoaWxkcmVuKFxuICAgICAgaHRtbGA8cD48Yj4ke3ZlcnNpb25zW2pdLm5hbWV9ICsgJHtoZWxwc1tpXS5uYW1lfTwvYj4gKCR7aGVscHNbaV0uc3VifSk8L3A+YCxcbiAgICAgIGh0bWxgPHA+PGI+R29vZCBmb3I6PC9iPiAke2MuZ29vZH08L3A+YCxcbiAgICAgIGh0bWxgPHA+PGI+QXNrIHlvdXJzZWxmOjwvYj4gJHtjLmFza308L3A+YCk7XG4gIH1cbiAgZnVuY3Rpb24gc2hvdyhuKSB7XG4gICAgY29uc3QgdiA9IHZpZXdzW25dO1xuICAgIHNheS5yZXBsYWNlQ2hpbGRyZW4odi5zYXkuY2xvbmVOb2RlKHRydWUpKTtcbiAgICBoZWxwcy5mb3JFYWNoKChoLCBpKSA9PiB2ZXJzaW9ucy5mb3JFYWNoKCh3LCBqKSA9PiB7XG4gICAgICBjb25zdCBrID0gYCR7aX0sJHtqfWAsIGIgPSBidXR0b25zW2tdO1xuICAgICAgYi5jbGFzc05hbWUgPSB2Lm9uLmluY2x1ZGVzKGspID8gXCJcIiA6IFwib2ZmXCI7XG4gICAgICBiLnNldEF0dHJpYnV0ZShcImFyaWEtbGFiZWxcIiwgYCR7dy5uYW1lfSwgJHtoLm5hbWV9OiAke2NlbGxzW2ldW2pdLnNob3J0fSR7di50YWdzW2tdID8gYC4gJHt2LnRhZ3Nba119IGluIHRoZSBzZW1lc3RlcmAgOiBcIlwifWApO1xuICAgICAgYi5yZXBsYWNlQ2hpbGRyZW4oaHRtbGA8c3Bhbj4ke2NlbGxzW2ldW2pdLnNob3J0fTwvc3Bhbj5gKTtcbiAgICAgIGlmICh2LnRhZ3Nba10pIGIuYXBwZW5kKGh0bWxgPHNwYW4gY2xhc3M9XCJteC1jaGlwXCI+JHt2LnRhZ3Nba119PC9zcGFuPmApO1xuICAgIH0pKTtcbiAgICBjb25zdCBbaSwgal0gPSB2Lm9uWzBdLnNwbGl0KFwiLFwiKS5tYXAoTnVtYmVyKTtcbiAgICBwaWNrKGksIGopO1xuICB9XG4gIGNvbnN0IHRhYnMgPSB0YXNrVGFicyhcIlNob3c6XCIsIHZpZXdzLm1hcCh2ID0+IHYubmFtZSksIHNob3cpO1xuICBzaG93KDApO1xuICByZXR1cm4gaHRtbGA8ZGl2IGNsYXNzPVwid2lkZ2V0XCIgaWQ9XCJ3LW1hdHJpeFwiPiR7dGFic30ke3NheX1cbiAgICA8ZGl2IGNsYXNzPVwibXgtYXhpc1wiPkFjcm9zczogaG93IG11Y2ggc3RydWN0dXJlIHRoZSBsYWIgZ2l2ZXMgeW91LiBEb3duOiBob3cgbXVjaCB0aGUgQUkgd3JpdGVzLjwvZGl2PlxuICAgICR7Z3JpZH1cbiAgICA8ZGl2IGNsYXNzPVwibXgta2V5XCI+PHNwYW4gY2xhc3M9XCJiYXJcIiBhcmlhLWhpZGRlbj1cInRydWVcIj48L3NwYW4+PHNwYW4+RGFya2VyID0gbW9yZSBvZiB0aGUgd29yayBpcyB5b3Vyczwvc3Bhbj48L2Rpdj5cbiAgICAke2RldGFpbH08L2Rpdj5gO1xufVxuIn1dfQ==
+    </script>
+    <script type="module">
+    if (window.location.protocol === "file:") { alert("The OJS runtime does not work with file:// URLs. Please use a web server to view this document."); }
+    window._ojs.paths.runtimeToDoc = "../../lectures/03_ai";
+    window._ojs.paths.runtimeToRoot = "../..";
+    window._ojs.paths.docToRoot = "../..";
+    window._ojs.selfContained = false;
+    window._ojs.runtime.interpretFromScriptTags();
+    </script>
+    
+
+    <script>
+
+      // htmlwidgets need to know to resize themselves when slides are shown/hidden.
+
+      // Fire the "slideenter" event (handled by htmlwidgets.js) when the current
+
+      // slide changes (different for each slide format).
+
+      (function () {
+
+        // dispatch for htmlwidgets
+
+        function fireSlideEnter() {
+
+          const event = window.document.createEvent("Event");
+
+          event.initEvent("slideenter", true, true);
+
+          window.document.dispatchEvent(event);
+
+        }
+
+    
+
+        function fireSlideChanged(previousSlide, currentSlide) {
+
+          fireSlideEnter();
+
+    
+
+          // dispatch for shiny
+
+          if (window.jQuery) {
+
+            if (previousSlide) {
+
+              window.jQuery(previousSlide).trigger("hidden");
+
+            }
+
+            if (currentSlide) {
+
+              window.jQuery(currentSlide).trigger("shown");
+
+            }
+
+          }
+
+        }
+
+    
+
+        // hookup for slidy
+
+        if (window.w3c_slidy) {
+
+          window.w3c_slidy.add_observer(function (slide_num) {
+
+            // slide_num starts at position 1
+
+            fireSlideChanged(null, w3c_slidy.slides[slide_num - 1]);
+
+          });
+
+        }
+
+    
+
+      })();
+
+    </script>
+
+    
+
+    <script id="quarto-html-after-body" type="application/javascript">
+      window.document.addEventListener("DOMContentLoaded", function (event) {
+        const tabsets =  window.document.querySelectorAll(".panel-tabset-tabby")
+        tabsets.forEach(function(tabset) {
+          const tabby = new Tabby('#' + tabset.id);
+        });
+        const isCodeAnnotation = (el) => {
+          for (const clz of el.classList) {
+            if (clz.startsWith('code-annotation-')) {                     
+              return true;
+            }
+          }
+          return false;
+        }
+        const onCopySuccess = function(e) {
+          // button target
+          const button = e.trigger;
+          // don't keep focus
+          button.blur();
+          // flash "checked"
+          button.classList.add('code-copy-button-checked');
+          var currentTitle = button.getAttribute("title");
+          button.setAttribute("title", "Copied!");
+          let tooltip;
+          if (window.bootstrap) {
+            button.setAttribute("data-bs-toggle", "tooltip");
+            button.setAttribute("data-bs-placement", "left");
+            button.setAttribute("data-bs-title", "Copied!");
+            tooltip = new bootstrap.Tooltip(button, 
+              { trigger: "manual", 
+                customClass: "code-copy-button-tooltip",
+                offset: [0, -8]});
+            tooltip.show();    
+          }
+          setTimeout(function() {
+            if (tooltip) {
+              tooltip.hide();
+              button.removeAttribute("data-bs-title");
+              button.removeAttribute("data-bs-toggle");
+              button.removeAttribute("data-bs-placement");
+            }
+            button.setAttribute("title", currentTitle);
+            button.classList.remove('code-copy-button-checked');
+          }, 1000);
+          // clear code selection
+          e.clearSelection();
+        }
+        const getTextToCopy = function(trigger) {
+          const outerScaffold = trigger.parentElement.cloneNode(true);
+          const codeEl = outerScaffold.querySelector('code');
+          for (const childEl of codeEl.children) {
+            if (isCodeAnnotation(childEl)) {
+              childEl.remove();
+            }
+          }
+          return codeEl.innerText;
+        }
+        const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+          text: getTextToCopy
+        });
+        clipboard.on('success', onCopySuccess);
+        if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+          const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+            text: getTextToCopy,
+            container: window.document.getElementById('quarto-embedded-source-code-modal')
+          });
+          clipboardModal.on('success', onCopySuccess);
+        }
+          var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+          var mailtoRegex = new RegExp(/^mailto:/);
+            var filterRegex = new RegExp("https:\/\/malonzo47\.github\.io\/gda-2027s\/");
+          var isInternal = (href) => {
+              return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+          }
+          // Inspect non-navigation links and adorn them if external
+         var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+          for (var i=0; i<links.length; i++) {
+            const link = links[i];
+            if (!isInternal(link.href)) {
+              // undo the damage that might have been done by quarto-nav.js in the case of
+              // links that we want to consider external
+              if (link.dataset.originalHref !== undefined) {
+                link.href = link.dataset.originalHref;
+              }
+            }
+          }
+        function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+          const config = {
+            allowHTML: true,
+            maxWidth: 500,
+            delay: 100,
+            arrow: false,
+            appendTo: function(el) {
+                return el.closest('section.slide') || el.parentElement;
+            },
+            interactive: true,
+            interactiveBorder: 10,
+            theme: 'light-border',
+            placement: 'bottom-start',
+          };
+          if (contentFn) {
+            config.content = contentFn;
+          }
+          if (onTriggerFn) {
+            config.onTrigger = onTriggerFn;
+          }
+          if (onUntriggerFn) {
+            config.onUntrigger = onUntriggerFn;
+          }
+            config['offset'] = [0,0];
+            config['maxWidth'] = 700;
+          window.tippy(el, config); 
+        }
+        const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+        for (var i=0; i<noterefs.length; i++) {
+          const ref = noterefs[i];
+          tippyHover(ref, function() {
+            // use id or data attribute instead here
+            let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+            try { href = new URL(href).hash; } catch {}
+            const id = href.replace(/^#\/?/, "");
+            const note = window.document.getElementById(id);
+            if (note) {
+              return note.innerHTML;
+            } else {
+              return "";
+            }
+          });
+        }
+        const findCites = (el) => {
+          const parentEl = el.parentElement;
+          if (parentEl) {
+            const cites = parentEl.dataset.cites;
+            if (cites) {
+              return {
+                el,
+                cites: cites.split(' ')
+              };
+            } else {
+              return findCites(el.parentElement)
+            }
+          } else {
+            return undefined;
+          }
+        };
+        var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+        for (var i=0; i<bibliorefs.length; i++) {
+          const ref = bibliorefs[i];
+          const citeInfo = findCites(ref);
+          if (citeInfo) {
+            tippyHover(citeInfo.el, function() {
+              var popup = window.document.createElement('div');
+              citeInfo.cites.forEach(function(cite) {
+                var citeDiv = window.document.createElement('div');
+                citeDiv.classList.add('hanging-indent');
+                citeDiv.classList.add('csl-entry');
+                var biblioDiv = window.document.getElementById('ref-' + cite);
+                if (biblioDiv) {
+                  citeDiv.innerHTML = biblioDiv.innerHTML;
+                }
+                popup.appendChild(citeDiv);
+              });
+              return popup.innerHTML;
+            });
+          }
+        }
+      });
+      </script>
+    
+
+</body></html>
