@@ -174,7 +174,7 @@ st_distance(au_nad83, st_transform(au_nad27, 4269))
 #| label: datum-shift-map
 #| echo: false
 #| fig-width: 9
-#| fig-height: 2.6
+#| fig-height: 2.3
 #| fig-align: center
 #| fig-alt: "The same coordinates drawn as two points on a grid in meters: the one read as NAD27 lies about 26 m east and 12 m north of the one read as NAD83"
 # Both points in UTM 18N meters, with the correctly labeled one at 0, 0

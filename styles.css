@@ -328,3 +328,44 @@ main.content:not(:has(.is-landing)):not(:has(.kind-home)) {
 .reveal .card-slide .tile { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0 1.1rem; align-content: start; }
 .reveal .card-slide .tile p:first-child { grid-column: 1 / -1; }
 .reveal .card-slide .tile svg { height: 6rem; }
+
+/* ---- Slides: strong contrast (Mike, 2026-12-30: "I want things to pop") ----
+   Content sits on pure white against the tan slide, and titles of boxes are
+   solid color bands. Slides only: the reading pages keep the quieter look. */
+/* Figures: white, framed. Plots have transparent backgrounds, so this shows */
+.reveal .slides section img, .reveal .slides .fig-box { background: #fff; border: 2px solid #1f1d1a; box-sizing: border-box; padding: 6px; }
+/* Code and its output, widgets, cards and Predict choices: white */
+.reveal .slides div.sourceCode { background: #fff; border: 1px solid #8f8774; border-left: 8px solid #7a4a1e; }
+.reveal .slides div.sourceCode pre, .reveal .slides div.sourceCode code { background: transparent; }
+.reveal .slides .widget, .reveal .slides .ex, .reveal .slides .choice:not(.picked), .reveal .slides .wall { background: #fff; }
+.reveal .slides .widget { border: 2px solid #1f1d1a; }
+/* Inside a white card, code goes back to tan so it still stands out */
+.reveal .slides .ex div.sourceCode { background: #f2eedf; }
+/* Tiles: white, with the title in a solid band of the tile's color */
+.reveal .slides .tile { --tile: #1b557e; --tile-ink: #fff; background: #fff; border: 2px solid var(--tile); }
+.reveal .slides .tile.green { --tile: #46622a; }
+.reveal .slides .tile.ochre { --tile: #dbb155; --tile-ink: #1f1d1a; }
+.reveal .slides .tile.red { --tile: #9a3324; }
+.reveal .slides .tile p:first-child { background: var(--tile); color: var(--tile-ink); margin: -.5rem -.9rem .45rem; padding: .3rem .9rem; }
+.reveal .slides .tile p:first-child code { background: transparent; color: inherit; padding: 0; }
+/* Badge tiles: the badge is the band */
+.reveal .slides .badged .tile p:first-child { margin: 0; padding: 0; }
+/* Quote tiles have no title: a thick bar at the left instead */
+.reveal .slides .quotes .tile { border-left-width: 12px; }
+.reveal .slides .quotes .tile p:first-child { background: transparent; color: inherit; font-weight: 400; font-size: 1em; margin: .15rem 0; padding: 0; }
+.reveal .slides .quotes .tile p:first-child code { background: #dcdcd8; color: #1f1d1a; padding: .05em .25em; }
+/* Tables: white, with a solid header row */
+.reveal .slides table { background: #fff; border: 2px solid #1f1d1a; }
+.reveal .slides table thead th { background: #1b557e; color: #fff; }
+/* The line to remember: white, with a heavier red bar */
+.reveal .slides .big-q { background: #fff; border-left: 14px solid #9a3324; padding: .4rem 1rem; }
+/* Bars: white track */
+.reveal .slides .bars .bt { background: #fff; outline: 1px solid #8f8774; }
+/* Two-column code slides set the tan background again, so be firm */
+.reveal .slides .columns div.sourceCode, .reveal .slides .columns pre.sourceCode { background: #fff !important; }
+/* R output: light gray, so it reads as a reply to the white code box */
+.reveal .slides .cell-output pre { background: #e3e6e9; padding: .3rem .6rem; width: 100%; box-sizing: border-box; }
+/* Errors, warnings and messages: red bar, pale red */
+.reveal .slides .cell-output-error pre, .reveal .slides .cell-output-stderr pre { background: #f8dcd6; border-left: 8px solid #9a3324; }
+/* The text inside an output box has its own tan background; let the box show */
+.reveal .slides .cell-output pre code { background: transparent !important; }
